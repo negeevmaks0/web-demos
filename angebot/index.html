@@ -74,7 +74,7 @@ li p{color:var(--soft);margin-top:4px}
 footer{background:var(--night);color:#fff}
 footer .wrap{padding-top:clamp(72px,8vw,152px);padding-bottom:48px}
 footer h2+p{margin:20px 0 40px;font-size:clamp(18px,1.4vw,24px);color:#cfd6e6}
-.big{display:block;width:fit-content;max-width:100%;font:600 clamp(25px,4.6vw,88px)/1.35 "Brico",sans-serif;letter-spacing:-.02em;color:var(--lamp);text-decoration:none;overflow-wrap:anywhere}.big:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}
+.big{display:flex;align-items:center;min-height:52px;width:fit-content;max-width:100%;font:600 clamp(25px,4.6vw,88px)/1.35 "Brico",sans-serif;letter-spacing:-.02em;color:var(--lamp);text-decoration:none;overflow-wrap:anywhere}.big:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}
 .end{margin-top:64px;font-size:16px;color:#cfd6e6}
 .end{display:flex;gap:28px}.end a,.back{min-height:48px;display:inline-flex;align-items:center;text-underline-offset:5px}
 .legal{min-height:100svh;padding-top:32px;padding-bottom:80px}.legal h1{font-size:clamp(40px,6vw,96px);margin:40px 0 32px}.legal h2{font-size:26px;letter-spacing:-.01em;margin:32px 0 8px}.legal p{max-width:38em}
@@ -172,9 +172,10 @@ footer h2+p{margin:20px 0 40px;font-size:clamp(18px,1.4vw,24px);color:#cfd6e6}
 </section>
 </main>
 <footer id="kontakt"><div class="wrap">
-  <h2>Schreiben Sie mir</h2>
-  <p>Ich bin Webentwickler in Mainz. Sie schreiben direkt mit mir, auf Deutsch, Ukrainisch oder Russisch.</p>
+  <h2>Schreiben Sie mir oder rufen Sie an</h2>
+  <p>Ich bin Webentwickler in Mainz. Sie erreichen mich direkt, auf Deutsch, Ukrainisch oder Russisch.</p>
   <a class="big" href="mailto:contact.nehma@gmail.com?subject=Website%20f%C3%BCr%20meinen%20Salon">contact.nehma@gmail.com</a>
+  <a class="big" href="tel:+4915566049193">+49 155 66049193</a>
   <p class="end"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></p>
 </div></footer>
 <div class="dock"><a class="btn" href="mailto:contact.nehma@gmail.com?subject=Website%20f%C3%BCr%20meinen%20Salon">Schreiben</a><a href="https://negeevmaks0.github.io/web-demos/salon/">Beispiel ansehen</a></div>
@@ -279,7 +280,7 @@ let wait=0;function size(){dirty=true;if(box.clientWidth!==W0||box.clientHeight!
 /* Vier Bilder: Feierabend, Suche, Bestätigung, Morgen */
 const cut=[.20,.46,.70];
 function draw(){
-  const r=pin.getBoundingClientRect(),span=r.height-innerHeight,p=span>0?cl(-r.top/span):0;if(p===P&&!dirty)return;const on=r.bottom>0;if(!on&&!dirty)return;P=p;dirty=false;
+  const r=pin.getBoundingClientRect(),span=r.height-innerHeight,p=span>0?cl(-r.top/span):0;if(p===P&&!dirty)return;P=p;dirty=false;
   sc.forEach((s,i)=>{const a=i?ramp(p,cut[i-1]+(i===3?.055:.015),cut[i-1]+(i===3?.095:.05)):1,b=i<3?1-ramp(p,cut[i]-.05,cut[i]-.012):1,o=a*b;s.style.opacity=o;s.style.visibility=o>.01?'visible':'hidden';s.style.transform=`translateY(${(1-a)*24-(1-b)*24}px)`});
   phone.style.transform=`translateY(${(1-ramp(p,.17,.27))*125}%)`;imgs[1].style.transform=`translateX(${(1-ramp(p,cut[1]-.02,cut[1]+.03))*101}%)`;imgs[2].style.transform=`translateX(${(1-ramp(p,cut[2]+.01,cut[2]+.07))*101}%)`;
   dock.classList.toggle('on',p>.13);
