@@ -5,43 +5,68 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Termine, Haarwerk Lindenhof</title>
-<meta name="description" content="Admin-Bereich, Demo.">
-<link rel="stylesheet" href="static/admin.css?5d37849f">
-<script src="static/core.js?5d37849f"></script>
+<meta name="description" content="Admin-Bereich.">
+<link rel="stylesheet" href="static/admin.css?25fbc7f3">
+<script src="static/core.js?25fbc7f3"></script>
 </head>
 <body>
 <div class="app">
   <aside>
-    <p class="brand"><b>Haarwerk Lindenhof</b>Admin-Bereich, Demo</p>
+    <p class="brand"><b>Haarwerk Lindenhof</b>Admin-Bereich</p>
     <nav aria-label="Bereiche">
       <button type="button" data-v="tag">Kalender</button>
       <button type="button" data-v="neu">Neu<span id="count" hidden></span></button>
-      <button type="button" data-v="preise">Preise</button>
+      <button type="button" data-v="leist">Leistungen</button>
+      <button type="button" data-v="konto">Konto</button>
     </nav>
-    <div class="foot"><a href="index.html">Zur Website</a><button type="button" id="reset">Demo zurücksetzen</button></div>
+    <div class="foot"><a href="index.html">Zur Website</a><button type="button" class="out">Abmelden</button></div>
   </aside>
   <main>
-    <p class="hint">Demo ohne Login: Die Kunden sind erfunden, alles bleibt in diesem Browser. Im echten Betrieb ist dieser Bereich mit Passwort geschützt.</p>
+    <p class="err" id="net" role="alert"></p>
     <section id="v-tag">
-      <header><h1 id="dt"></h1><button type="button" class="pri" id="new">Termin eintragen</button></header>
+      <header><h1 id="dt">Kalender</h1><button type="button" class="pri" id="new">Termin eintragen</button></header>
       <div class="days" id="days"></div>
       <dl class="stats" id="stats"></dl>
       <div class="cal" id="cal"></div>
+      <p class="hint">Demo: Termine mit der Nummer 0151 000000 sind erfunden.</p>
     </section>
     <section id="v-neu" hidden>
       <header><h1>Neue Online-Termine</h1></header>
       <div id="list"></div>
     </section>
-    <section id="v-preise" hidden>
-      <header><h1>Preise und Dauer</h1></header>
-      <p class="sub">Änderungen erscheinen sofort auf der Website. Schon gebuchte Termine behalten ihren Preis.</p>
-      <table id="prices"><thead><tr><th>Leistung</th><th>Preis in €</th><th>Dauer</th></tr></thead><tbody></tbody></table>
+    <section id="v-leist" hidden>
+      <header><h1>Leistungen</h1><button type="button" class="pri" id="sadd">Leistung hinzufügen</button></header>
+      <p class="sub">Änderungen erscheinen sofort auf der Website. Gebuchte Termine behalten Namen und Preis.</p>
+      <ol id="slist"></ol>
       <p class="sub" id="saved" role="status"></p>
+    </section>
+    <section id="v-konto" hidden>
+      <header><h1>Konto</h1></header>
+      <div class="cards">
+        <form id="mf" method="post" novalidate>
+          <h2>E-Mails an Kunden</h2>
+          <p class="sub" id="mstate"></p>
+          <label>Gmail-Adresse<input id="maddr" type="email" autocomplete="off" maxlength="120"></label>
+          <label>App-Passwort von Google<input id="mpw" type="password" autocomplete="off" maxlength="100"></label>
+          <p class="help">Das ist nicht Ihr normales Passwort. Sie erstellen es unter <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>. Dafür muss die Bestätigung in zwei Schritten eingeschaltet sein. Beim Speichern schicken wir eine Testmail an diese Adresse.</p>
+          <p class="err" id="merr" role="alert"></p>
+          <div class="acts"><button class="pri" id="msave">Testen und speichern</button><button type="button" class="dan" id="moff">Verbindung trennen</button></div>
+        </form>
+        <form id="pf" method="post" novalidate>
+          <h2>Passwort ändern</h2>
+          <p class="sub" id="who"></p>
+          <label>Altes Passwort<input id="old" type="password" autocomplete="current-password" maxlength="200"></label>
+          <label>Neues Passwort<input id="npw" type="password" autocomplete="new-password" maxlength="200"></label>
+          <p class="help">Mindestens 10 Zeichen. Alle anderen Geräte werden abgemeldet.</p>
+          <p class="err" id="perr" role="alert"></p>
+          <div class="acts"><button class="pri">Passwort speichern</button><button type="button" class="sec out">Abmelden</button></div>
+        </form>
+      </div>
     </section>
   </main>
 </div>
 <dialog id="dlg" aria-labelledby="dlgh"></dialog>
 
-<script src="static/admin.js?5d37849f"></script>
+<script src="static/admin.js?25fbc7f3"></script>
 </body>
 </html>

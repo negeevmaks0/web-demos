@@ -1,5 +1,5 @@
 /* Startseite: Das Haar folgt dem Scrollen, die Seite färbt sich mit */
-let from=DB.d.tone,to=TONES[from][2],sweep=null,P=0,dirty=true,raf=0;
+let from=LOOK.tone,to=TONES[from][2],sweep=null,P=0,dirty=true,raf=0;
 const look=[...TONES[from][3],...TONES[from][4]]; /* gerade sichtbare Seitenfarben */
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let cv=$("hair"),HAIR=hairGL(cv);
@@ -81,11 +81,13 @@ function step(ts){
   if(dirty||more){if(paint(ease))more=true;if(story.getBoundingClientRect().bottom>0)draw();if(pin)texts();dirty=more;bar()}
   raf=more?requestAnimationFrame(step):0;if(!more)last=0}
 function kick(){if(!raf)raf=requestAnimationFrame(step)}
+/* Preise kommen vom Server. Ohne Antwort bleiben die Sätze ohne Preis. */
+const dye=()=>SERVICES.find(s=>s.tone),from3=()=>svc(3)?`Ab ${svc(3).price} €.`:"";
 const shown=()=>pin?to:from;
 function sync(){
   const i=shown(),T=TONES[i];$("tname").textContent=TONES[from][0];
-  $("ftext").textContent=`Von ${TONES[from][0]} zu ${TONES[to][0]}: Wir beraten Sie und färben vom Ansatz bis in die Spitzen. Ab ${SERVICES[2][1]} €.`;
-  $("cname").textContent=T[0];$("ctext").textContent=T[5]+` Farbe komplett ${SERVICES[3][1]} €, dauert ${dur(SERVICES[3][2])}`;$("cgo").textContent=`${T[0]} buchen`;$("cgo").href=`termin.html?l=3&ton=${i}`;accent(P>.42?to:from);
+  $("ftext").textContent=`Von ${TONES[from][0]} zu ${TONES[to][0]}: Wir beraten Sie und färben vom Ansatz bis in die Spitzen. ${from3()}`;
+  $("cname").textContent=T[0];$("ctext").textContent=T[5]+(dye()?` ${dye().name} ${dye().price} €, dauert ${dur(dye().min)}`:"");$("cgo").textContent=`${T[0]} buchen`;$("cgo").href=dye()?`termin.html?l=${dye().id}&ton=${i}`:"termin.html";accent(P>.42?to:from);
   [...$("sw").children].forEach((b,j)=>b.setAttribute("aria-pressed",from===j));
   [...$("locks").children].forEach((b,j)=>b.setAttribute("aria-pressed",i===j));dirty=true;kick()}
 function tone(i){if(i===from)return;sweep={o:from,t:0};from=i;to=TONES[i][2];sync()}
@@ -100,7 +102,7 @@ new ResizeObserver(()=>{shape();P=want();draw();if(pin)texts()}).observe(cv);
 
 /* Beim Verlassen den sichtbaren Ton für die anderen Seiten merken */
 let acc=-1;
-addEventListener("pagehide",()=>{DB.d.tone=P>.42?to:from;DB.save()});
+addEventListener("pagehide",()=>{LOOK.tone=P>.42?to:from});
 
 /* Am Handy ist immer ein Weg zum Termin sichtbar */
 function bar(){
@@ -110,13 +112,19 @@ function bar(){
 addEventListener("scroll",bar,{passive:true});
 
 /* Nächste freie Zeiten und Preise */
-$("stext").textContent=`Kurz oder lang, immer mit Waschen und Styling. Ab ${Math.min(SERVICES[0][1],SERVICES[1][1])} €.`;
-$("ptext").textContent=`Eine Kur für glattes, glänzendes Haar. ${SERVICES[5][1]} €, dauert ${dur(SERVICES[5][2])}`;
-openDays(6).map(d=>[d,slots(d,SERVICES[0][2])]).filter(x=>x[1].length).slice(0,3).forEach(([d,sl])=>{
-  const k=key(d),n=key(new Date),t=new Date;t.setDate(t.getDate()+1);
-  const step=Math.max(1,Math.floor(sl.length/4)),some=sl.filter((_,i)=>i%step===0).slice(0,4);
-  $("next").append(el("div",{},el("h3",{},(k===n?"Heute, ":k===key(t)?"Morgen, ":"")+long(d)),el("div",{class:"chips"},...some.map(m=>el("a",{href:`termin.html?l=0&d=${k}&t=${m}`},hm(m))))))});
-[0,1,3,5].forEach(i=>$("plist").append(el("li",{},el("span",{},SERVICES[i][0]),el("span",{},SERVICES[i][1]+" €"))));
+async function prices(){
+  const wait=(id,n,h)=>$(id).replaceChildren(...Array.from({length:n},()=>el($(id).tagName==="UL"?"li":"div",{class:"skel",style:`height:${h}px`})));wait("next",3,88);wait("plist",4,56);
+  const say=()=>{const c=[1,2].map(svc).filter(Boolean).map(x=>x.price),k=svc(6);
+    $("stext").textContent="Kurz oder lang, immer mit Waschen und Styling."+(c.length?` Ab ${Math.min(...c)} €.`:"");
+    $("ptext").textContent="Eine Kur für glattes, glänzendes Haar."+(k?` ${k.price} €, dauert ${dur(k.min)}`:"")};say();
+  try{await load()}catch(e){$("plist").replaceChildren();$("next").replaceChildren(el("p",{},e.message),el("button",{type:"button",class:"text",onclick:prices},"Noch einmal laden"));return}
+  say();sync();const first=SERVICES[0];$("next").replaceChildren();
+  DAYS.slice(0,6).map(d=>[d,slots(d,first.min)]).filter(x=>x[1].length).slice(0,3).forEach(([d,sl])=>{
+    const k=key(d),t=day(TODAY);t.setDate(t.getDate()+1);
+    const step=Math.max(1,Math.floor(sl.length/4)),some=sl.filter((_,i)=>i%step===0).slice(0,4);
+    $("next").append(el("div",{},el("h3",{},(k===TODAY?"Heute, ":k===key(t)?"Morgen, ":"")+long(d)),el("div",{class:"chips"},...some.map(m=>el("a",{href:`termin.html?l=${first.id}&d=${k}&t=${m}`},hm(m))))))});
+  $("plist").replaceChildren(...SERVICES.slice(0,4).map(x=>el("li",{},el("span",{},x.name),el("span",{},x.price+" €"))))}
+prices();
 
 /* Die Strähnen fallen herab, wenn die Farbkarte ins Bild kommt */
 if(calm||!("IntersectionObserver"in window))$("locks").classList.add("in","set");

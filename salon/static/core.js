@@ -1,5 +1,4 @@
-/* Gemeinsame Daten für Website und Admin-Bereich.
-   Demo: Alles liegt nur im Browser (localStorage). Für echten Betrieb wird nur "DB" durch eine Server-API ersetzt. */
+/* Gemeinsam für Website und Admin-Bereich */
 const $=id=>document.getElementById(id);
 /* Name, Haarfarbe, Partner in der Geschichte, Grund, Schrift, Text */
 const TONES=[["Kupfer",[176,84,38],1,[240,174,130],[53,17,10],"Warm und leuchtend. Passt gut zu heller Haut."],
@@ -8,55 +7,45 @@ const TONES=[["Kupfer",[176,84,38],1,[240,174,130],[53,17,10],"Warm und leuchten
 ["Espresso",[48,33,28],5,[197,173,160],[31,19,16],"Tiefes Braun, fast schwarz. Glänzt besonders stark."],
 ["Honigblond",[196,136,58],2,[246,214,132],[58,34,2],"Warmes Blond. Macht das Gesicht weich."],
 ["Aschblond",[150,138,116],3,[205,213,212],[26,36,38],"Kühles Blond ohne Gelbstich."]];
-const SERVICES=[["Schnitt lang",48,60,"Waschen, schneiden, föhnen"],["Schnitt kurz",29,30,"Waschen, schneiden, stylen"],["Farbe Ansatz",55,90,"Nachfärben bis 3 cm"],["Farbe komplett",79,120,"Ein Ton von Ansatz bis Spitze"],["Strähnen",95,150,"Folientechnik mit Tönung"],["Pflegekur",22,30,"Für trockenes oder gefärbtes Haar"],["Bart",18,30,"Form und Kontur"]];
-/* Diese Paare gehen nicht in einem Termin. Alles andere lässt sich kombinieren.
-   Schnitt lang/kurz, Farbe Ansatz/komplett, Farbe komplett/Strähnen */
-const CLASH=[[0,1],[2,3],[3,4]];
-const clash=(i,set)=>CLASH.filter(g=>g.includes(i)).map(g=>g[0]===i?g[1]:g[0]).filter(x=>set.has(x));
-const choose=(set,i,on)=>{if(on){clash(i,set).forEach(x=>set.delete(x));set.add(i)}else set.delete(i)};
-const TEAM=["Jana","Elif"];
+/* Kommt vom Server, siehe load() */
+let SERVICES=[],TEAM=[],BUSY=[],DAYS=[],TODAY="",NOW=0;
 const HOURS={2:[9,18],3:[9,18],4:[9,20],5:[9,18],6:[9,14]},OFF=["12-24","12-25","12-26","12-31","01-01"];
+const svc=id=>SERVICES.find(s=>s.id===id);
+/* Leistungen, die nicht in einen Termin passen, stehen in clash */
+const clash=(id,set)=>svc(id).clash.filter(x=>set.has(x));
+const choose=(set,id,on)=>{if(on){clash(id,set).forEach(x=>set.delete(x));set.add(id)}else set.delete(id)};
+const sumOf=(set,k)=>[...set].reduce((a,id)=>a+svc(id)[k],0),namesOf=set=>SERVICES.filter(s=>set.has(s.id)).map(s=>s.name).join(", ");
 const DN=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"],MN=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const p2=n=>String(n).padStart(2,"0"),hm=m=>p2(m/60|0)+":"+p2(m%60);
 const key=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,day=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
 const opening=d=>OFF.includes(key(d).slice(5))?null:HOURS[d.getDay()]||null;
 const dur=m=>m<60?m+" Min.":(m/60|0)+" Std."+(m%60?" "+m%60+" Min.":"");
 const long=d=>`${DN[d.getDay()]}, ${d.getDate()}. ${MN[d.getMonth()]}`;
-const names=l=>l.map(i=>SERVICES[i][0]).join(", ");
 /* Element bauen. Text kommt immer als Text hinein, nie als HTML. */
 function el(tag,attr={},...kids){const e=document.createElement(tag);
   for(const k in attr){const v=attr[k];if(k.startsWith("on"))e[k]=v;else if(k in e&&typeof v!=="string")e[k]=v;else if(v!==false&&v!=null)e.setAttribute(k,v)}
   e.append(...kids.filter(k=>k!=null));return e}
 
-/* Speicher */
-const DB={
-  k:"haarwerk-demo-1",
-  read(){try{this.d=JSON.parse(localStorage.getItem(this.k))}catch{}
-    if(!this.d||!Array.isArray(this.d.bookings))this.d={tone:0,prices:SERVICES.map(s=>[s[1],s[2]]),bookings:[],seeded:[]};
-    this.d.prices.forEach((p,i)=>{SERVICES[i][1]=p[0];SERVICES[i][2]=p[1]});this.seed();return this.d},
-  save(){try{localStorage.setItem(this.k,JSON.stringify(this.d));return true}catch{return false}},
-  reset(){try{localStorage.removeItem(this.k)}catch{}location.reload()},
-  id:()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4),
-  add(b){b={id:this.id(),status:"gebucht",seen:false,src:"online",tone:"",made:Date.now(),...b};this.d.bookings.push(b);this.save();return b},
-  get(id){return this.d.bookings.find(b=>b.id===id)},
-  on(k){return this.d.bookings.filter(b=>b.date===k&&b.status!=="abgesagt").sort((a,b)=>a.start-b.start)},
-  /* wer hat zu dieser Zeit frei? -1 = niemand */
-  free(k,start,len,skip){return TEAM.findIndex((_,w)=>!this.d.bookings.some(b=>b.id!==skip&&b.date===k&&b.who===w&&b.status!=="abgesagt"&&b.start<start+len&&start<b.start+b.len))},
-  /* erfundene Termine, damit die Demo wie ein normaler Tag aussieht */
-  seed(){const N=["Sabine Krämer","Tobias Lenz","Aylin Demir","Petra Vogt","Jonas Reuter","Marta Nowak","Heike Baum","Lukas Winter","Nina Hartmann","Oleg Martens","Claudia Roth","Emre Aksoy","Birgit Sommer","Lea Pohl"],M=[[0],[1],[2],[1,6],[3],[0,5],[1],[4],[0]];let ch=false;
-    for(const d of openDays(10)){const k=key(d);if(this.d.seeded.includes(k))continue;ch=true;this.d.seeded.push(k);
-      let s=d.getDate()*37+d.getMonth()*101+5;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<5;i++)r();
-      const[o,c]=opening(d);let ni=r()*N.length|0;
-      TEAM.forEach((_,w)=>{for(let m=o*60+(r()*3|0)*30;m<c*60;){const sv=M[r()*M.length|0],len=sv.reduce((a,i)=>a+SERVICES[i][2],0);
-        if(m+len<=c*60&&r()<.48&&DB.d.bookings.every(b=>b.date!==k||b.who!==w||b.start>=m+len||m>=b.start+b.len)){const n=ni++%N.length;
-          this.d.bookings.push({id:"demo"+k.slice(5)+w+m,date:k,start:m,len,who:w,sv,price:sv.reduce((a,i)=>a+SERVICES[i][1],0),name:N[n],tel:"0151 000000"+p2(n),tone:sv.includes(3)?TONES[r()*6|0][0]:"",src:"salon",status:"gebucht",seen:true,made:0})}
-        m+=len+(r()*3|0)*30}})}
-    if(ch)this.save()}
-};
-function openDays(n){const out=[],d=new Date;for(let i=0;out.length<n&&i<60;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i),h=opening(x);if(h&&(i||d.getHours()<h[1]-1))out.push(x)}return out}
-function slots(d,len){const h=opening(d),out=[],n=new Date,k=key(d);if(!h||!len)return out;
-  for(let m=h[0]*60;m+len<=h[1]*60;m+=30){if(k===key(n)&&m<=n.getHours()*60+n.getMinutes()+30)continue;if(DB.free(k,m,len)>=0)out.push(m)}
+/* Server. Auf GitHub Pages liegt nur die Kundenseite, Buchungen und Admin-Bereich laufen auf dem Server. */
+const SERVER="https://geranium-unsavory-fiscally.ngrok-free.dev/salon/",REMOTE=location.hostname.endsWith("github.io");
+if(REMOTE&&document.documentElement.classList.contains("admin"))location.replace(SERVER+location.pathname.split("/").pop()+location.hash);
+async function api(path,method="GET",body){let r;
+  try{r=await fetch((REMOTE?SERVER:"")+"api/"+path,{method,headers:{"ngrok-skip-browser-warning":"1",...(body?{"content-type":"application/json"}:{})},body:body&&JSON.stringify(body),signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined})}
+  catch{throw Object.assign(Error("Der Server ist gerade nicht erreichbar. Bitte versuchen Sie es gleich noch einmal."),{status:0})}
+  const d=await r.json().catch(()=>null);
+  if(!r.ok||!d)throw Object.assign(Error(d&&d.error||"Der Server ist gerade nicht erreichbar. Bitte versuchen Sie es gleich noch einmal."),{status:r.status,field:d&&d.field});
+  return d}
+function take(d){SERVICES=d.services;TEAM=d.team;DAYS=d.days.map(day);TODAY=d.today;NOW=d.now;if(d.busy)BUSY=d.busy.map(([date,who,start,len])=>({date,who,start,len}));return d}
+const load=async()=>take(await api("state"));
+/* wer hat zu dieser Zeit frei? -1 = niemand. Der Server prüft beim Buchen noch einmal. */
+const freeWho=(k,start,len,skip)=>TEAM.findIndex((_,w)=>!BUSY.some(b=>(!skip||b.id!==skip)&&b.date===k&&b.who===w&&b.start<start+len&&start<b.start+b.len));
+function slots(d,len,lead=30,skip){const h=opening(d),out=[],k=key(d);if(!h||!len)return out;
+  for(let m=h[0]*60;m+len<=h[1]*60;m+=30){if(k===TODAY&&m<=NOW+lead)continue;if(freeWho(k,m,len,skip)>=0)out.push(m)}
   return out}
+
+/* Nur der Haarton bleibt im Browser */
+const LOOK={get tone(){try{return Math.min(5,Math.max(0,+localStorage.getItem("haarwerk-ton")|0))}catch{return 0}},set tone(v){try{localStorage.setItem("haarwerk-ton",v)}catch{}}};
+try{localStorage.removeItem("haarwerk-demo-1")}catch{} /* alte Demo-Buchungen */
 
 /* Der Haarton färbt jede Seite */
 const mixc=(x,y,t)=>`rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*t))})`;
@@ -91,8 +80,9 @@ const accent=i=>document.documentElement.style.setProperty("--curl",curl(i));
 function fringe(cv,i){const w=cv.clientWidth,h=cv.clientHeight,q=Math.min(2,devicePixelRatio||1),x=cv.getContext("2d");if(!w)return;cv.width=w*q;cv.height=h*q;x.scale(q,q);sd=11;
   hairs(x,TONES[i][1],w*2.2,8,Math.round(w/17),1,(t,off,u,p,e,o)=>{const a=(t+off*(1-.55*u))*(w+60)-30,f=a/w*4.2+.6;return[a+Math.cos(f)*26*u*u+Math.sin(p)*7*u*u,-3+u*h*(.5+.3*Math.pow(Math.abs(Math.sin(f)),1.4)+e*.12+o*.06)]})}
 
-DB.read();
-if(!document.documentElement.classList.contains("admin")){theme(TONES[DB.d.tone][3],TONES[DB.d.tone][4]);accent(DB.d.tone)}
+if(!document.documentElement.classList.contains("admin")){theme(TONES[LOOK.tone][3],TONES[LOOK.tone][4]);accent(LOOK.tone)}
 document.documentElement.classList.add("js");
-addEventListener("DOMContentLoaded",()=>{const f=$("fringe");if(f){const go=()=>fringe(f,DB.d.tone);go();addEventListener("resize",go)}
+addEventListener("DOMContentLoaded",()=>{const f=$("fringe");if(f){const go=()=>fringe(f,LOOK.tone);go();addEventListener("resize",go)}
+  if(REMOTE)document.querySelectorAll('a[href="admin.html"]').forEach(a=>a.href=SERVER+"admin.html");
+  document.querySelectorAll(".menu div a").forEach(a=>a.addEventListener("click",()=>a.closest("details").open=false));
   document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>$("note").textContent=b.dataset.n)});

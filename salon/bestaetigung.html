@@ -6,32 +6,32 @@
 <meta name="robots" content="noindex">
 <title>Ihr Termin, Haarwerk Lindenhof</title>
 <meta name="description" content="Ihr gebuchter Termin.">
-<link rel="stylesheet" href="static/style.css?5d37849f">
-<script src="static/core.js?5d37849f"></script>
+<link rel="stylesheet" href="static/style.css?25fbc7f3">
+<script src="static/core.js?25fbc7f3"></script>
 </head>
 <body class="">
 <header><div class="wrap top"><a class="logo" href="index.html"><b>Haarwerk Lindenhof</b>Friseur in Musterstadt</a><nav><a href="index.html#farben">Farben</a><a href="preise.html">Preise</a><a href="salon.html">Salon und Zeiten</a></nav><a class="btn sm" href="termin.html">Termin buchen</a><details class="menu"><summary>Menü</summary><div><a href="index.html">Start</a><a href="index.html#farben">Farben</a><a href="preise.html">Preise</a><a href="salon.html">Salon und Zeiten</a><a href="termin.html">Termin buchen</a></div></details></div><div class="rail"></div><canvas id="fringe" aria-hidden="true"></canvas></header>
 <main class="wrap page">
+  <div id="wait"><div class="skel" style="height:240px"></div></div>
   <div id="none" hidden>
-    <h1>Termin nicht gefunden</h1>
-    <p class="lead">Der Link gilt in dieser Demo nur in dem Browser, in dem gebucht wurde.</p>
-    <p class="row" style="margin-top:32px"><a class="btn" href="termin.html">Neuen Termin buchen</a></p>
+    <h1 id="nh"></h1>
+    <p class="lead" id="nt"></p>
+    <p class="row" style="margin-top:32px"><a class="btn" href="termin.html">Neuen Termin buchen</a><button type="button" class="text" id="retry">Noch einmal laden</button></p>
   </div>
   <div id="ok" hidden>
     <div class="ok">
-      <div><h1 id="h"></h1><p class="lead" id="sub" role="status"></p></div>
+      <div><h1 id="h"></h1><p class="lead" id="sub" role="status"></p><p class="lead" id="mail" role="status"></p></div>
       <div class="ticket"><dl id="dl"></dl></div>
     </div>
     <div id="live" style="margin-top:40px">
       <div class="row"><button type="button" class="btn" id="cal">In den Kalender</button><button type="button" class="text" id="cancel">Termin absagen</button></div>
-      <div id="ask" hidden style="margin-top:24px"><p><strong>Möchten Sie den Termin wirklich absagen?</strong> Die Zeit wird dann wieder frei.</p><div class="row" style="margin-top:16px"><button type="button" class="ghost" id="yes">Ja, absagen</button><button type="button" class="text" id="no">Nein, behalten</button></div></div>
+      <div id="ask" hidden style="margin-top:24px"><p><strong>Möchten Sie den Termin wirklich absagen?</strong> Die Zeit wird dann wieder frei.</p><div class="row" style="margin-top:16px"><button type="button" class="ghost" id="yes">Ja, absagen</button><button type="button" class="text" id="no">Nein, behalten</button></div><p id="cerr" role="alert" style="margin-top:12px"></p></div>
     </div>
     <p class="row" id="again" hidden style="margin-top:40px"><a class="btn" href="termin.html">Neuen Termin buchen</a></p>
   </div>
 </main>
 
-<footer><div class="wrap"><span>Demo-Seite. Die Firma ist erfunden.</span><nav><a href="admin.html">Admin-Bereich ansehen</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav></div></footer>
-<script src="static/bestaetigung.js?5d37849f"></script>
-<script>document.querySelectorAll(".menu div a").forEach(a=>a.addEventListener("click",()=>a.closest("details").open=false))</script>
+<footer><div class="wrap"><span>Demo-Seite. Die Firma ist erfunden.</span><nav><a href="admin.html">Admin-Bereich</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav></div></footer>
+<script src="static/bestaetigung.js?25fbc7f3"></script>
 </body>
 </html>
