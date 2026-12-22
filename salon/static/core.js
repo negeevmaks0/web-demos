@@ -1,4 +1,4 @@
-/* Gemeinsam für Website und Admin-Bereich */
+/* Gemeinsame Teile aller Seiten */
 const $=id=>document.getElementById(id);
 /* Name, Haarfarbe, Partner in der Geschichte, Grund, Schrift, Text */
 const TONES=[["Kupfer",[176,84,38],1,[240,174,130],[53,17,10],"Warm und leuchtend. Passt gut zu heller Haut."],
@@ -26,9 +26,8 @@ function el(tag,attr={},...kids){const e=document.createElement(tag);
   for(const k in attr){const v=attr[k];if(k.startsWith("on"))e[k]=v;else if(k in e&&typeof v!=="string")e[k]=v;else if(v!==false&&v!=null)e.setAttribute(k,v)}
   e.append(...kids.filter(k=>k!=null));return e}
 
-/* Server. Auf GitHub Pages liegt nur die Kundenseite, Buchungen und Admin-Bereich laufen auf dem Server. */
+/* Termine und Preise kommen vom Server */
 const SERVER="https://geranium-unsavory-fiscally.ngrok-free.dev/salon/",REMOTE=location.hostname.endsWith("github.io");
-if(REMOTE&&document.documentElement.classList.contains("admin"))location.replace(SERVER+location.pathname.split("/").pop()+location.hash);
 async function api(path,method="GET",body){let r;
   try{r=await fetch((REMOTE?SERVER:"")+"api/"+path,{method,headers:{"ngrok-skip-browser-warning":"1",...(body?{"content-type":"application/json"}:{})},body:body&&JSON.stringify(body),signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined})}
   catch{throw Object.assign(Error("Der Server ist gerade nicht erreichbar. Bitte versuchen Sie es gleich noch einmal."),{status:0})}
@@ -45,7 +44,6 @@ function slots(d,len,lead=30,skip){const h=opening(d),out=[],k=key(d);if(!h||!le
 
 /* Nur der Haarton bleibt im Browser */
 const LOOK={get tone(){try{return Math.min(5,Math.max(0,+localStorage.getItem("haarwerk-ton")|0))}catch{return 0}},set tone(v){try{localStorage.setItem("haarwerk-ton",v)}catch{}}};
-try{localStorage.removeItem("haarwerk-demo-1")}catch{} /* alte Demo-Buchungen */
 
 /* Der Haarton färbt jede Seite */
 const mixc=(x,y,t)=>`rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*t))})`;
@@ -80,9 +78,7 @@ const accent=i=>document.documentElement.style.setProperty("--curl",curl(i));
 function fringe(cv,i){const w=cv.clientWidth,h=cv.clientHeight,q=Math.min(2,devicePixelRatio||1),x=cv.getContext("2d");if(!w)return;cv.width=w*q;cv.height=h*q;x.scale(q,q);sd=11;
   hairs(x,TONES[i][1],w*2.2,8,Math.round(w/17),1,(t,off,u,p,e,o)=>{const a=(t+off*(1-.55*u))*(w+60)-30,f=a/w*4.2+.6;return[a+Math.cos(f)*26*u*u+Math.sin(p)*7*u*u,-3+u*h*(.5+.3*Math.pow(Math.abs(Math.sin(f)),1.4)+e*.12+o*.06)]})}
 
-if(!document.documentElement.classList.contains("admin")){theme(TONES[LOOK.tone][3],TONES[LOOK.tone][4]);accent(LOOK.tone)}
+if(!document.documentElement.classList.contains("plain")){theme(TONES[LOOK.tone][3],TONES[LOOK.tone][4]);accent(LOOK.tone)}
 document.documentElement.classList.add("js");
 addEventListener("DOMContentLoaded",()=>{const f=$("fringe");if(f){const go=()=>fringe(f,LOOK.tone);go();addEventListener("resize",go)}
-  if(REMOTE)document.querySelectorAll('a[href="admin.html"]').forEach(a=>a.href=SERVER+"admin.html");
-  document.querySelectorAll(".menu div a").forEach(a=>a.addEventListener("click",()=>a.closest("details").open=false));
-  document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>$("note").textContent=b.dataset.n)});
+  document.querySelectorAll(".menu div a").forEach(a=>a.addEventListener("click",()=>a.closest("details").open=false));});
