@@ -20,7 +20,7 @@ function calendar(){
     all.filter(b=>b.who===w).forEach(b=>{const ti=TONES.findIndex(t=>t[0]===b.tone),isNew=b.src==="online"&&!b.seen;
       const a=el("button",{type:"button",class:"apt"+(ti>=0?" tone":"")+(isNew?" new":"")+(b.status!=="gebucht"?" done":""),style:`top:${(b.start-o*60)*PX+2}px;height:${b.len*PX-3}px`,"aria-label":`${hm(b.start)} Uhr, ${b.name}, ${names(b.sv)}${isNew?", neu":""}`,onclick:()=>detail(b.id)},
         el("b",{},(b.len<=30?hm(b.start)+" ":"")+b.name),b.len>30?el("span",{},hm(b.start)+(isNew?", neu":"")):null,b.len>30?el("span",{},names(b.sv)):null);
-      if(ti>=0)a.style.setProperty("--lock",strand(ti,14,120,24));l.append(a)});
+      if(ti>=0)a.style.setProperty("--lock",strand(ti,14,120,60));l.append(a)});
     if(isToday&&nm>o*60&&nm<c*60)l.append(el("div",{class:"now",style:`top:${(nm-o*60)*PX}px`}));return l});
   $("cal").replaceChildren(el("div",{class:"hd"}),...TEAM.map(t=>el("div",{class:"hd"},t)),hrs,...lanes)}
 function inbox(n){

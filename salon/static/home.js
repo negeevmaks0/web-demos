@@ -2,7 +2,9 @@
 let from=DB.d.tone,to=TONES[from][2],sweep=null,P=0,dirty=true,raf=0;
 const look=[...TONES[from][3],...TONES[from][4]]; /* gerade sichtbare Seitenfarben */
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const cv=$("hair"),cx=cv.getContext("2d"),N=26,small=()=>innerWidth<=860;
+let cv=$("hair"),HAIR=hairGL(cv);
+if(HAIR&&HAIR.broken){const c=cv.cloneNode();cv.replaceWith(c);cv=c;HAIR=null}
+const cx=HAIR?null:cv.getContext("2d"),N=26,small=()=>innerWidth<=860;
 const S=Array.from({length:small()?380:600},()=>({t:rnd(),j:rnd()-.5,k:rnd()-.5,l:rnd(),w:.6+rnd()*1.9,e:rnd()})).sort((a,b)=>a.l*.4+a.e*.6-b.l*.4-b.e*.6);
 const cl=v=>v<0?0:v>1?1:v,ramp=(a,b)=>{const v=cl((P-a)/(b-a));return v*v*(3-2*v)};
 /* zwei weich verbundene Bézierkurven als Punktliste */
@@ -15,6 +17,7 @@ let W=0,H=0,D=1,CUT=0;
 function shape(){
   D=Math.min(devicePixelRatio||1,small()?1.75:2);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*D);cv.height=Math.round(H*D);
   const sm=small();CUT=H*(sm?.38:.6);
+  if(HAIR){HAIR.size(W,H,Math.min(devicePixelRatio||1,2),CUT,sm);dirty=true;return}
   for(const s of S){const{t,j,k,e}=s;
     if(sm){const b=H/812*1.55;
       s.A=lock([W*(.62+t*.62),-20],[W*(.54+t*.5)+j*26,70*b],[W*(.72+t*.2)+j*40,(118+t*52)*b],[W*(.52+t*.16)+k*22,(172+t*40)*b],[W*(.34+t*.1),(120+t*56)*b],[W*(.06+e*.2)+j*20,(150+t*46+k*22)*b],.9);
@@ -42,6 +45,7 @@ function paint(e){ /* Seite färbt sich mit */
   theme(look.slice(0,3),look.slice(3));
   return far>=.5}
 function draw(){
+  if(HAIR){const[c0,c1,d]=mix();return HAIR.draw({mo:ramp(.05,.19),snip:cl((P-.52)/.22),care:ramp(.76,.92)*.9,c0,c1,d})}
   cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,H);cx.lineCap="round";cx.lineJoin="round";
   const mo=ramp(.05,.19),snip=cl((P-.52)/.22),care=ramp(.76,.92)*.74,tw=small()?.9:Math.max(1.25,W/960),[c0,c1,d]=mix();
   for(const s of S){
@@ -88,8 +92,8 @@ function tone(i){if(i===from)return;sweep={o:from,t:0};from=i;to=TONES[i][2];syn
 function card(i){if(pin){to=i;if(from===i)from=TONES[i][2];$("locks").classList.add("set");sync()}else{$("locks").classList.add("set");tone(i)}}
 TONES.forEach(([n,c],i)=>{
   const make=(box,w,h,k,fn)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",n);b.style.setProperty("--lock",strand(i,w,h,k));b.onclick=()=>fn(i);$(box).append(b);return b};
-  make("sw",64,110,95,tone);
-  const b=make("locks",small()?64:200,small()?400:500,small()?110:300,card);b.style.setProperty("--o",[5,0,9,3,11,6][i]+"%");b.style.setProperty("--d",i*.07+"s")});
+  make("sw",64,110,260,tone);
+  const b=make("locks",small()?64:200,small()?400:500,small()?300:700,card);b.style.setProperty("--o",[5,0,9,3,11,6][i]+"%");b.style.setProperty("--d",i*.07+"s")});
 setPin();shape();sync();
 addEventListener("scroll",kick,{passive:true});addEventListener("resize",()=>{setPin();sync();bar()});
 new ResizeObserver(()=>{shape();P=want();draw();if(pin)texts()}).observe(cv);
