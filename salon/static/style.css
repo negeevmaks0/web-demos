@@ -121,12 +121,16 @@ a{color:inherit}
 .days b{display:block;font:400 28px/1.15 var(--display)}
 .days button:hover{background:var(--g)}
 .days [aria-pressed=true]{background:var(--ink);color:var(--g)}
+.days :disabled{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--soft);cursor:not-allowed}.days :disabled b{text-decoration:line-through;text-decoration-thickness:2px}
+#thint:not(:empty){margin-top:12px;color:var(--ink);font-weight:500}#times:empty{display:none}
 .block+.block{margin-top:32px}
 .sum{position:sticky;top:24px;background:var(--g);border-radius:28px;padding:32px}
 .sum .total{font:400 72px/1 var(--display)}
 .sum .when{margin:12px 0 4px;font-weight:600}
 .sum label,.field{display:block;font-weight:600;margin-top:16px}
 .sum input,.field input,.field select{display:block;width:100%;min-height:56px;margin-top:8px;padding:0 20px;border:2px solid transparent;border-radius:14px;background:var(--panel);font-weight:400}
+/* Browser färbt automatisch ausgefüllte Felder sonst blau */
+.sum input:autofill{-webkit-text-fill-color:var(--ink);box-shadow:inset 0 0 0 60px var(--panel)}
 .sum input:focus{outline:0;border-color:var(--ink)}
 .sum [aria-invalid]{border-color:var(--ink)}
 .sum .btn{width:100%;margin-top:24px}

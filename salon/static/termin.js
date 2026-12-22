@@ -1,19 +1,24 @@
 /* Terminseite. Die Adresse kann Leistung, Tag, Zeit und Ton mitbringen. */
 const q=new URLSearchParams(location.search),DAYS=openDays(10);
 const pick=new Set((q.get("l")||"0").split(",").map(Number).filter(i=>SERVICES[i]));
+EITHER.forEach(([a,b])=>{if(pick.has(a)&&pick.has(b))pick.delete(a)});
 let day0=DAYS.find(d=>key(d)===q.get("d"))||DAYS[0],time=q.has("t")?+q.get("t"):null;
 let wish=q.has("ton")&&TONES[+q.get("ton")]?TONES[+q.get("ton")][0]:"";
 const total=k=>[...pick].reduce((a,i)=>a+SERVICES[i][k],0),list=()=>[...pick].sort((a,b)=>a-b);
-SERVICES.forEach((s,i)=>$("svcs").append(el("label",{class:"svc"},el("input",{type:"checkbox",checked:pick.has(i),onchange:e=>{e.target.checked?pick.add(i):pick.delete(i);$("err").hidden=true;render()}}),el("span",{class:"n"},s[0]),el("span",{class:"p"},s[1]+" €"),el("span",{class:"d"},`${s[3]}, ${dur(s[2])}`))));
+SERVICES.forEach((s,i)=>$("svcs").append(el("label",{class:"svc"},el("input",{type:"checkbox",checked:pick.has(i),onchange:e=>{if(e.target.checked){pick.add(i);EITHER.filter(g=>g.includes(i)).flat().forEach(x=>{if(x!==i)pick.delete(x)})}else pick.delete(i);render()}}),el("span",{class:"n"},s[0]),el("span",{class:"p"},s[1]+" €"),el("span",{class:"d"},`${s[3]}, ${dur(s[2])}`))));
 function render(){
   const f=document.activeElement,box=f&&f.parentNode,idx=box&&(box.id==="days"||box.id==="times")?[box.id,[...box.children].indexOf(f)]:null;
-  $("days").replaceChildren(...DAYS.map(d=>el("button",{type:"button","aria-pressed":String(d===day0),"aria-label":long(d),onclick:()=>{day0=d;render()}},DN[d.getDay()].slice(0,2),el("b",{},String(d.getDate())),MN[d.getMonth()].slice(0,3))));
+  $("err").hidden=true;[...$("svcs").querySelectorAll("input")].forEach((x,i)=>x.checked=pick.has(i));
+  /* Tage ohne Platz sind gesperrt. Passt der gewählte Tag nicht mehr, springt die Auswahl zum nächsten freien. */
+  const len=total(2),free=DAYS.map(d=>!len||slots(d,len).length>0),none=!free.includes(true);let note="";
+  if(!none&&!free[DAYS.indexOf(day0)]){const old=day0;day0=DAYS[free.indexOf(true)];note=`Am ${long(old).split(", ")[1]} ist für ${dur(len)} nichts frei. Der nächste freie Tag ist ${long(day0)}.`}
+  $("days").replaceChildren(...DAYS.map((d,i)=>el("button",{type:"button",disabled:!free[i],"aria-pressed":String(d===day0),"aria-label":long(d)+(free[i]?"":", nichts frei"),onclick:()=>{day0=d;render()}},DN[d.getDay()].slice(0,2),el("b",{},String(d.getDate())),MN[d.getMonth()].slice(0,3))));
   const sl=slots(day0,total(2));if(!sl.includes(time))time=null;
-  $("times").replaceChildren(...sl.map(m=>el("button",{type:"button","aria-pressed":String(m===time),onclick:()=>{time=m;$("err").hidden=true;render()}},hm(m))));
-  $("thint").textContent=!pick.size?"Bitte wählen Sie zuerst eine Leistung.":sl.length?"":"An diesem Tag ist leider nichts mehr frei. Bitte wählen Sie einen anderen Tag.";
+  $("times").replaceChildren(...sl.map(m=>el("button",{type:"button","aria-pressed":String(m===time),onclick:()=>{time=m;render()}},hm(m))));
+  $("thint").textContent=!pick.size?"Bitte wählen Sie zuerst eine Leistung.":none?`${dur(len)} passen nicht in einen Termin. Bitte wählen Sie weniger Leistungen oder buchen Sie zwei Termine.`:note;
   $("sprice").textContent=total(1)+" €";
   $("swhat").textContent=pick.size?names(list())+", "+dur(total(2)):"Noch keine Leistung gewählt";
-  $("swhen").textContent=time===null?long(day0)+", noch ohne Uhrzeit":`${long(day0)}, ${hm(time)} bis ${hm(time+total(2))} Uhr`;
+  $("swhen").textContent=none?"Noch kein freier Termin":time===null?long(day0)+", noch ohne Uhrzeit":`${long(day0)}, ${hm(time)} bis ${hm(time+total(2))} Uhr`;
   $("ston").hidden=!(wish&&pick.has(3));$("ston").textContent="Ton: "+wish;
   bar();if(idx&&$(idx[0]).children[idx[1]])$(idx[0]).children[idx[1]].focus({preventScroll:true})}
 function bar(){const r=$("right").getBoundingClientRect(),s=$("form").getBoundingClientRect(),inR=r.top<innerHeight*.6;
@@ -25,6 +30,7 @@ function fail(m,at,focus){const e=$("err");e.textContent=m;e.hidden=false;at.aft
 $("form").onsubmit=e=>{e.preventDefault();
   const n=$("name").value.trim(),t=$("tel").value.trim(),k=key(day0),len=total(2);
   if(!pick.size)return fail("Bitte wählen Sie mindestens eine Leistung.",$("svcs"));
+  if(!$("times").firstChild)return fail("So viele Leistungen passen nicht in einen Termin. Bitte wählen Sie eine ab.",$("svcs"));
   if(time===null)return fail("Bitte wählen Sie eine Uhrzeit.",$("times"));
   if(!n)return fail("Bitte geben Sie Ihren Namen ein.",$("name").parentNode,$("name"));
   if(t.replace(/\D/g,"").length<6)return fail("Bitte geben Sie eine Telefonnummer mit mindestens 6 Ziffern ein.",$("tel").parentNode,$("tel"));
