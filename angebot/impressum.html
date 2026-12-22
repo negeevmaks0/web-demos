@@ -15,10 +15,8 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}
 .wrap{width:100%;max-width:2240px;margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
 .row{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
 
-/* Knopf als Lichtschalter */
-.btn{display:inline-flex;align-items:center;gap:20px;min-height:60px;padding:6px 8px 6px 28px;border-radius:30px;background:var(--lamp);color:var(--ink);font-weight:600;font-size:18px;text-decoration:none}
-.btn::after{content:"";width:76px;height:44px;border-radius:22px;background:radial-gradient(circle at 22px 22px,var(--lamp) 0 16px,#0000 17px) no-repeat,var(--ink);transition:background-position .3s var(--ease)}
-@media (hover:hover){.btn:hover::after{background-position:32px 0,0 0}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 32px;border-radius:30px;background:var(--lamp);color:var(--ink);font-weight:600;font-size:18px;text-decoration:none;transition:background-color .2s}
+@media (hover:hover){.btn:hover{background:#ffd88d}}
 .text{display:inline-flex;align-items:center;min-height:48px;font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 
 .top{position:absolute;left:0;right:0;z-index:3;display:flex;align-items:center;gap:20px 48px;padding-top:16px;padding-bottom:16px;color:#fff}
@@ -88,9 +86,9 @@ footer h2+p{margin:20px 0 40px;font-size:clamp(18px,1.4vw,24px);color:#cfd6e6}
   li{display:grid;grid-template-columns:56px 1fr}li::before{grid-row:1/3;margin:0}
   footer .wrap{padding-bottom:128px}
   .dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 22px;border-radius:32px;background:var(--night);color:#fff;font-weight:600;border:1px solid #ffffff2e;transform:translateY(160%);visibility:hidden;transition:transform .3s var(--ease),visibility .3s}.dock.on{transform:none;visibility:visible}
-  .dock>a:last-child{order:-1;min-height:48px;display:flex;align-items:center;text-decoration:none}.dock .btn{min-height:50px;padding:4px 5px 4px 20px;gap:12px;font-size:17px}.dock .btn::after{width:64px;height:40px;background:radial-gradient(circle at 20px 20px,var(--lamp) 0 14px,#0000 15px) no-repeat,var(--ink)}
+  .dock>a:last-child{order:-1;min-height:48px;display:flex;align-items:center;text-decoration:none}.dock .btn{min-height:50px;padding:0 24px;font-size:17px}
 }
 @media (max-height:520px){.pin{height:auto}.stage{position:relative;height:auto;min-height:100svh;padding-bottom:24px}.words{position:relative;padding-top:88px}.scene{position:static;width:auto}.scene:not(:first-child),#phone{display:none}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn::after{transition:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 </style></head>
 <body><main class="wrap legal"><a class="back" href="index.html">Zurück zur Startseite</a><h1>Impressum</h1><h2>Angaben gemäß § 5 DDG</h2><p>Maksym Neheiev<br>Alte Mainzer Straße 17<br>55129 Mainz</p><h2>Kontakt</h2><p>Telefon: <a href="tel:+4915566049193">+49 155 66049193</a><br>E-Mail: <a href="mailto:contact.nehma@gmail.com">contact.nehma@gmail.com</a></p></main></body></html>
