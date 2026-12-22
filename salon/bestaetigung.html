@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ihr Termin, Haarwerk Lindenhof</title>
+<meta name="description" content="Ihr gebuchter Termin.">
+<link rel="stylesheet" href="static/style.css?d79e613c">
+<script src="static/core.js?d79e613c"></script>
+</head>
+<body class="">
+<header><div class="wrap top"><a class="logo" href="index.html"><b>Haarwerk Lindenhof</b>Friseur in Musterstadt</a><nav><a href="index.html#farben">Farben</a><a href="preise.html">Preise</a><a href="salon.html">Salon und Zeiten</a></nav><a class="btn sm" href="termin.html">Termin buchen</a><details class="menu"><summary>Menü</summary><div><a href="index.html">Start</a><a href="index.html#farben">Farben</a><a href="preise.html">Preise</a><a href="salon.html">Salon und Zeiten</a><a href="termin.html">Termin buchen</a></div></details></div><div class="rail"></div><canvas id="fringe" aria-hidden="true"></canvas></header>
+<main class="wrap page">
+  <div id="none" hidden>
+    <h1>Termin nicht gefunden</h1>
+    <p class="lead">Der Link gilt in dieser Demo nur in dem Browser, in dem gebucht wurde.</p>
+    <p class="row" style="margin-top:32px"><a class="btn" href="termin.html">Neuen Termin buchen</a></p>
+  </div>
+  <div id="ok" hidden>
+    <div class="ok">
+      <div><h1 id="h"></h1><p class="lead" id="sub" role="status"></p></div>
+      <div class="ticket"><dl id="dl"></dl></div>
+    </div>
+    <div id="live" style="margin-top:40px">
+      <div class="row"><button type="button" class="btn" id="cal">In den Kalender</button><button type="button" class="text" id="cancel">Termin absagen</button></div>
+      <div id="ask" hidden style="margin-top:24px"><p><strong>Möchten Sie den Termin wirklich absagen?</strong> Die Zeit wird dann wieder frei.</p><div class="row" style="margin-top:16px"><button type="button" class="ghost" id="yes">Ja, absagen</button><button type="button" class="text" id="no">Nein, behalten</button></div></div>
+    </div>
+    <p class="row" id="again" hidden style="margin-top:40px"><a class="btn" href="termin.html">Neuen Termin buchen</a></p>
+    <div class="demo"><p><strong>Demo:</strong> Es wurde nichts verschickt. Der Termin liegt nur in diesem Browser und steht dort auch im Admin-Bereich. Im echten Betrieb bekommt der Salon ihn sofort und Sie erhalten eine Nachricht.</p><a class="ghost" href="admin.html">Im Admin-Bereich ansehen</a></div>
+  </div>
+</main>
+
+<footer><div class="wrap"><span>Demo-Seite. Die Firma ist erfunden.</span><nav><a href="admin.html">Admin-Bereich ansehen</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav></div></footer>
+<script src="static/bestaetigung.js?d79e613c"></script>
+<script>document.querySelectorAll(".menu div a").forEach(a=>a.addEventListener("click",()=>a.closest("details").open=false))</script>
+</body>
+</html>

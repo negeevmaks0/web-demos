@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Salon und Öffnungszeiten, Haarwerk Lindenhof</title>
+<meta name="description" content="Öffnungszeiten, Adresse und Kontakt.">
+<link rel="stylesheet" href="static/style.css?d79e613c">
+<script src="static/core.js?d79e613c"></script>
+</head>
+<body class="">
+<header><div class="wrap top"><a class="logo" href="index.html"><b>Haarwerk Lindenhof</b>Friseur in Musterstadt</a><nav><a href="index.html#farben">Farben</a><a href="preise.html">Preise</a><a href="salon.html" aria-current=page>Salon und Zeiten</a></nav><a class="btn sm" href="termin.html">Termin buchen</a><details class="menu"><summary>Menü</summary><div><a href="index.html">Start</a><a href="index.html#farben">Farben</a><a href="preise.html">Preise</a><a href="salon.html" aria-current=page>Salon und Zeiten</a><a href="termin.html">Termin buchen</a></div></details></div><div class="rail"></div><canvas id="fringe" aria-hidden="true"></canvas></header>
+<main><section class="visit"><div class="wrap in">
+  <h2 id="state">Öffnungszeiten</h2>
+  <div class="vgrid">
+    <div>
+      <address>Lindenhof 12<br>12345 Musterstadt</address>
+      <p class="way">Zwei Minuten vom Marktplatz. Parkplätze finden Sie direkt im Hof.</p>
+      <div class="row"><button type="button" class="btn" data-n="Demo: Hier öffnet sich WhatsApp mit Ihrer Nummer.">WhatsApp schreiben</button><button type="button" class="ghost" data-n="Demo: Hier öffnet sich die Karte mit Ihrer Adresse.">Route zeigen</button></div>
+      <p class="way" id="note" role="status"></p>
+    </div>
+    <table id="hours"></table>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>Demo-Seite. Die Firma ist erfunden.</span><nav><a href="admin.html">Admin-Bereich ansehen</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav></div></footer>
+<script src="static/hours.js?d79e613c"></script>
+<script>document.querySelectorAll(".menu div a").forEach(a=>a.addEventListener("click",()=>a.closest("details").open=false))</script>
+</body>
+</html>

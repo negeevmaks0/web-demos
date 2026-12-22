@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de" class=admin>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Termine, Haarwerk Lindenhof</title>
+<meta name="description" content="Admin-Bereich, Demo.">
+<link rel="stylesheet" href="static/admin.css?d79e613c">
+<script src="static/core.js?d79e613c"></script>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <p class="brand"><b>Haarwerk Lindenhof</b>Admin-Bereich, Demo</p>
+    <nav aria-label="Bereiche">
+      <button type="button" data-v="tag">Kalender</button>
+      <button type="button" data-v="neu">Neu<span id="count" hidden></span></button>
+      <button type="button" data-v="preise">Preise</button>
+    </nav>
+    <div class="foot"><a href="index.html">Zur Website</a><button type="button" id="reset">Demo zurücksetzen</button></div>
+  </aside>
+  <main>
+    <p class="hint">Demo ohne Login: Die Kunden sind erfunden, alles bleibt in diesem Browser. Im echten Betrieb ist dieser Bereich mit Passwort geschützt.</p>
+    <section id="v-tag">
+      <header><h1 id="dt"></h1><button type="button" class="pri" id="new">Termin eintragen</button></header>
+      <div class="days" id="days"></div>
+      <dl class="stats" id="stats"></dl>
+      <div class="cal" id="cal"></div>
+    </section>
+    <section id="v-neu" hidden>
+      <header><h1>Neue Online-Termine</h1></header>
+      <div id="list"></div>
+    </section>
+    <section id="v-preise" hidden>
+      <header><h1>Preise und Dauer</h1></header>
+      <p class="sub">Änderungen erscheinen sofort auf der Website. Schon gebuchte Termine behalten ihren Preis.</p>
+      <table id="prices"><thead><tr><th>Leistung</th><th>Preis in €</th><th>Dauer</th></tr></thead><tbody></tbody></table>
+      <p class="sub" id="saved" role="status"></p>
+    </section>
+  </main>
+</div>
+<dialog id="dlg" aria-labelledby="dlgh"></dialog>
+
+<script src="static/admin.js?d79e613c"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+SERVICES.forEach((s,i)=>$("prices").append(el("li",{},el("a",{href:"termin.html?l="+i,"aria-label":`${s[0]}, ${s[1]} €, ${dur(s[2])}, Termin buchen`},el("b",{},s[0]),el("span",{class:"d"},s[3]),el("span",{class:"t"},dur(s[2])),el("span",{class:"p"},s[1]+" €"),el("i")))));

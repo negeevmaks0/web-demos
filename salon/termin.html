@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Termin buchen, Haarwerk Lindenhof</title>
+<meta name="description" content="Leistung, Tag und Uhrzeit wählen.">
+<link rel="stylesheet" href="static/style.css?d79e613c">
+<script src="static/core.js?d79e613c"></script>
+</head>
+<body class="lighted">
+<header><div class="wrap top"><a class="logo" href="index.html"><b>Haarwerk Lindenhof</b>Friseur in Musterstadt</a><nav><a href="index.html#farben">Farben</a><a href="preise.html">Preise</a><a href="salon.html">Salon und Zeiten</a></nav><details class="menu"><summary>Menü</summary><div><a href="index.html">Start</a><a href="index.html#farben">Farben</a><a href="preise.html">Preise</a><a href="salon.html">Salon und Zeiten</a><a href="termin.html">Termin buchen</a></div></details></div><div class="rail"></div><canvas id="fringe" aria-hidden="true"></canvas></header>
+<main class="wrap page">
+  <h1>Termin buchen</h1>
+  <div class="cols">
+    <section><h2>Was möchten Sie?</h2><div id="svcs"></div></section>
+    <section id="right">
+      <h2>Wann passt es?</h2>
+      <div class="block"><div class="days" id="days"></div></div>
+      <div class="block"><div class="chips" id="times"></div><p class="safe" id="thint" role="status"></p></div>
+    </section>
+    <form class="sum" id="form" novalidate>
+      <p class="total" id="sprice"></p>
+      <p class="when" id="swhen"></p>
+      <p id="swhat"></p>
+      <p id="ston" hidden></p>
+      <label>Name<input id="name" autocomplete="name" maxlength="60"></label>
+      <label>Telefon<input id="tel" type="tel" autocomplete="tel" maxlength="30"></label>
+      <button class="btn">Termin buchen</button>
+      <p class="safe">Ohne Anmeldung. Sie bezahlen erst im Salon und können bis 24 Stunden vorher kostenlos absagen.</p>
+    </form>
+  </div>
+  <p class="err" id="err" role="alert" hidden></p>
+</main>
+<div class="bar" id="bar"><span id="btext"></span><a href="#right" id="bgo"></a></div>
+
+<footer><div class="wrap"><span>Demo-Seite. Die Firma ist erfunden.</span><nav><a href="admin.html">Admin-Bereich ansehen</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav></div></footer>
+<script src="static/termin.js?d79e613c"></script>
+<script>document.querySelectorAll(".menu div a").forEach(a=>a.addEventListener("click",()=>a.closest("details").open=false))</script>
+</body>
+</html>
