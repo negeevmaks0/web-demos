@@ -64,6 +64,9 @@ dialog::backdrop{background:rgb(20 22 23/.45)}
 dialog dl{display:grid;grid-template-columns:auto 1fr;gap:8px 24px;margin:20px 0}
 dialog dt{color:var(--mut)}dialog dd{font-weight:500}
 dialog label{display:block;font-weight:500;margin-top:12px}dialog label>*{margin-top:4px;font-weight:400}
+.svs{border:0;margin:16px 0 0;padding:0}.svs legend{padding:0;font-weight:500}
+dialog .svs label{display:flex;align-items:center;gap:12px;min-height:40px;margin:0;border-bottom:1px solid var(--line);font-weight:400;cursor:pointer}dialog .svs label>*{margin:0}
+.svs input{width:20px;height:20px;min-height:0;accent-color:var(--ink)}.svs small{margin-left:auto!important;font-size:15px;color:var(--mut);text-align:right}.svs .no span{color:var(--mut)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .err{color:var(--red);font-weight:500;margin-top:12px}

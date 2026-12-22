@@ -9,8 +9,11 @@ const TONES=[["Kupfer",[176,84,38],1,[240,174,130],[53,17,10],"Warm und leuchten
 ["Honigblond",[196,136,58],2,[246,214,132],[58,34,2],"Warmes Blond. Macht das Gesicht weich."],
 ["Aschblond",[150,138,116],3,[205,213,212],[26,36,38],"Kühles Blond ohne Gelbstich."]];
 const SERVICES=[["Schnitt lang",48,60,"Waschen, schneiden, föhnen"],["Schnitt kurz",29,30,"Waschen, schneiden, stylen"],["Farbe Ansatz",55,90,"Nachfärben bis 3 cm"],["Farbe komplett",79,120,"Ein Ton von Ansatz bis Spitze"],["Strähnen",95,150,"Folientechnik mit Tönung"],["Pflegekur",22,30,"Für trockenes oder gefärbtes Haar"],["Bart",18,30,"Form und Kontur"]];
-/* Davon passt immer nur eine Leistung in einen Termin */
-const EITHER=[[0,1],[2,3]];
+/* Diese Paare gehen nicht in einem Termin. Alles andere lässt sich kombinieren.
+   Schnitt lang/kurz, Farbe Ansatz/komplett, Farbe komplett/Strähnen */
+const CLASH=[[0,1],[2,3],[3,4]];
+const clash=(i,set)=>CLASH.filter(g=>g.includes(i)).map(g=>g[0]===i?g[1]:g[0]).filter(x=>set.has(x));
+const choose=(set,i,on)=>{if(on){clash(i,set).forEach(x=>set.delete(x));set.add(i)}else set.delete(i)};
 const TEAM=["Jana","Elif"];
 const HOURS={2:[9,18],3:[9,18],4:[9,20],5:[9,18],6:[9,14]},OFF=["12-24","12-25","12-26","12-31","01-01"];
 const DN=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"],MN=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];

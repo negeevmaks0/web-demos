@@ -1,14 +1,14 @@
 /* Terminseite. Die Adresse kann Leistung, Tag, Zeit und Ton mitbringen. */
 const q=new URLSearchParams(location.search),DAYS=openDays(10);
-const pick=new Set((q.get("l")||"0").split(",").map(Number).filter(i=>SERVICES[i]));
-EITHER.forEach(([a,b])=>{if(pick.has(a)&&pick.has(b))pick.delete(a)});
+const pick=new Set;(q.get("l")||"0").split(",").map(Number).filter(i=>SERVICES[i]).forEach(i=>choose(pick,i,true));
 let day0=DAYS.find(d=>key(d)===q.get("d"))||DAYS[0],time=q.has("t")?+q.get("t"):null;
 let wish=q.has("ton")&&TONES[+q.get("ton")]?TONES[+q.get("ton")][0]:"";
 const total=k=>[...pick].reduce((a,i)=>a+SERVICES[i][k],0),list=()=>[...pick].sort((a,b)=>a-b);
-SERVICES.forEach((s,i)=>$("svcs").append(el("label",{class:"svc"},el("input",{type:"checkbox",checked:pick.has(i),onchange:e=>{if(e.target.checked){pick.add(i);EITHER.filter(g=>g.includes(i)).flat().forEach(x=>{if(x!==i)pick.delete(x)})}else pick.delete(i);render()}}),el("span",{class:"n"},s[0]),el("span",{class:"p"},s[1]+" €"),el("span",{class:"d"},`${s[3]}, ${dur(s[2])}`))));
+SERVICES.forEach((s,i)=>$("svcs").append(el("label",{class:"svc"},el("input",{type:"checkbox",checked:pick.has(i),onchange:e=>{choose(pick,i,e.target.checked);render()}}),el("span",{class:"n"},s[0]),el("span",{class:"p"},s[1]+" €"),el("span",{class:"d"},`${s[3]}, ${dur(s[2])}`))));
 function render(){
   const f=document.activeElement,box=f&&f.parentNode,idx=box&&(box.id==="days"||box.id==="times")?[box.id,[...box.children].indexOf(f)]:null;
-  $("err").hidden=true;[...$("svcs").querySelectorAll("input")].forEach((x,i)=>x.checked=pick.has(i));
+  $("err").hidden=true;[...$("svcs").children].forEach((r,i)=>{const no=pick.has(i)?[]:clash(i,pick);r.firstChild.checked=pick.has(i);r.classList.toggle("no",no.length>0);
+    r.lastChild.textContent=no.length?`Nicht zusammen mit ${no.map(x=>SERVICES[x][0]).join(" und ")}. Antippen zum Tauschen.`:`${SERVICES[i][3]}, ${dur(SERVICES[i][2])}`});
   /* Tage ohne Platz sind gesperrt. Passt der gewählte Tag nicht mehr, springt die Auswahl zum nächsten freien. */
   const len=total(2),free=DAYS.map(d=>!len||slots(d,len).length>0),none=!free.includes(true);let note="";
   if(!none&&!free[DAYS.indexOf(day0)]){const old=day0;day0=DAYS[free.indexOf(true)];note=`Am ${long(old).split(", ")[1]} ist für ${dur(len)} nichts frei. Der nächste freie Tag ist ${long(day0)}.`}
