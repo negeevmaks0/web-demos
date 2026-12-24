@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HBWa5dPdRvRON8gzO/zfiERX9fWLeNjSDntlpa+ok5k='; img-src 'self' data:; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verwaltung, Wandlinger</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="static/kern/admin.css?d44a9a03af">
+</head>
+<body class="">
+<div class="app">
+  <div class="bar">
+    <a class="home" id="home" href="#tag"><b>Wandlinger</b></a>
+    <nav aria-label="Bereiche" id="nav"></nav>
+    <div class="foot"><button type="button" class="out">Abmelden</button></div>
+  </div>
+  <main id="inhalt">
+    <p class="warn" id="warn" role="alert" hidden></p>
+    <p class="err" id="net" role="alert"></p>
+    <div id="view" tabindex="-1"></div>
+    <div id="termin" hidden></div>
+    <p class="sub" id="saved" role="status"></p>
+  </main>
+</div>
+<dialog id="dlg" aria-labelledby="dlgh"></dialog>
+
+<script src="static/start.js?391a00863a"></script>
+<script src="static/kern/lokal.js?7d6bf4d776"></script>
+<script src="static/beispiele.js?ef136604a9"></script>
+<script src="static/kern/lokal_betrieb.js?7702b09c39"></script>
+<script src="static/kern/core.js?61651b44f0"></script>
+<script type=module src="static/kern/admin.js?b27c601e44"></script>
+</body>
+</html>

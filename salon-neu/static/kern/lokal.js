@@ -1,8 +1,13 @@
 /* Fassung ohne Server: beantwortet dieselben Aufrufe wie K.api im Browser. Nichts wird übertragen.
-   Gespeichert wird nur im sessionStorage, also bis der Tab geschlossen wird; von Fotos bleibt nur die Anzahl. Startwerte: window.KSTART. */
+   Gespeichert wird nur im sessionStorage, also bis der Tab geschlossen wird, Fotos nur verkleinert. Die Verwaltung dazu: lokal_betrieb.js. Startwerte: window.KSTART. */
 (() => {
   "use strict";
-  const C = window.KSTART, STORE = "k-lokal-" + C.firma.slug;
+  const STORE = "k-lokal-" + window.KSTART.firma.slug, EIGEN = STORE + "-betrieb";
+  /* Was die Verwaltung in diesem Tab geändert hat, gilt vor den Startwerten */
+  const eigen = () => { try { return JSON.parse(sessionStorage.getItem(EIGEN)) || {}; } catch { return {}; } };
+  const C = { closures: [], absences: [], open_days: [], ...window.KSTART, ...eigen() };
+  const merke = o => { try { sessionStorage.setItem(EIGEN, JSON.stringify({ ...eigen(), ...o })); } catch { /* gilt bis zum Neuladen */ } return o; };
+  const id_ = (items = read()) => Math.max(0, ...Object.values(items).map(x => x.id || 0)) + 1;
   let memory = {};
   const read = () => { try { return JSON.parse(sessionStorage.getItem(STORE)) || memory; } catch { return memory; } };
   const write = items => { memory = items; try { sessionStorage.setItem(STORE, JSON.stringify(items)); } catch { /* bleibt im Speicher der Seite */ } };
@@ -17,19 +22,22 @@
     return { today: `${p.year}-${p.month}-${p.day}`, now: +p.hour * 60 + +p.minute, at: Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) };
   }
   const stamp = (date, min) => Date.parse(date + "T00:00:00Z") + min * 60000;
-  const off = date => C.holidays.includes(date) || C.closed_yearly.includes(date.slice(5));
+  const fixed = date => (C.holidays.includes(date) || C.closed_yearly.includes(date.slice(5))) && !C.open_days.includes(date);
+  const off = date => fixed(date) || C.closures.some(c => c.from <= date && date <= c.to);
   const cross = (a, b) => a.flatMap(([x, y]) => b.map(([u, v]) => [Math.max(x, u), Math.min(y, v)])).filter(([x, y]) => x < y);
   const bookings = () => Object.values(read()).filter(x => x.kind === "termin" && x.status !== "abgesagt");
 
   /* freie Fenster [person, von, bis, bis mit Puffer] */
-  function windows(date, earliest) {
+  function windows(date, earliest, skip) {
     if (off(date)) return null;
     const wd = new Date(stamp(date, 0)).getUTCDay(), shop = C.hours[wd] || [], out = [];
     let open = 0;
     for (const t of C.team) {
       const shifts = t.hours && Object.keys(t.hours).length ? cross(shop, t.hours[wd] || []) : shop;
-      const busy = bookings().filter(b => b.date === date && b.team_id === t.id).map(b => [b.start, b.start + b.len + b.buffer]).sort((a, b) => a[0] - b[0]);
-      for (const [a, z] of shifts) {
+      const away = C.absences.filter(a => (a.team === null || a.team === t.id) && a.from <= date && date <= a.to).map(a => [a.start ?? 0, a.end ?? 1440]);
+      const there = away.reduce((spans, [u, v]) => spans.flatMap(([x, y]) => [[x, Math.min(y, u)], [Math.max(x, v), y]]).filter(([x, y]) => x < y), shifts);
+      const busy = skip === "alle" ? [] : bookings().filter(b => b.date === date && b.team_id === t.id && b.id !== skip).map(b => [b.start, b.start + b.len + b.buffer]).sort((a, b) => a[0] - b[0]);
+      for (const [a, z] of there) {
         open = Math.max(open, z);
         let at = Math.max(a, earliest);
         for (const [c, d] of [...busy, [z, z]]) {
@@ -43,12 +51,12 @@
     return { open, free: out };
   }
 
-  function days() {
-    const { today, at } = wall(), limit = new Date(at + C.lead * 60000), first = key(limit), cut = limit.getUTCHours() * 60 + limit.getUTCMinutes(), out = [];
+  function days(lead = C.lead, skip) {
+    const { today, at } = wall(), limit = new Date(at + lead * 60000), first = key(limit), cut = limit.getUTCHours() * 60 + limit.getUTCMinutes(), out = [];
     for (let i = 0; i <= C.horizon; i++) {
       const date = key(new Date(stamp(today, 0) + i * 86400000));
       if (date < first) continue;
-      const w = windows(date, date === first ? cut : 0);
+      const w = windows(date, date === first ? cut : 0, skip);
       if (w && w.open && !(date === first && w.open <= cut)) out.push({ date, free: w.free });
     }
     return out;
@@ -75,7 +83,9 @@
   function state() {
     const t = wall();
     const year = +t.today.slice(0, 4), yearly = [0, 1, 2, 3].flatMap(i => C.closed_yearly.map(d => `${year + i}-${d}`));
-    const closed = [...new Set([...C.holidays, ...yearly])].sort().filter(d => d >= t.today).map(d => ({ from: d, to: d }));
+    const closed = [...new Set([...C.holidays, ...yearly])].sort().filter(d => d >= t.today && fixed(d)).map(d => ({ from: d, to: d }));
+    closed.push(...[...C.closures, ...C.absences.filter(a => a.team === null && a.start === null)].filter(c => c.to >= t.today).map(c => ({ from: c.from, to: c.to })));
+    closed.sort((a, b) => a.from.localeCompare(b.from));
     const out = { firma: C.firma, worte: C.worte, modi: C.modi, today: t.today, now: t.now, raster: C.raster, cancel_hours: C.cancel_hours, max_minutes: C.max_minutes, dropoff: C.dropoff,
       hours: C.hours, closed, fields: C.fields, services: C.services, team: C.team.map(x => ({ id: x.id, name: x.name })) };
     if (C.modi.includes("termin")) { out.days = days(); out.sites = C.sites; }
@@ -91,8 +101,8 @@
   function save(body, record) {
     const items = read(), same = Object.entries(items).find(([, x]) => x.key === body.key);
     if (same) return { id: same[0], photos_until: null };
-    const id = token();
-    items[id] = { ...record(), key: body.key };
+    const nummer = id_(items), id = token();
+    items[id] = { src: "online", seen: false, made: Date.now() / 1000 | 0, ...record(), id: nummer, key: body.key };
     write(items);
     return { id, photos_until: null };
   }
@@ -118,12 +128,13 @@
   };
 
   function out(r) {
-    const { key: _, team_id, offer_id, buffer, ...d } = r;
+    const { key: _, team_id, offer_id, buffer, id: _1, src, seen, made, note, bilder, ...d } = r;
     const [a, host] = r.email.split("@");
     Object.assign(d, { tel: "…" + r.tel.slice(-4), email: r.email ? `${a[0]}…@${host}` : "", mail: "" });
     if (r.kind === "termin") d.site = C.sites.find(x => x.team.includes(team_id)) || null;
     if (r.kind === "termin") d.team = (C.team.find(t => t.id === team_id) || {}).name;
-    const open = ["gebucht", "neu", "angefragt"].includes(r.status);
+    const open = ["gebucht", "neu", "angefragt", "kontakt", "angebot", "zusage"].includes(r.status);
+    if (r.kind === "anfrage") d.can_accept = r.status === "angebot" && !!r.offer && !(r.offer.until && r.offer.until < wall().today);
     d.can_cancel = open;
     if (r.date && r.kind !== "anfrage") {
       const until = stamp(r.date, r.start) - C.cancel_hours * 3600000;
@@ -144,15 +155,34 @@
     if (!r || r.kind !== KINDS[kind]) fail("Diesen Eintrag gibt es nicht.", 404);
     if (method === "PUT" && action === "photos") {
       if (r.photos >= C.requests.photos) fail(`Es sind höchstens ${C.requests.photos} Fotos möglich.`);
-      r.photos += 1; write(items);
+      r.photos += 1; r.bilder = [...(r.bilder || []), body]; write(items);
       return { count: r.photos };
+    }
+    if (method === "POST" && action === "accept") {
+      if (!out(r).can_accept) fail("Zu dieser Anfrage gibt es gerade keinen offenen Preis.");
+      if (r.offer.n !== body.n) fail("Der Preis wurde gerade geändert. Bitte laden Sie die Seite neu.");
+      r.status = "zusage"; r.seen = false; write(items);
     }
     if (method === "POST" && action === "cancel") {
       if (!out(r).can_cancel) fail("Absagen geht jetzt nicht mehr.");
-      r.status = "abgesagt"; write(items);
+      r.status = "abgesagt"; r.seen = false; write(items);
     }
     return out(r);
   }
 
-  window.KLOKAL = async (path, method, body) => answer(path, method, body);
+  /* Fotos nur klein und nur in diesem Tab, neu gezeichnet und damit ohne Ort und Kamera */
+  async function klein(file) {
+    try {
+      const b = await createImageBitmap(file), k = Math.min(1, 480 / Math.max(b.width, b.height)), c = document.createElement("canvas");
+      c.width = Math.max(1, b.width * k | 0); c.height = Math.max(1, b.height * k | 0);
+      c.getContext("2d").drawImage(b, 0, 0, c.width, c.height);
+      return c.toDataURL("image/jpeg", .7);
+    } catch { fail("Dieses Foto können wir nicht lesen. Möglich sind JPG, PNG und WebP.", 422, "photos"); }
+  }
+
+  const B = window.KBETRIEB = { C, merke, read, write, id: id_, token, key, stamp, wall, windows, days, bookings, state, fail };
+  window.KLOKAL = async (path, method = "GET", body) => {
+    if (path.startsWith("admin/")) return B.verwaltung ? B.verwaltung(path.slice(6), method, body) : fail("Das gibt es hier nicht.", 404);
+    return answer(path, method, body instanceof Blob ? await klein(body) : body);
+  };
 })();

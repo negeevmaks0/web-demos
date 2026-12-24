@@ -55,7 +55,7 @@ body:not(.k-p-index) .k-head{background:var(--tief)}
 .preis{font:700 clamp(2rem,1.6rem + 1.1vw,2.875rem)/1 var(--k-display);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 .zeit{color:var(--k-muted)}
 
-.pin .halle{height:440svh}
+.pin .halle{height:380svh}
 .pin .buehne{position:sticky;top:0;height:100svh}
 .pin .buehne>.foto{visibility:visible}
 .pin .schritt{position:absolute;z-index:2;left:var(--rand);top:max(104px,14vh);width:clamp(330px,27vw,500px);opacity:0;pointer-events:none}
@@ -249,3 +249,12 @@ main>.b-ohne-foto{grid-template-columns:minmax(0,1fr)}
   .k-film-kopf .b-auf{padding-bottom:80px}
 }
 .b-ablauf li::before{color:var(--blau)}
+
+/* ---------- Startseite: zwei große Flächen, dann vier kleine ---------- */
+.k-p-index .leistungen .k-tiles li:nth-child(-n+2){grid-column:span 2}
+.k-vorher{background:var(--tief);color:#fff}
+.k-vorher figcaption{color:#dfe5ec}
+.k-leute li{padding-top:16px;border-top:6px solid var(--gelb)}
+.k-leute h3{font-size:clamp(1.375rem,1.2rem + .9vw,2.125rem)}
+@media (max-width:1100px){.k-p-index .leistungen .k-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.k-p-index .leistungen .k-tiles li:nth-child(-n+2){grid-column:auto}}
+@media (max-width:899px){.k-p-index :is(.leistungen,.rechner,.ablauf,.warum,.gebiet,.fragen-teil){padding-block:44px}}

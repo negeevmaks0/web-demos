@@ -50,7 +50,7 @@ h3{font-size:18px;font-weight:600}
 .scenes{position:relative;padding-top:20px;padding-bottom:72px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
 .scene h2{font-size:clamp(36px,4vw,48px)}
 .scene p{margin-top:16px;font-size:20px;max-width:21em}
-.pin .hero{height:480vh}
+.pin .hero{height:400vh}
 .pin .stage{position:sticky;top:0;height:100vh;height:100svh;min-height:0}
 .pin .scenes{position:absolute;inset:0;max-width:none;display:block;padding:0;pointer-events:none}
 .pin .scene{position:absolute;left:max(var(--pad),calc(50% - 1120px + var(--pad)));top:50%;width:52%;transform:translateY(-50%)}
@@ -59,22 +59,7 @@ h3{font-size:18px;font-weight:600}
 .pin .scene>div,.pin .intro{will-change:transform,opacity}
 .pin .scene>div{opacity:0;visibility:hidden}
 
-/* Farbkarte: Strähnen an der Schiene */
-.card{padding-bottom:104px;overflow:hidden}
-.locks{display:flex;gap:clamp(4px,1vw,16px);height:clamp(300px,56vh,560px);padding:0 var(--pad);overflow:hidden}
-.locks button{flex:1;min-width:0;height:100%;padding:0;border:0;background:var(--lock) top/100% 100% no-repeat;transform:translateY(calc(-26% - var(--o)));transition:transform .55s var(--ease)}
-.locks button:hover{transform:translateY(calc(-20% - var(--o)))}
-.locks button[aria-pressed=true]{transform:none}
-.locks button:focus-visible{outline-offset:-5px}
-.js .locks:not(.in) button{transform:translateY(-104%)}
-.locks:not(.set) button{transition-duration:.9s;transition-delay:var(--d)}
-.pickd{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px 64px;align-items:end;margin-top:40px}
-.pickd h2{font-size:min(11.6vw,208px);line-height:.92;margin-left:-.03em}
-.pickd p{font-size:20px;max-width:24em}
-.pickd .k-btn{margin-top:24px}
-
 /* Freie Zeiten und Preise */
-.light{background:var(--panel);padding:104px 0}
 .duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:64px clamp(48px,8vw,144px)}
 .duo h2{margin-bottom:40px}
 .next{display:grid;gap:28px}
@@ -172,7 +157,7 @@ h3{font-size:18px;font-weight:600}
   .sw{gap:16px}.sw button{width:92px;height:148px}.tname{font-size:40px}
   .safe,.k-svc .k-note,.k-foot,.k-help{font-size:18px}
   h3,.k-chips>:is(a,button),.k-besuch h2{font-size:20px}.k-chips{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}.k-chips>:is(a,button){min-height:60px}
-  .k-lead,.scene p,.pickd p,.k-hours{font-size:24px}
+  .k-lead,.scene p,.k-hours{font-size:24px}
   .plist li{font-size:40px}
   .k-step h2{font-size:36px}.k-svc .k-svc-name,.k-svc .k-svc-price{font-size:28px}.k-days button{font-size:17px;padding:16px 0}.k-days b{font-size:36px}
   .k-sum,.k-ticket{padding:40px}.k-total{font-size:88px}
@@ -197,12 +182,7 @@ h3{font-size:18px;font-weight:600}
   .pin .scene{top:auto;bottom:112px;left:20px;right:20px;width:auto;transform:none}
   .pin .scene h2{font-size:clamp(46px,15vw,92px)}
   .pin .scene p{font-size:18px;margin-top:12px}
-  .card{padding-bottom:72px}
-  .locks{height:min(52vh,400px);padding:0 12px}
-  .pickd{grid-template-columns:minmax(0,1fr);margin-top:28px}
-  .pickd h2{font-size:clamp(50px,16vw,130px)}
-  .pickd .k-btn{width:100%}
-  .light{padding-top:72px;padding-bottom:72px}.k-besuch{padding-top:72px;padding-bottom:72px}
+  .k-besuch{padding-top:72px;padding-bottom:72px}
   .duo,.k-besuch,.k-cols,.k-ok{grid-template-columns:minmax(0,1fr);gap:48px}
   .k-cols{margin-top:32px}
   .duo h2{margin-bottom:28px}
@@ -244,7 +224,7 @@ h3{font-size:18px;font-weight:600}
 .k-zahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px clamp(24px,4vw,80px);margin:clamp(40px,5vw,88px) 0 0;padding:clamp(28px,4vw,64px);border-radius:10px;background:var(--g)}
 .k-zahlen div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
 .k-zahlen dd{margin:0 0 8px;font:400 clamp(44px,5vw,92px)/1 var(--display);white-space:nowrap}
-.k-p-index .fragen-teil{background:var(--panel);padding-top:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:32px clamp(48px,8vw,144px);align-items:start}
+.k-p-index .fragen-teil{background:var(--panel);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:32px clamp(48px,8vw,144px);align-items:start}
 .k-faq details{border-bottom:1px solid var(--line)}
 .k-faq details:first-child{border-top:1px solid var(--line)}
 .k-faq summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:68px;padding:12px 0;font-size:20px;font-weight:600;line-height:1.3;cursor:pointer;list-style:none}
@@ -322,3 +302,39 @@ h3{font-size:18px;font-weight:600}
   html:not(.js) .stage{height:100svh;min-height:0}
   html:not(.js) .scenes{display:none}
 }
+
+/* ---------- Startseite: Leistungen als Karte zum Lesen, eine Zeile je Leistung ---------- */
+.k-p-index .leistungen .k-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(32px,6vw,128px)}
+.k-p-index .leistungen .k-tiles li{border-top:1px solid var(--line)}
+.k-p-index .leistungen .k-tiles a{grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:0 20px;padding:12px 0}
+.k-p-index .leistungen .k-tiles img{grid-column:1;grid-row:1/3;aspect-ratio:4/3;margin:0;border-radius:8px}
+.k-p-index .leistungen .k-tile-name{grid-column:2;align-self:end;font-size:clamp(24px,2.1vw,36px)}
+.k-p-index .leistungen .k-tile-text{grid-column:2;align-self:start}
+.k-p-index .leistungen .k-tile-price{grid-column:3;grid-row:1/3}
+.k-p-index .leistungen a:hover .k-tile-name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.light{padding:clamp(56px,6vw,112px) max(var(--pad),calc(50% - 1120px + var(--pad)));background:var(--g)}
+.light .next{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,4vw,80px);margin-top:36px}
+.light .k-chips{grid-template-columns:repeat(2,1fr)}.light .k-chips>a{background:var(--panel)}.light .k-chips>a:hover{background:var(--ink);color:var(--g)}
+.k-leute{padding-inline:max(var(--pad),calc(50% - 1120px + var(--pad)));background:var(--panel)}
+.k-leute h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.k-leute ul{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.k-leute h3{font:400 clamp(64px,10vw,200px)/.9 var(--display);letter-spacing:-.02em;margin-bottom:12px}
+.k-leute p{font-size:20px}
+.k-p-index .warum{padding-top:0}
+.k-p-index .warum ul{grid-template-columns:repeat(3,minmax(0,1fr))}
+.scene .k-link{margin-top:12px;pointer-events:auto}
+@media (min-width:900px){.k-p-index .stage>.k-head{max-width:none;padding-inline:max(var(--pad),calc(50% - 1120px + var(--pad)));background:var(--g)}}
+@media (max-width:899px){
+  .k-p-index .leistungen .k-tiles,.light .next,.k-leute ul,.k-p-index .warum ul{grid-template-columns:minmax(0,1fr)}
+  .k-p-index .leistungen .k-tiles a{grid-template-columns:76px minmax(0,1fr) auto;gap:0 14px;padding:10px 0}
+  .k-p-index .leistungen .k-tile-price{font-size:19px}
+  .light .k-chips{grid-template-columns:repeat(4,1fr)}
+  .k-p-index .warum li{padding:20px 0}
+}
+@media (max-width:899px){.k-p-index :is(.leistungen,.light,.warum,.banner,.fragen-teil,.k-besuch){padding-block:48px}.k-p-index .k-besuch{gap:32px}}
+
+/* Ausführlicher Text einer Leistung */
+.b-mehr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px clamp(40px,7vw,144px);padding:0 max(var(--pad),calc(50% - 1120px + var(--pad))) clamp(56px,6vw,112px)}
+.b-mehr h2{font-size:clamp(34px,3.6vw,64px)}
+.b-mehr p{max-width:38em;font-size:clamp(18px,1.35vw,24px);line-height:1.6}.b-mehr p+p{margin-top:1em}
+@media (max-width:899px){.b-mehr{grid-template-columns:minmax(0,1fr)}}

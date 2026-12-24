@@ -191,6 +191,33 @@ button{cursor:pointer}
 .k-start-price{margin:0;font-size:clamp(1.75rem,1.3rem + 1.3vw,2.75rem);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
 .k-start-time{margin:0}
 @media (max-width:899px){.k-film-kopf{min-height:min(82svh,720px)}.k-film::after{background:linear-gradient(rgb(var(--k-film,20 24 28)/.72),rgb(var(--k-film,20 24 28)/.5) 45%,rgb(var(--k-film,20 24 28)/.86))}}
+
+/* ---------- Leute, Stimmen, vorher und nachher, Rest der Leistungen ---------- */
+.k-leute,.k-stimmen,.k-vorher{padding:clamp(56px,6vw,112px) var(--rand,var(--pad,clamp(16px,4vw,72px)))}
+.k-leute ul,.k-stimmen ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px clamp(24px,4vw,72px);margin:clamp(20px,2.6vw,44px) 0 0;padding:0;list-style:none}
+.k-leute img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;margin-bottom:14px}
+.k-leute h3{margin:0 0 4px}.k-leute p{margin:0;max-width:34em}.k-leute .k-rolle{margin-bottom:8px;font-weight:600}
+.k-stimmen blockquote{margin:0 0 10px}.k-stimmen p{margin:0;color:var(--k-muted)}
+.k-vorher figure{margin:clamp(20px,2.6vw,44px) 0 0}
+.k-vorher figcaption{margin-top:12px}
+.k-vv{--v:50%;position:relative;overflow:hidden;aspect-ratio:16/9;max-height:66svh;width:100%}
+.k-vv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.k-vv .alt{clip-path:inset(0 calc(100% - var(--v)) 0 0)}
+.k-vv::after{content:"";position:absolute;top:0;bottom:0;left:var(--v);width:4px;margin-left:-2px;background:#fff;pointer-events:none}
+.k-vv::before{content:"";position:absolute;z-index:1;top:50%;left:var(--v);width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff linear-gradient(#1b1c1d,#1b1c1d) center/16px 2px no-repeat;box-shadow:0 2px 10px #0006;pointer-events:none}
+.k-vv span{position:absolute;bottom:12px;padding:6px 12px;background:#fff;color:#1b1c1d;font-weight:600;font-size:1rem;pointer-events:none}
+.k-vv .a{left:12px}.k-vv .n{right:12px}
+.k-vv input{position:absolute;z-index:2;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.k-vv:focus-within{outline:3px solid var(--k-focus);outline-offset:3px}
+.k-mehr{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;margin:clamp(16px,2vw,32px) 0 0}
+.k-mehr span{font-weight:700}.k-mehr a{display:inline-flex;align-items:center;min-height:44px}
+.k-kurz li{gap:4px}.k-kurz address,.k-kurz .k-site-open{margin:0}
+.k-kurz summary{display:flex;align-items:center;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+@media (max-width:899px){
+  .k-vv{aspect-ratio:1}
+  .k-leute,.k-stimmen,.k-vorher{padding-block:48px}
+  .k-p-index .k-foot-big nav:not(.k-legal){display:none} /* steht auf der Startseite schon weiter oben */
+}
 @media print{.k-head,.k-foot,.k-row,.k-float,.k-dockbar{display:none!important}}
 /* Startbild der Szene: da, bevor das Skript zeichnet */
 .k-sofort{position:absolute;inset:0;background:center/cover no-repeat}

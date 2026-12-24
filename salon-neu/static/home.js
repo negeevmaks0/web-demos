@@ -90,15 +90,12 @@ const shown=()=>pin?to:from;
 function sync(){
   const i=shown(),T=TONES[i];$("tname").textContent=TONES[from][0];
   $("ftext").textContent=`Von ${TONES[from][0]} zu ${TONES[to][0]}: Wir beraten Sie und färben vom Ansatz bis in die Spitzen.${cheap("ansatz","farbe")}`;
-  $("cname").textContent=T[0];const d=svc("farbe");$("ctext").textContent=T[5]+(d?` ${d.name} ${K.price(d)}, dauert ${K.dur(d.min)}`:"");$("cgo").textContent=`${T[0]} buchen`;$("cgo").href=d?`termin.html?l=${d.id}&f.ton=${T[0]}`:"termin.html";accent(P>.42?to:from);
+  const d=svc("farbe");$("cgo").textContent=`${T[0]} buchen`;$("cgo").href=d?`termin.html?l=${d.id}&f.ton=${T[0]}`:"termin.html";accent(P>.42?to:from);
   [...$("sw").children].forEach((b,j)=>b.setAttribute("aria-pressed",from===j));
-  [...$("locks").children].forEach((b,j)=>b.setAttribute("aria-pressed",i===j));dirty=true;kick()}
+  dirty=true;kick()}
 function tone(i){LOOK.tone=i;if(i===from)return;sweep={o:from,t:0};from=i;to=TONES[i][2];sync()}
-function card(i){if(pin){LOOK.tone=i;to=i;if(from===i)from=TONES[i][2];$("locks").classList.add("set");sync()}else{$("locks").classList.add("set");tone(i)}}
 TONES.forEach(([n,c],i)=>{
-  const make=(box,w,h,k,fn)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",n);b.style.setProperty("--lock",strand(i,w,h,k));b.onclick=()=>fn(i);$(box).append(b);return b};
-  make("sw",64,110,260,tone);
-  const b=make("locks",small()?64:200,small()?400:500,small()?300:700,card);b.style.setProperty("--o",[5,0,9,3,11,6][i]+"%");b.style.setProperty("--d",i*.07+"s")});
+  const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",n);b.style.setProperty("--lock",strand(i,64,110,260));b.onclick=()=>tone(i);$("sw").append(b)});
 setPin();shape();sync();
 addEventListener("scroll",kick,{passive:true});addEventListener("resize",()=>{setPin();sync();bar()});
 new ResizeObserver(()=>{shape();P=want();draw();cv.classList.add("da");if(pin)texts()}).observe(cv);
@@ -109,28 +106,24 @@ const float=document.querySelector(".k-float");let acc=-1;if(float)document.body
 /* Am Handy ist immer ein Weg zum Termin sichtbar */
 function bar(){
   const now=P>.42?to:from;if(now!==acc){acc=now;accent(now)}
-  const m=$("go").getBoundingClientRect(),gone=m.bottom<0||getComputedStyle(intro).visibility==="hidden"||pin&&+intro.style.opacity<.3,c=$("cgo").getBoundingClientRect();
-  document.body.classList.toggle("s-bar",gone&&!(c.top<innerHeight&&c.bottom>0))}
+  const m=$("go").getBoundingClientRect(),gone=m.bottom<0||getComputedStyle(intro).visibility==="hidden"||pin&&+intro.style.opacity<.3;
+  document.body.classList.toggle("s-bar",gone)}
 addEventListener("scroll",bar,{passive:true});
 
-/* Nächste freie Zeiten und Preise */
+/* Nächste freie Zeiten */
 const say=()=>{const k=svc("pflege");
   $("stext").textContent="Kurz oder lang, immer mit Waschen und Styling."+cheap("schnitt-lang","schnitt-kurz");
   $("ptext").textContent="Eine Kur für glattes, glänzendes Haar."+(k?` ${cost(k)}, dauert ${K.dur(k.min)}`:"")};
 async function prices(){
-  const el=K.el;$("next").replaceChildren(K.skeleton(3));$("plist").replaceChildren(el("li",{},K.skeleton(3)));say();
-  try{ST=await K.load()}catch(e){$("plist").replaceChildren();return K.loadError($("next"),e,prices)}
+  const el=K.el;$("next").replaceChildren(K.skeleton(3));say();
+  try{ST=await K.load()}catch(e){return K.loadError($("next"),e,prices)}
   say();sync();const first=ST.services[0];
-  if(!first){$("plist").replaceChildren();return $("next").replaceChildren(el("p",{},"Zurzeit kann online nichts gebucht werden."))}
+  if(!first){return $("next").replaceChildren(el("p",{},"Zurzeit kann online nichts gebucht werden."))}
   const t=K.date(ST.today);t.setDate(t.getDate()+1);const next=K.key(t);
   const free=ST.days.map(d=>[d.date,K.slots(d,[first.id])]).filter(x=>x[1].length).slice(0,3);
   $("next").replaceChildren(...free.map(([k,sl])=>{
     const step=Math.max(1,Math.floor(sl.length/4)),some=sl.filter((_,i)=>i%step===0).slice(0,4);
     return el("div",{},el("h3",{},(k===ST.today?"Heute, ":k===next?"Morgen, ":"")+K.long(k)),el("div",{class:"k-chips"},some.map(m=>el("a",{href:`termin.html?l=${first.id}&d=${k}&t=${m}`},K.hm(m)))))}));
-  if(!free.length)$("next").replaceChildren(el("p",{},"In den nächsten Wochen ist online nichts frei. ",K.mailUs("Schreiben Sie uns"),"."));
-  $("plist").replaceChildren(...ST.services.slice(0,4).map(x=>el("li",{},el("span",{},x.name),el("span",{},K.price(x)))))}
+  if(!free.length)$("next").replaceChildren(el("p",{},"In den nächsten Wochen ist online nichts frei. ",K.mailUs("Schreiben Sie uns"),"."));}
 prices();
 
-/* Die Strähnen fallen herab, wenn die Farbkarte ins Bild kommt */
-if(calm||!("IntersectionObserver"in window))$("locks").classList.add("in","set");
-else{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();$("locks").classList.add("in");setTimeout(()=>$("locks").classList.add("set"),1500)}},{threshold:.25});io.observe($("locks"))}
