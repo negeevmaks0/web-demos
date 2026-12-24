@@ -44,7 +44,10 @@
         : [`${long(b.date)}, ${hm(b.start)} Uhr`, "Dieser Eintrag ist abgeschlossen."];
     if (kind === "anfrage") return off ? ["Anfrage zurückgezogen", "Wir melden uns nicht mehr dazu."]
       : b.status === "abgelehnt" ? ["Anfrage abgelehnt", "Diesen Auftrag können wir leider nicht annehmen."]
-        : ["Anfrage angekommen", hello + ((S.requests && S.requests.answer) || "wir melden uns bei Ihnen.")];
+        : b.status === "zusage" ? ["Danke für Ihr Ja", hello + "wir melden uns und machen den Termin mit Ihnen fest."]
+          : b.status === "erledigt" ? ["Auftrag erledigt", "Vielen Dank für Ihr Vertrauen."]
+            : b.offer ? ["Ihr Preis ist da", hello + (b.can_accept ? "sagen Sie Ja, dann melden wir uns wegen des Termins." : "dieser Preis ist nicht mehr gültig. Bitte melden Sie sich kurz bei uns.")]
+              : ["Anfrage angekommen", hello + ((S.requests && S.requests.answer) || "wir melden uns bei Ihnen.")];
     if (off) return ["Anfrage abgesagt", "Die Plätze sind wieder frei."];
     if (b.status === "abgelehnt") return ["Leider nicht möglich", "Diesen Termin können wir nicht bestätigen. Bitte wählen Sie einen anderen."];
     return b.status === "bestaetigt" ? [`Bestätigt: ${long(b.date)}`, hello + "Ihr Termin steht fest."]
@@ -83,13 +86,22 @@
     yes.addEventListener("click", send);
     ask.append(el("p", null, el("strong", null, "Möchten Sie wirklich absagen?"), kind === "anfrage" ? "" : " Die Zeit wird dann wieder frei."),
       el("div", { class: "k-row" }, yes, el("button", { type: "button", class: "k-btn k-ghost", onclick: () => { ask.hidden = true; cancel.focus(); } }, "Nein, behalten")), err);
+    const yesErr = K.alertBox(), accept = b.can_accept ? el("button", { type: "button", class: "k-btn" }, "Ja, das passt") : null;
+    if (accept) accept.addEventListener("click", K.once(accept, async () => {
+      yesErr.textContent = "";
+      try { await K.api(path + "/accept", "POST", { n: b.offer.n }); looks = 0; await get(); scrollTo(0, 0); const t = root.querySelector("h1"); if (t) t.focus(); }
+      catch (e) { yesErr.textContent = e.message; yesErr.focus(); }
+    }));
+    const offer = kind === "anfrage" && b.offer ? el("section", { class: "k-offer" }, el("p", { class: "k-offer-price" }, K.price(b.offer)),
+      b.offer.text ? el("p", { class: "k-offer-text" }, b.offer.text) : null, b.offer.until ? el("p", { class: "k-help" }, `Der Preis gilt bis ${long(b.offer.until)}.`) : null,
+      accept ? [el("div", { class: "k-row" }, accept), el("p", { class: "k-help" }, "Ihr Ja ist noch kein Auftrag. Wir rufen Sie an und besprechen Termin und Ablauf."), yesErr] : null) : null;
     const until = canCancel ? stamp(b.cancel_until) : "";
     const tooLate = !canCancel && !off && ["gebucht", "bestaetigt"].includes(b.status);
     const calendar = (kind === "termin" && b.status === "gebucht") || (kind === "gruppe" && b.status === "bestaetigt");
     const mail = b.email && b.mail === "gesendet" ? `Wir haben eine E-Mail an ${b.email} geschickt.` : b.email && ["fehler", "entfallen"].includes(b.mail) ? "Die E-Mail konnte nicht geschickt werden. Bitte speichern Sie diese Seite als Lesezeichen." : "";
     root.replaceChildren(...[
       el("div", { class: "k-ok" },
-        el("div", null, el("h1", { tabindex: -1 }, h), el("p", { class: "k-lead", role: "status" }, sub), el("p", { role: "status" }, mail)),
+        el("div", null, el("h1", { tabindex: -1 }, h), el("p", { class: "k-lead", role: "status" }, sub), el("p", { role: "status" }, mail), offer),
         el("div", { class: "k-ticket" }, el("dl", null, rows(b).map(([a, v]) => [el("dt", null, a), el("dd", null, String(v))])))),
       el("div", { class: "k-row" },
         calendar ? el("button", { type: "button", class: "k-btn", onclick: () => ics(b) }, "In den Kalender") : null,

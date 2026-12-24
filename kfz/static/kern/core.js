@@ -13,7 +13,7 @@ const K = (() => {
   const short = v => { const d = date(v); return `${d.getDate()}. ${MN[d.getMonth()]}`; };
   const dur = m => m < 60 ? m + "\u00a0Min." : Math.floor(m / 60) + "\u00a0Std." + (m % 60 ? " " + m % 60 + "\u00a0Min." : "");
   const euro = c => new Intl.NumberFormat("de-DE", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(c / 100) + "\u00a0€";
-  const price = s => s.price_type === "anfrage" ? "Preis auf Anfrage" : (s.price_type === "ab" ? "ab\u00a0" : "") + euro(s.price);
+  const price = s => s.price_type === "anfrage" ? "Preis auf Anfrage" : (s.price_type === "ab" ? "ab\u00a0" : "") + euro(s.price) + (s.unit ? " je\u00a0" + s.unit : "");
   /* Summe mehrerer Leistungen */
   function total(list) {
     const known = list.filter(s => s.price_type !== "anfrage"), cents = known.reduce((a, s) => a + s.price, 0);

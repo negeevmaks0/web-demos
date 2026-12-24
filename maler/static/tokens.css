@@ -1,0 +1,3 @@
+@font-face{font-family:"Bricolage";src:url("bricolage.woff2?90b507e803") format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"Golos";src:url("golos.woff2?f056998790") format("woff2");font-weight:400 700;font-display:swap}
+:root{--k-bg:#f3f4f3;--k-text:#14202e;--k-muted:#4a5563;--k-line:#cfd4d8;--k-field:#66717d;--k-accent:#ffc423;--k-on-accent:#14202e;--k-error:#a4211a;--k-focus:#17497f;--k-radius:3px;--k-font:"Golos", "Segoe UI", sans-serif;--k-display:"Bricolage", "Segoe UI", sans-serif;}

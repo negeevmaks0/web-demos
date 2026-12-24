@@ -27,7 +27,7 @@ function size() {
 }
 
 /* Texte folgen dem Scrollen. Unsichtbare Zettel bleiben für Tastatur und Vorleser da: Fokus holt sie her. */
-function place(e, o, y) { e.style.opacity = o; e.style.transform = `translateY(${y}px)`; e.style.pointerEvents = o < .5 ? "none" : ""; }
+function place(e, o, y) { e.style.opacity = o; e.style.transform = `translateY(${y}px)`; e.style.pointerEvents = o < .5 ? "none" : "auto"; }
 function texts() {
   const o = 1 - ramp(.05, .13); place(auf, o, (o - 1) * 50);
   steps.forEach((e, i) => { const [a, b, c, d] = SHOW[i], inn = ramp(a, b), out = ramp(c, d); place(e, inn * (1 - out), (1 - inn) * 46 - out * 46); });

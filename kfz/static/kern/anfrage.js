@@ -19,7 +19,16 @@
     u.pick = (S.services || []).length ? K.picker(S.services, set, () => { u.extras.show(u.pick.picked()); changed(); }, s => s.text) : null;
     u.extras = K.extras(S.fields, q);
     u.text = K.field({ label: "Was soll gemacht werden?", multiline: true, help: "Kurz in Ihren Worten: was, wo, wie groß. Bitte keine Angaben zur Gesundheit.", attr: { rows: 5, maxlength: 2000, required: true } });
-    u.plz = K.field({ label: "Postleitzahl", attr: { inputmode: "numeric", autocomplete: "postal-code", maxlength: 5, required: true } });
+    if (q.get("t")) u.text.input.value = q.get("t").slice(0, 2000);
+    const area = S.requests && S.requests.area, near = el("p", { class: "k-near", role: "status" });
+    u.plz = K.field({ label: "Postleitzahl, wo wir arbeiten sollen", attr: { inputmode: "numeric", autocomplete: "postal-code", maxlength: 5, required: true } });
+    u.plz.input.addEventListener("input", () => {
+      const v = u.plz.value, ok = area && /^\d{5}$/.test(v) && area.plz.some(p => v.startsWith(p));
+      near.textContent = !area || !/^\d{5}$/.test(v) ? "" : ok ? "Ja, dorthin kommen wir." : `Das ist weiter weg. Wir arbeiten ${area.text}. Schreiben Sie trotzdem, wir sagen Ihnen, ob es geht.`;
+      near.classList.toggle("k-yes", !!ok);
+    });
+    u.plz.wrap.append(near);
+    if (/^\d{5}$/.test(q.get("plz") || "")) { u.plz.input.value = q.get("plz"); u.plz.input.dispatchEvent(new Event("input")); }
     u.wish = K.field({ label: "Wunschtag", optional: true, attr: { type: "date", min: S.today } });
     u.contact = K.contact();
     u.err = K.alertBox();

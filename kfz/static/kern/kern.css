@@ -150,6 +150,12 @@ button{cursor:pointer}
 .k-foot-big .k-foot-two{columns:2;column-gap:24px}
 .k-foot-big .k-legal{grid-column:1/-1;display:flex}
 
+.k-near{margin:6px 0 0;min-height:1.5em;color:var(--k-muted)}
+.k-near.k-yes{color:#17653a;font-weight:600}
+.k-offer{margin:24px 0;padding:24px;border:2px solid var(--k-text);border-radius:var(--k-radius,6px)}
+.k-offer-price{margin:0;font-size:2.25rem;font-weight:700;line-height:1.1}
+.k-offer-text{white-space:pre-line}
+
 .k-prose{max-width:calc(72ch + 2*clamp(16px,4vw,72px));margin-inline:0}
 .k-prose h2{margin-top:1.4em}
 

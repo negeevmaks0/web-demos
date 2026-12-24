@@ -109,7 +109,7 @@
       const kinds = [...new Set(sv.map(s => s.price_type))];
       return { kind: "termin", status: "gebucht", date: body.date, start: body.start, len, buffer, team_id: who, items: sv.map(s => s.name), price: sv.reduce((n, s) => n + s.price, 0), price_type: kinds.length === 1 ? kinds[0] : "ab", ...person(body) };
     }),
-    requests: body => save(body, () => ({ kind: "anfrage", status: "neu", items: chosen(body.services).map(s => s.name), text: body.text, plz: body.plz, wish_date: body.wish_date || null, photos: 0, ...person(body) })),
+    requests: body => save(body, () => ({ kind: "anfrage", status: "neu", items: chosen(body.services).map(s => s.name), text: body.text, plz: body.plz, wish_date: body.wish_date || null, photos: 0, offer: null, ...person(body) })),
     groups: body => save(body, () => {
       const o = offers().find(x => x.id === body.offer), d = o && o.dates.find(x => x.date === body.date && x.start === body.start);
       if (!d || body.people < o.min || body.people > d.left) fail("So viele Plätze sind nicht mehr frei. Bitte wählen Sie einen anderen Termin.");

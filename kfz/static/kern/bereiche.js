@@ -26,15 +26,16 @@
   function choice(S) {
     const list = of(S, box.dataset.keys).map(s => ({ ...s, group: "" })), set = new Set(list.slice(0, 1).map(s => s.id));
     if (!list.length) return box.replaceChildren(el("p", null, "Das können Sie gerade nicht online buchen. ", K.mailUs("Schreiben Sie uns"), "."));
-    const sum = el("p", { class: "preis" }), time = el("p", { class: "zeit" }), go = el("a", { class: "k-btn" }, "Tag aussuchen");
-    const pick = K.picker(list, set, show, s => [s.text, K.dur(s.min)].filter(Boolean).join(", "));
+    const book = S.modi.includes("termin"), page = book ? "termin.html" : "anfrage.html";
+    const sum = el("p", { class: "preis" }), time = el("p", { class: "zeit" }), go = el("a", { class: "k-btn" }, book ? "Tag aussuchen" : "Fotos schicken, Preis bekommen");
+    const pick = K.picker(list, set, show, s => [s.text, book && K.dur(s.min)].filter(Boolean).join(", "));
     function show() {
       const p = pick.picked();
-      sum.textContent = p.length ? K.total(p).text : "Bitte etwas wählen";
-      time.textContent = p.length ? `Arbeitszeit etwa ${K.dur(p.reduce((n, s) => n + s.min, 0))}, ${S.worte.zahlung}` : "";
+      sum.textContent = !p.length ? "Bitte etwas wählen" : p.length > 1 && p.some(s => s.unit) ? "Preis nach Maß" : p.length > 1 ? K.total(p).text : K.price(p[0]);
+      time.textContent = !p.length ? "" : !book ? "Den festen Preis bekommen Sie nach den Fotos." : `Arbeitszeit etwa ${K.dur(p.reduce((n, s) => n + s.min, 0))}, ${S.worte.zahlung}`;
       go.hidden = !p.length;
-      go.href = "termin.html?l=" + p.map(s => s.id).join(",");
-      document.querySelectorAll(".k-cta,.k-float").forEach(a => { a.href = p.length ? go.href : "termin.html"; });
+      go.href = page + "?l=" + p.map(s => s.id).join(",");
+      document.querySelectorAll(".k-cta,.k-float").forEach(a => { a.href = p.length ? go.href : page; });
     }
     pick.sync(); show();
     /* Die feste Leiste am Handy verschwindet, solange der eigene Knopf zu sehen ist */
