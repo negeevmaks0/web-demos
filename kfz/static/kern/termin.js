@@ -4,7 +4,7 @@
   const { el, long, hm, dur, slots } = K, root = K.root();
   if (!root) return;
   const q = new URLSearchParams(location.search), set = new Set(), keys = K.keyer();
-  let S, ui, day = null, time = q.has("t") ? +q.get("t") : null, who = 0, shown = 15, wished = time, drop = false;
+  let S, ui, day = null, time = q.has("t") ? +q.get("t") : null, who = 0, site = null, shown = 15, wished = time, drop = false;
 
   async function start() {
     root.replaceChildren(K.skeleton(5));
@@ -12,9 +12,10 @@
     if (!S.services.length) return root.replaceChildren(el("p", { class: "k-empty" }, `Zurzeit kann online nichts gebucht werden. `, K.mailUs("Schreiben Sie uns"), "."));
     const ids = q.has("l") ? q.get("l").split(",").map(Number) : [S.services[0].id];
     drop = !!S.dropoff && time === null;
+    site = (S.sites || []).find(x => x.id === q.get("o")) || (S.sites || [])[0] || null;
     build();
     ids.filter(id => S.services.some(s => s.id === id)).forEach(id => ui.pick.choose(id, true));
-    day = (S.days.find(d => d.date === q.get("d")) || S.days[0] || {}).date || null;
+    day = (S.days.find(d => d.date === q.get("d")) || {}).date || null;
     ui.pick.sync();
     render();
   }
@@ -34,6 +35,9 @@
       sel.value = who;
       u.team = el("div", { class: "k-field" }, el("label", { for: "k-team" }, w.person), sel);
     }
+    /* Standort: freie Tage gelten immer nur für den gewählten */
+    u.sites = !site || S.sites.length < 2 ? null : el("fieldset", { class: "k-modes k-sites" }, el("legend", { class: "k-sr" }, "Standort"),
+      S.sites.map(x => el("label", null, el("input", { type: "radio", name: "k-site", checked: x === site, onchange: () => { site = x; time = null; who = 0; render(); } }), el("span", null, el("b", null, x.name), el("span", { class: "k-note" }, `${x.strasse}, ${x.ort}`)))));
     /* Abgabe am Morgen: der Beginn ist dann die letzte freie Zeit bis S.dropoff.until, gewählt wird nur der Tag */
     u.modes = !S.dropoff ? null : el("fieldset", { class: "k-modes" }, el("legend", { class: "k-sr" }, "Bringen oder Uhrzeit"),
       [[true, S.dropoff.text], [false, S.dropoff.other]].map(([on, text]) => el("label", null, el("input", { type: "radio", name: "k-mode", checked: drop === on, onchange: () => { drop = on; time = null; render(); } }), text)));
@@ -52,18 +56,18 @@
     u.dockText = el("span"); u.dockGo = el("button", { type: "button", class: "k-btn" });
     u.dock = el("div", { class: "k-dockbar", hidden: true }, u.dockText, u.dockGo);
     u.s1 = el("section", { class: "k-step", id: "k-what", "aria-labelledby": "k-h1" }, el("h2", { id: "k-h1" }, `1. ${w.leistungen} wählen`), u.pick.box);
-    u.s2 = el("section", { class: "k-step", id: "k-time", "aria-labelledby": "k-h2" }, el("h2", { id: "k-h2" }, "2. Wann passt es?"), u.modes, u.team, u.days, u.more, u.times, u.hint, u.help);
+    u.s2 = el("section", { class: "k-step", id: "k-time", "aria-labelledby": "k-h2" }, el("h2", { id: "k-h2" }, site && S.sites.length > 1 ? "2. Wo und wann passt es?" : "2. Wann passt es?"), u.sites, u.modes, u.team, u.days, u.more, u.times, u.hint, u.help);
     root.replaceChildren(el("div", { class: "k-cols" }, u.s1, u.s2, u.form), u.dock);
     if ("IntersectionObserver" in window) new IntersectionObserver(es => { u.sendSeen = es[0].isIntersecting; dock(); }).observe(u.send);
   }
 
-  const times = (date, ids) => { const l = slots(date, ids, who); return drop ? l.filter(m => m <= S.dropoff.until).slice(-1) : l; };
+  const times = (date, ids) => { const l = slots(date, ids, who || (site ? site.team : 0)); return drop ? l.filter(m => m <= S.dropoff.until).slice(-1) : l; };
   const free = (d, ids) => times(d.date, ids).length > 0;
 
   function render() {
     const a = document.activeElement, keep = a && a.dataset && a.dataset.f;
     const picked = ui.pick.picked(), ids = picked.map(s => s.id), len = picked.reduce((n, s) => n + s.min, 0), tooLong = len > S.max_minutes;
-    const able = t => picked.every(s => !s.team || s.team.includes(t));
+    const able = t => (!site || site.team.includes(t)) && picked.every(s => !s.team || s.team.includes(t));
     if (who && !able(who)) who = 0;
     if (ui.teamSelect) { ui.teamSelect.value = who; [...ui.teamSelect.options].forEach(o => { o.disabled = +o.value > 0 && !able(+o.value); }); }
     const nobody = picked.length > 0 && !S.team.some(t => able(t.id));
@@ -76,6 +80,8 @@
     }
     ui.err.textContent = "";
     ui.extras.show(picked);
+    if (!day && !len) day = (S.days[0] || {}).date || null;
+    if (!day && open.length) day = open[0].date;
     const at = S.days.findIndex(d => d.date === day);
     while (at >= shown) shown += 15;
     ui.days.replaceChildren(...S.days.slice(0, shown).map(d => {
@@ -97,6 +103,7 @@
     let hint = note;
     if (!picked.length) hint = `Bitte wählen Sie zuerst bei „${w.leistungen}“ etwas aus.`;
     else if (tooLong) { hint = `Online sind höchstens ${dur(S.max_minutes)} am Stück buchbar. Bitte wählen Sie etwas ab oder `; help.push(K.mailUs("schreiben Sie uns"), "."); }
+    else if (nobody && site && S.sites.some(x => x.team.some(t => picked.every(s => !s.team || s.team.includes(t))))) hint = `In ${site.name} machen wir das nicht. Bitte wählen Sie einen anderen Standort.`;
     else if (nobody) { hint = "Diese Kombination passt nicht in einen Termin. Bitte wählen Sie etwas ab oder "; help.push(K.mailUs("schreiben Sie uns"), "."); }
     else if (!open.length && drop) hint = `Für „${S.dropoff.text}“ ist in den nächsten Tagen nichts frei. Bitte wählen Sie „${S.dropoff.other}“.`;
     else if (!open.length) {
@@ -136,9 +143,10 @@
 
   async function reload() {
     S = await K.load(true);
+    if (site) site = S.sites.find(x => x.id === site.id) || S.sites[0] || null;
     for (const id of [...set]) if (!S.services.some(s => s.id === id)) set.delete(id);
     build();
-    if (!S.days.some(d => d.date === day)) day = (S.days[0] || {}).date || null;
+    if (!S.days.some(d => d.date === day)) day = null;
     ui.pick.sync(); render();
   }
 
@@ -151,6 +159,7 @@
     ui.err.textContent = "";
     const body = { services: picked.map(s => s.id), date: day, start: time, ...ui.contact.values(), extra: ui.extras.values(), price: K.total(picked).cents };
     if (who) body.team = who;
+    if (site) body.site = site.id;
     try {
       const r = await K.api("bookings", "POST", { key: keys.for(body), ...body });
       keys.reset();

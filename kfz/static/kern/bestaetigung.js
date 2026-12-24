@@ -52,7 +52,7 @@
   }
 
   function rows(b) {
-    const firm = S.firma, address = `${firm.strasse}, ${firm.plz} ${firm.ort}`;
+    const firm = b.site || S.firma, address = `${firm.strasse}, ${firm.plz} ${firm.ort}`;
     const extra = Object.entries(b.extra || {}).map(([id, v]) => [((S.fields || []).find(f => f.id === id) || { label: id }).label, v]);
     const offer = kind === "gruppe" ? (typeof b.offer === "number" ? ((S.offers || []).find(o => o.id === b.offer) || {}).name : b.offer && (b.offer.name || b.offer)) : null;
     let price = null;

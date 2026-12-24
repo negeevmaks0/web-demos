@@ -80,19 +80,19 @@ function answer() {
     : [el("h3", null, "Das klären wir direkt"), el("p", null, "Schreiben Sie uns kurz, was los ist: ", S ? K.mailUs(S.firma.email) : "")]);
 }
 function days() {
-  const s = svc("inspektion") || S.services[0], until = S.dropoff ? S.dropoff.until : 1440;
-  const list = S.days.filter(d => K.slots(d, [s.id]).some(m => m <= until)).slice(0, 6);
-  $("next").replaceChildren(list.length ? el("ul", null, list.map(d => { const x = K.date(d); return el("li", null, el("a", { href: `termin.html?d=${d.date}` }, el("b", null, `${x.getDate()}.`), el("span", null, K.DN[x.getDay()]), el("span", null, K.MN[x.getMonth()]))); }))
+  const s = svc("inspektion") || S.services[0], at = (S.sites || [])[0], until = S.dropoff ? S.dropoff.until : 1440;
+  const list = S.days.filter(d => K.slots(d, [s.id], at ? at.team : 0).some(m => m <= until)).slice(0, 6);
+  if (at && S.sites.length > 1) $("frei-h").textContent = `Hier ist morgens Platz in ${at.name}`;
+  $("next").replaceChildren(list.length ? el("ul", null, list.map(d => { const x = K.date(d); return el("li", null, el("a", { href: `termin.html?d=${d.date}${at ? "&o=" + at.id : ""}` }, el("b", null, `${x.getDate()}.`), el("span", null, K.DN[x.getDay()]), el("span", null, K.MN[x.getMonth()]))); }))
     : el("p", null, "In den nächsten Wochen ist online nichts frei. ", K.mailUs("Schreiben Sie uns"), "."));
 }
 async function fill() {
-  $("plist").replaceChildren(el("li", null, K.skeleton(4))); $("next").replaceChildren(K.skeleton(2)); $("antwort").replaceChildren(K.skeleton(3));
-  try { S = await K.load(); } catch (e) { $("plist").replaceChildren(); $("antwort").replaceChildren(); return K.loadError($("next"), e, fill); }
+  $("next").replaceChildren(K.skeleton(2)); $("antwort").replaceChildren(K.skeleton(3));
+  try { S = await K.load(); } catch (e) { $("antwort").replaceChildren(); return K.loadError($("next"), e, fill); }
   steps.forEach(e => { const s = svc(e.dataset.key); if (s) e.querySelector(".posten").replaceChildren(...posten(s)); });
   answer();
-  if (!S.services.length) { $("plist").replaceChildren(); return $("next").replaceChildren(el("p", null, "Zurzeit kann online nichts gebucht werden.")); }
+  if (!S.services.length) return $("next").replaceChildren(el("p", null, "Zurzeit kann online nichts gebucht werden."));
   days();
-  $("plist").replaceChildren(...S.services.map(s => el("li", null, el("a", { href: book(s) }, el("span", { class: "was" }, s.name), el("span", { class: "wie" }, s.text), el("span", { class: "wieviel" }, K.price(s))))));
 }
 $("fragen").addEventListener("change", answer);
 $("fragen").addEventListener("submit", e => e.preventDefault());
