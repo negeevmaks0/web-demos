@@ -36,8 +36,6 @@ body .k-film-kopf .k-head{background:none!important}
 #tuch{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s}
 #tuch.da{opacity:1}
 .foto #tuch{display:none}
-.buehne>.foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.js:not(.foto) .buehne>.foto{display:none}
 .buehne::after{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(#0b211bb3,#0b211b00 150px),linear-gradient(90deg,#0b211bcc,#0b211b66 38%,#0b211b00 62%)}
 .buehne .k-head,.auf,.schritte{position:relative;z-index:2}
 .buehne .k-head{background:none}
@@ -163,7 +161,6 @@ body .k-film-kopf .k-head{background:none!important}
 /* ---------- Leistung mit Film ---------- */
 .k-film-kopf .k-head{color:#fff}
 .k-film-kopf :focus-visible{outline-color:#fff}
-.k-film-stop{border-radius:24px;padding-inline:20px}
 .b-auf{width:100%;margin-top:auto;padding:clamp(20px,5vh,64px) max(var(--rand),var(--rand)) clamp(80px,9vh,108px)}
 .b-auf h1{max-width:11em;font-size:clamp(44px,6.6vw,120px);text-wrap:balance}
 .b-text{max-width:30em;margin-top:20px;font-size:clamp(18px,1.5vw,26px)}
@@ -234,7 +231,6 @@ body .k-film-kopf .k-head{background:none!important}
 .b-ablauf{background:var(--moos)}
 .b-zeichen{color:#fff}
 .k-film-kopf{--k-film:11 33 27}
-.k-film-stop{border-radius:2px}
 .b-auf h1{font-size:clamp(2.75rem,1.7rem + 4.4vw,7rem);line-height:.98;letter-spacing:-.035em;max-width:12em}
 .k-foot-big{background:#dde4da;color:var(--tanne)}
 @media (max-width:899px){
@@ -244,3 +240,22 @@ body .k-film-kopf .k-head{background:none!important}
 }
 .b-zwei:not(:has(.b-preis)){grid-template-columns:minmax(0,1fr)}
 .k-faq{margin-top:clamp(18px,2vw,36px)}
+/* Schilder an den festen Stellen: sagen, wofür das Tuch steht, und wechseln, wenn es glatt ist */
+.knoten{position:absolute;z-index:2;inset:0;margin:0;padding:0;list-style:none;pointer-events:none;overflow:hidden}
+.knoten li{position:absolute;left:0;top:0;display:flex;align-items:center;gap:.4em;padding:7px 13px;background:#0b211bd9;color:#fff;font-weight:500;font-size:1.0625rem;line-height:1.3;white-space:nowrap;opacity:0;transition:opacity .25s,background-color .3s,color .3s}
+.knoten li.an{opacity:1}
+.knoten b{font-weight:600;color:var(--oel)}
+.knoten .glatt{background:var(--moos);color:var(--tanne)}
+.knoten .glatt b{color:inherit}
+/* Kacheln: kleiner und quer, damit Raum und Mensch zu sehen sind */
+.k-tiles img{aspect-ratio:3/2}
+.leistungen .k-tiles{gap:clamp(24px,2.4vw,44px) clamp(12px,1.6vw,28px);max-width:1500px}
+.buehne>.k-sofort{height:max(100svh,560px);bottom:auto}
+.pin .buehne>.k-sofort{height:100%}
+/* Bis das Skript da ist, steht der Text schon dort, wo er bleibt */
+@media (scripting:enabled) and (min-height:560px) and (prefers-reduced-motion:no-preference){
+  html:not(.js) .buehne{height:100svh;min-height:0}
+  html:not(.js) .schritte{display:none}
+  html:not(.js) .halle{height:520vh}
+}
+@media (scripting:enabled) and (min-height:560px) and (prefers-reduced-motion:no-preference) and (max-aspect-ratio:17/20){html:not(.js) .auf{position:absolute;left:0;right:0;bottom:0;padding:0 var(--rand) 28px}}

@@ -33,8 +33,6 @@ body:not(.k-p-index) .k-head{background:var(--graphit)}
 #rad{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}
 #rad.da{opacity:1}
 .foto #rad{display:none}
-.buehne>.foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:78% 100%}
-.js:not(.foto) .buehne>.foto{display:none}
 /* ruhiger Grund unter weißer Schrift */
 .buehne::after{content:"";position:absolute;z-index:1;inset:0 0 auto;height:min(100svh,620px);pointer-events:none;background:linear-gradient(#14161aa6,#14161a66 55%,#14161a00)}
 @media (min-width:900px){.buehne::after{height:100%;background:linear-gradient(#14161a80,#14161a00 130px),linear-gradient(90deg,#14161a73,#14161a00 55%)}}

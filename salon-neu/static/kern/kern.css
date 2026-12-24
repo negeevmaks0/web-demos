@@ -188,9 +188,12 @@ button{cursor:pointer}
 .k-film video{opacity:0;transition:opacity .5s}
 .k-film video.k-on{opacity:1}
 .k-film::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(var(--k-film,20 24 28)/.86),rgb(var(--k-film,20 24 28)/.62) 45%,rgb(var(--k-film,20 24 28)/.3)),linear-gradient(rgb(var(--k-film,20 24 28)/.6),rgb(var(--k-film,20 24 28)/0) 130px)}
-.k-film-stop{position:absolute;right:16px;bottom:16px;min-height:44px;padding:8px 14px;border:1px solid #ffffff80;border-radius:var(--k-radius,6px);background:rgb(var(--k-film,20 24 28)/.7);color:#fff;font:600 1rem/1.2 inherit;cursor:pointer}
-.k-film-stop:hover{background:rgb(var(--k-film,20 24 28))}
 .k-start-price{margin:0;font-size:clamp(1.75rem,1.3rem + 1.3vw,2.75rem);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
 .k-start-time{margin:0}
 @media (max-width:899px){.k-film-kopf{min-height:min(82svh,720px)}.k-film::after{background:linear-gradient(rgb(var(--k-film,20 24 28)/.72),rgb(var(--k-film,20 24 28)/.5) 45%,rgb(var(--k-film,20 24 28)/.86))}}
 @media print{.k-head,.k-foot,.k-row,.k-float,.k-dockbar{display:none!important}}
+/* Startbild der Szene: da, bevor das Skript zeichnet */
+.k-sofort{position:absolute;inset:0;background:center/cover no-repeat}
+.k-sofort img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html:not(.foto) :has(>canvas.da)>.k-sofort{visibility:hidden;transition:visibility 0s .5s}
+@media (scripting:enabled){html:not(.js) .k-p-index .k-float{visibility:hidden}}

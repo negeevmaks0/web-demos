@@ -41,7 +41,6 @@ h1{font-size:clamp(3.25rem,1.4rem + 7.6vw,10.5rem);line-height:.9;letter-spacing
 .streifen span{position:absolute;z-index:1;left:clamp(16px,1.8vw,36px);right:12px;bottom:clamp(16px,1.8vw,32px);font-weight:600;font-size:clamp(1.125rem,1rem + .7vw,1.75rem);line-height:1.15}
 .streifen small{display:block;margin-top:4px;font-size:1rem;font-weight:400}
 .streifen :focus-visible{outline-offset:-5px;outline-color:#fff}
-.halt{display:block;margin:10px var(--rand) 0 auto;min-height:44px;padding:4px 0;border:0;background:none;color:var(--leise);font:inherit;text-decoration:underline;text-underline-offset:.28em;cursor:pointer}
 
 .werke{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(32px,6vw,120px);margin-top:clamp(28px,3.4vw,64px)}
 .werke li{padding:26px 0 18px;border-top:1px solid var(--linie)}
@@ -108,4 +107,3 @@ footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:22p
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 .tel{display:inline-block;padding:9px 0}
-.halt[hidden]{display:none}

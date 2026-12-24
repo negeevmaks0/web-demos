@@ -44,6 +44,8 @@ function fringe(cv,i){const w=cv.clientWidth,h=cv.clientHeight,q=Math.min(2,devi
 
 
 const wear=i=>{theme(TONES[i][3],TONES[i][4]);accent(i)};
+/* Neu geladene Startseite beginnt im Ton des Startbilds, sonst springt die Farbe */
+if($("hair")&&performance.getEntriesByType("navigation")[0]?.type==="reload")LOOK.tone=0;
 wear(LOOK.tone);
 document.addEventListener("DOMContentLoaded",()=>{
   const head=document.querySelector(".k-head");

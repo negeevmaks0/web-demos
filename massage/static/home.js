@@ -16,7 +16,27 @@ function pose(p) {
   return [v, LOS.map(([a, b]) => 1 - ramp(a, b, p))];
 }
 function draw() {
-  if (!R) return; const t = performance.now(), [v, s] = pose(P); R.draw(v, s, dichte > .8);
+  if (!R) return; const [v, s] = pose(P); R.draw(v, s, dichte > .8); schilder(v, s);
+}
+/* Schilder sitzen unter den festen Stellen. Glatt heißt: weggescrollt oder von Hand gestrichen. */
+const schild = [...document.querySelectorAll(".knoten li")], hand = [0, 0, 0];
+function schilder(v, s) {
+  const w = cv.clientWidth, h = cv.clientHeight, k = h / v[2], hoch = w / h < .85, text = Math.max(...[...auf.querySelectorAll("p,a")].map(e => e.getBoundingClientRect().right)), titel = auf.querySelector("h1").getBoundingClientRect().top - cv.getBoundingClientRect().top;
+  schild.forEach((e, i) => {
+    const x = w / 2 + (ORT[i][0] - v[0]) * k, y = h / 2 - (ORT[i][1] - v[1]) * k, b = e.offsetWidth, start = P < .1;
+    let l = cl((x - b / 2) / (w - b - 24)) * (w - b - 24) + 12, t = y + Math.min(h * .13, 110);
+    if (start && hoch) t = Math.min(t, titel - 48);
+    if (start && !hoch && x > text - 90) l = Math.max(l, text + 20);
+    const frei = hoch ? t < h * .5 && (!start || y < titel) : start ? l > text + 16 : x > w * .5;
+    const glatt = s[i] < .15 || hand[i] >= 1;
+    e.classList.toggle("an", !!R && frei && t > 84 && t < h - 60 && x > 0 && x < w);
+    if (e.classList.contains("glatt") !== glatt) { e.classList.toggle("glatt", glatt); e.lastElementChild.textContent = glatt ? "gelöst" : "verspannt"; }
+    e.style.transform = `translate(${l}px,${t}px)`;
+  });
+}
+function gestrichen(x, y, w, h) {
+  const v = pose(P)[0], k = v[2] / h, X = v[0] + (x - w / 2) * k, Y = v[1] + (h / 2 - y) * k;
+  ORT.forEach((o, i) => { if (Math.hypot(X - o[0], Y - o[1]) < .34) hand[i] += .035; });
 }
 function size() { if (!R) return; const w = Math.round(cv.clientWidth * dichte), h = Math.round(cv.clientHeight * dichte); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } dirty = true; }
 
@@ -57,7 +77,7 @@ function begin() {
   $("buehne").addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse" && !e.buttons) return;
     const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, n = von ? Math.min(12, Math.ceil(Math.hypot(x - von[0], y - von[1]) / 24)) : 1;
-    for (let i = 1; i <= n; i++) R.streich(von ? mix(von[0], x, i / n) : x, von ? mix(von[1], y, i / n) : y, b.width, b.height);
+    for (let i = 1; i <= n; i++) { const X = von ? mix(von[0], x, i / n) : x, Y = von ? mix(von[1], y, i / n) : y; R.streich(X, Y, b.width, b.height); gestrichen(X, Y, b.width, b.height); }
     von = [x, y]; dirty = true; kick();
   }, { passive: true });
   $("buehne").addEventListener("pointerleave", () => { von = null; });

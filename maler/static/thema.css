@@ -61,7 +61,7 @@ body:not(.k-p-index) .k-head{background:var(--tief)}
 .pin .schritt{position:absolute;z-index:2;left:var(--rand);top:max(104px,14vh);width:clamp(330px,27vw,500px);opacity:0;pointer-events:none}
 .pin .schritt>img{display:none}
 html:not(.pin) .buehne{overflow:visible;min-height:0;background:none}
-html:not(.pin) .buehne #zimmer,html:not(.pin) .buehne>.foto img,html:not(.pin) .buehne::after{height:max(100svh,600px);bottom:auto}
+html:not(.pin) .buehne #zimmer,html:not(.pin) .buehne>.foto,html:not(.pin) .buehne>.foto img,html:not(.pin) .buehne::after{height:max(100svh,600px);bottom:auto}
 html:not(.pin) .auf{min-height:calc(max(100svh,600px) - 72px)}
 html:not(.pin) .schritte{position:relative;display:grid;gap:clamp(32px,5vw,88px);padding:clamp(40px,6vw,104px) var(--rand);background:var(--k-bg)}
 html:not(.pin) .schritt{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(20px,4vw,72px);align-items:center}

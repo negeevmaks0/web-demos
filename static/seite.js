@@ -1,13 +1,10 @@
 "use strict";
-/* Videos: erst laden, wenn sie zu sehen sind. Anhalten geht immer, bei reduzierter Bewegung bleiben die Bilder stehen. */
+/* Videos: laden, sobald sie zu sehen sind, und laufen ohne Ende. Bei reduzierter Bewegung bleiben die Bilder stehen. */
 (() => {
-  const vs = [...document.querySelectorAll(".streifen video")], halt = document.querySelector(".halt");
+  const vs = [...document.querySelectorAll(".streifen video")];
   if (matchMedia("(prefers-reduced-motion:reduce)").matches || navigator.connection && navigator.connection.saveData || !("IntersectionObserver" in window)) return;
-  let aus = false;
-  const los = v => { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); };
-  const io = new IntersectionObserver(es => es.forEach(e => { e.target.da = e.isIntersecting; if (e.isIntersecting && !aus) los(e.target); else e.target.pause(); }));
-  addEventListener("load", () => vs.forEach(v => { v.addEventListener("playing", () => { v.classList.add("an"); halt.hidden = false; }, { once: true }); io.observe(v); }));
-  halt.addEventListener("click", () => { aus = !aus; vs.forEach(v => aus ? v.pause() : v.da && los(v)); halt.textContent = aus ? "Videos abspielen" : "Videos anhalten"; });
+  const io = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => { if (!isIntersecting) return v.pause(); if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }));
+  addEventListener("load", () => vs.forEach(v => { v.addEventListener("playing", () => v.classList.add("an"), { once: true }); io.observe(v); }));
 })();
 /* Nachgestellte Buchung: zweimal dieselbe Zeit zeigt, was der Server ablehnt */
 (() => {

@@ -101,7 +101,7 @@ TONES.forEach(([n,c],i)=>{
   const b=make("locks",small()?64:200,small()?400:500,small()?300:700,card);b.style.setProperty("--o",[5,0,9,3,11,6][i]+"%");b.style.setProperty("--d",i*.07+"s")});
 setPin();shape();sync();
 addEventListener("scroll",kick,{passive:true});addEventListener("resize",()=>{setPin();sync();bar()});
-new ResizeObserver(()=>{shape();P=want();draw();if(pin)texts()}).observe(cv);
+new ResizeObserver(()=>{shape();P=want();draw();cv.classList.add("da");if(pin)texts()}).observe(cv);
 
 /* Der Knopf unten gehört ans Ende der Seite: in der klebenden Bühne läge er unter den nächsten Abschnitten */
 const float=document.querySelector(".k-float");let acc=-1;if(float)document.body.append(float);
