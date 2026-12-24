@@ -27,20 +27,25 @@
     const list = of(S, box.dataset.keys).map(s => ({ ...s, group: "" })), set = new Set(list.slice(0, 1).map(s => s.id));
     if (!list.length) return box.replaceChildren(el("p", null, "Das können Sie gerade nicht online buchen. ", K.mailUs("Schreiben Sie uns"), "."));
     const book = S.modi.includes("termin"), page = book ? "termin.html" : "anfrage.html";
-    const sum = el("p", { class: "preis" }), time = el("p", { class: "zeit" }), go = el("a", { class: "k-btn" }, book ? "Tag aussuchen" : "Fotos schicken, Preis bekommen");
+    const sum = el("p", { class: "preis" }), time = el("p", { class: "zeit" }), go = el("a", { class: "k-btn" }, book ? S.worte.wahl : "Fotos schicken, Preis bekommen");
     const pick = K.picker(list, set, show, s => [s.text, book && K.dur(s.min)].filter(Boolean).join(", "));
     function show() {
       const p = pick.picked();
       sum.textContent = !p.length ? "Bitte etwas wählen" : p.length > 1 && p.some(s => s.unit) ? "Preis nach Maß" : p.length > 1 ? K.total(p).text : K.price(p[0]);
-      time.textContent = !p.length ? "" : !book ? "Den festen Preis bekommen Sie nach den Fotos." : `Arbeitszeit etwa ${K.dur(p.reduce((n, s) => n + s.min, 0))}, ${S.worte.zahlung}`;
+      time.textContent = !p.length ? "" : !book ? "Den festen Preis bekommen Sie nach den Fotos." : `Dauer etwa ${K.dur(p.reduce((n, s) => n + s.min, 0))}, ${S.worte.zahlung}`;
       go.hidden = !p.length;
       go.href = page + "?l=" + p.map(s => s.id).join(",");
       document.querySelectorAll(".k-cta,.k-float").forEach(a => { a.href = p.length ? go.href : page; });
     }
     pick.sync(); show();
+    const first = list[0], head = document.querySelector('[data-k="start"]');
+    if (head) head.replaceChildren(el("p", { class: "k-start-price" }, K.price(first)), book ? el("p", { class: "k-start-time" }, `Dauer etwa ${K.dur(first.min)}`) : "", el("a", { class: "k-btn", href: `${page}?l=${first.id}` }, go.textContent));
     /* Die feste Leiste am Handy verschwindet, solange der eigene Knopf zu sehen ist */
     const float = document.querySelector(".k-float");
-    if (float && "IntersectionObserver" in window) new IntersectionObserver(es => { float.style.visibility = es[0].isIntersecting ? "hidden" : ""; }).observe(go);
+    if (float && "IntersectionObserver" in window) {
+      const seen = new Set(), io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); float.style.visibility = seen.size ? "hidden" : ""; });
+      [go, head && head.querySelector(".k-btn")].filter(Boolean).forEach(x => io.observe(x));
+    }
     box.replaceChildren(pick.box, el("div", { class: "posten", "aria-live": "polite" }, sum, time, go));
   }
 

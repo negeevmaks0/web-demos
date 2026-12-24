@@ -1,0 +1,111 @@
+/* Seite über Maksym Neheiev: ruhiges Grau und Tinte, die Farbe kommt nur aus den Arbeiten */
+@font-face{font-family:Golos;src:url(golos.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--tinte:#12161b;--papier:#eceff1;--hell:#fff;--leise:#4a545e;--linie:#c6cdd3;--rand:clamp(18px,4.2vw,96px);--mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papier);color:var(--tinte);font:400 1.0625rem/1.55 Golos,"Segoe UI",sans-serif}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2,h3{line-height:1.08;font-weight:600;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:clamp(1.875rem,1.35rem + 2vw,3.75rem)}
+h3{font-size:clamp(1.25rem,1.1rem + .6vw,1.75rem);letter-spacing:-.015em}
+a{color:inherit;text-underline-offset:.28em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #1f5fe0;outline-offset:3px}
+.sprung{position:absolute;left:-999px}.sprung:focus{left:12px;top:12px;z-index:9;padding:12px 18px;background:var(--hell)}
+section{padding:clamp(64px,7.5vw,144px) var(--rand)}
+.vor{max-width:36em;margin-top:18px;font-size:clamp(1.0625rem,1rem + .35vw,1.3125rem);color:var(--leise)}
+.knopf{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 28px;background:var(--tinte);color:#fff;font-weight:600;text-decoration:none;transition:background-color .15s}
+.knopf:hover{background:#2f3a46}
+.pfad{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 32px;padding:14px var(--rand)}
+header a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+header a:hover{text-decoration:underline}
+header>a{font-weight:600}
+header nav{display:flex;flex-wrap:wrap;gap:0 26px}
+
+.start{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px clamp(32px,6vw,120px);align-items:end;padding:clamp(20px,5vh,72px) var(--rand) clamp(24px,4.4vh,56px)}
+h1{font-size:clamp(3.25rem,1.4rem + 7.6vw,10.5rem);line-height:.9;letter-spacing:-.05em;margin-left:-.04em}
+.start p{font-size:clamp(1.125rem,1rem + .5vw,1.5rem);line-height:1.42}
+.start .frei{margin-top:14px;font-size:1.0625rem;color:var(--leise)}
+.tun{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin-top:22px}
+
+/* Vier Arbeiten als Streifen: der angetippte oder überfahrene wird breit */
+.streifen{display:flex;height:clamp(320px,54vh,720px);background:var(--tinte)}
+.streifen a{position:relative;flex:1;min-width:0;overflow:hidden;color:#fff;text-decoration:none;transition:flex-grow .5s cubic-bezier(.2,.7,.2,1)}
+.streifen a:hover,.streifen a:focus-visible{flex-grow:2.6}
+.streifen img,.streifen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--ort,70%) 50%}
+.streifen video{opacity:0;transition:opacity .4s}.streifen video.an{opacity:1}
+.streifen a::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#0000,#000b)}
+.streifen span{position:absolute;z-index:1;left:clamp(16px,1.8vw,36px);right:12px;bottom:clamp(16px,1.8vw,32px);font-weight:600;font-size:clamp(1.125rem,1rem + .7vw,1.75rem);line-height:1.15}
+.streifen small{display:block;margin-top:4px;font-size:1rem;font-weight:400}
+.streifen :focus-visible{outline-offset:-5px;outline-color:#fff}
+.halt{display:block;margin:10px var(--rand) 0 auto;min-height:44px;padding:4px 0;border:0;background:none;color:var(--leise);font:inherit;text-decoration:underline;text-underline-offset:.28em;cursor:pointer}
+
+.werke{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(32px,6vw,120px);margin-top:clamp(28px,3.4vw,64px)}
+.werke li{padding:26px 0 18px;border-top:1px solid var(--linie)}
+.werke p{max-width:34em;margin:10px 0 6px}
+
+.dunkel{background:var(--tinte);color:#e7ebee}
+.dunkel .vor{color:#b8c1c9}
+.dunkel :focus-visible{outline-color:#8fb4ff}
+.probe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(28px,5vw,96px);margin-top:clamp(28px,3.4vw,64px)}
+.zeiten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.zeiten button{min-height:62px;border:1px solid #7b8894;background:none;color:#fff;font:600 1.25rem/1 Golos,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
+.zeiten button:hover{background:#26303a}
+.zeiten .weg{color:#aab4bd;text-decoration:line-through;border-style:dashed}
+.probe .hinweis{margin-top:16px;color:#b8c1c9;font-size:1rem}
+.log{min-height:330px;padding:clamp(18px,2vw,34px);background:#0a0d10;font:400 clamp(.9375rem,.85rem + .25vw,1.125rem)/1.75 var(--mono);overflow-wrap:anywhere}
+.log li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 14px}
+.log span{color:#93a0ab}
+.log .ja{color:#8fd6a4}.log .nein{color:#ffb39a}
+.zahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,5vw,96px);margin-top:clamp(44px,5vw,96px)}
+.zahlen div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.zahlen dd{font-size:clamp(2.75rem,2rem + 3.6vw,6rem);font-weight:600;line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.zahlen dt{margin-top:8px;max-width:20em;color:#b8c1c9}
+
+.projekte{margin-top:clamp(28px,3.4vw,64px)}
+.projekte li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1.1fr);gap:6px clamp(20px,3.4vw,72px);padding:26px 0;border-top:1px solid var(--linie)}
+.projekte li:last-child{border-bottom:1px solid var(--linie)}
+.projekte .mit{color:var(--leise)}
+
+.weg-teil{background:var(--hell);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px clamp(36px,7vw,144px)}
+.zeit li{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:4px 24px;padding:20px 0;border-top:1px solid var(--linie)}
+.zeit{margin-top:28px}
+.zeit span{color:var(--leise);font-variant-numeric:tabular-nums}
+.zeit p{margin-top:4px;max-width:36em}
+.kann dt{margin-top:20px;font-weight:600}
+.kann dt:first-child{margin-top:28px}
+.kann dd{color:var(--leise)}
+
+.firmen{background:#d9dfe4}
+.preise{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(32px,6vw,120px);margin-top:clamp(28px,3.4vw,64px)}
+.preise strong{display:block;font-size:clamp(3rem,2.2rem + 4vw,7rem);font-weight:600;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.preise p{max-width:28em;margin-top:12px}
+.dabei{columns:2;column-gap:clamp(32px,6vw,120px);margin-top:clamp(32px,4vw,72px)}
+.dabei li{break-inside:avoid;padding:15px 0;border-top:1px solid #a9b3bb}
+.firmen .tun{margin-top:32px}
+
+.kontakt h2{font-size:clamp(2.25rem,1.4rem + 4vw,6rem);letter-spacing:-.04em}
+.kontakt .mail{display:inline-block;margin-top:clamp(20px,2.4vw,44px);font-size:clamp(1.25rem,.8rem + 2.6vw,3.25rem);font-weight:600;letter-spacing:-.025em;overflow-wrap:anywhere}
+.kontakt p{margin-top:18px;max-width:34em}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 28px;padding:18px var(--rand) 34px;border-top:1px solid var(--linie);color:var(--leise)}
+footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:22px}
+.recht{max-width:46em;padding:clamp(32px,5vw,88px) var(--rand)}
+.recht h1{font-size:clamp(2.25rem,1.6rem + 3vw,4.5rem);letter-spacing:-.04em;line-height:1}
+.recht h2{margin:34px 0 8px;font-size:1.375rem;letter-spacing:-.01em}
+
+@media (min-width:1800px){body{font-size:1.1875rem}}
+@media (max-width:860px){
+  header nav{gap:0 18px}
+  .start,.werke,.probe,.weg-teil,.preise{grid-template-columns:minmax(0,1fr)}
+  .streifen{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:clamp(190px,30svh,300px);height:auto;gap:2px}
+  .projekte li{grid-template-columns:minmax(0,1fr)}
+  .dabei{columns:1}
+  .zahlen{grid-template-columns:minmax(0,1fr)}
+  .zeit li{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.tel{display:inline-block;padding:9px 0}
+.halt[hidden]{display:none}

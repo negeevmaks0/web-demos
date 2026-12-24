@@ -13,7 +13,7 @@ const K = (() => {
   const short = v => { const d = date(v); return `${d.getDate()}. ${MN[d.getMonth()]}`; };
   const dur = m => m < 60 ? m + "\u00a0Min." : Math.floor(m / 60) + "\u00a0Std." + (m % 60 ? " " + m % 60 + "\u00a0Min." : "");
   const euro = c => new Intl.NumberFormat("de-DE", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(c / 100) + "\u00a0€";
-  const price = s => s.price_type === "anfrage" ? "Preis auf Anfrage" : (s.price_type === "ab" ? "ab\u00a0" : "") + euro(s.price);
+  const price = s => s.price_type === "anfrage" ? "Preis auf Anfrage" : (s.price_type === "ab" ? "ab\u00a0" : "") + euro(s.price) + (s.unit ? " je\u00a0" + s.unit : "");
   /* Summe mehrerer Leistungen */
   function total(list) {
     const known = list.filter(s => s.price_type !== "anfrage"), cents = known.reduce((a, s) => a + s.price, 0);
@@ -61,15 +61,16 @@ const K = (() => {
     return pending;
   }
 
-  /* Freie Anfangszeiten nach SCHNITTSTELLE.md Abschnitt 7. free = [person, von, bis, bis mit Puffer]; team 0 = egal. */
+  /* Freie Anfangszeiten nach SCHNITTSTELLE.md Abschnitt 7. free = [person, von, bis, bis mit Puffer]; team 0 = egal, Liste = Team eines Standorts. */
   function slots(date, serviceIds, team) {
+    const other = who => Array.isArray(team) ? !team.includes(who) : team && who !== team;
     const want = date && (date.date || date), day = ((state && state.days) || []).find(d => d.date === want);
     const chosen = ((state && state.services) || []).filter(s => (serviceIds || []).includes(s.id));
     if (!day || !chosen.length) return [];
     const len = chosen.reduce((n, s) => n + s.min, 0), buffer = Math.max(...chosen.map(s => s.buffer || 0));
     const raster = state.raster || 30, out = new Set();
     for (const [who, from, to, until = to] of day.free) {
-      if (team && who !== team || !chosen.every(s => !s.team || s.team.includes(who))) continue;
+      if (other(who) || !chosen.every(s => !s.team || s.team.includes(who))) continue;
       for (let m = Math.ceil(from / raster) * raster; m + len <= to && m + len + buffer <= until; m += raster) out.add(m);
     }
     return [...out].sort((a, b) => a - b);
@@ -152,11 +153,19 @@ const K = (() => {
         const no = set.has(s.id) ? [] : clash(s.id);
         input.checked = set.has(s.id);
         row.classList.toggle("k-no", no.length > 0);
+        const g = row.closest("details");
+        if (g && input.checked) g.open = true;
         note.textContent = no.length ? `Nicht zusammen mit ${no.map(x => byId(x).name).join(" und ")}. Antippen zum Tauschen.` : describe ? describe(s) : s.text || "";
       }
     }
+    /* Lange Listen mit Gruppen: zugeklappt, offen ist die Gruppe mit der Auswahl */
+    const groups = [...new Set(services.map(s => s.group || ""))], many = groups.length > 1 && services.length > 8;
+    const list = !many ? rows.map(r => r.row) : groups.map(g => {
+      const inside = rows.filter(r => (r.s.group || "") === g);
+      return el("details", { class: "k-group" }, el("summary", null, el("span", null, g || "Weitere"), el("span", { class: "k-count" }, String(inside.length))), inside.map(r => r.row));
+    });
     return {
-      box: el("div", { class: "k-svcs" }, rows.map(r => r.row)), sync, choose,
+      box: el("div", { class: "k-svcs" }, list), sync, choose,
       picked: () => services.filter(s => set.has(s.id))
     };
   }

@@ -12,7 +12,7 @@ const LOOK={get tone(){try{return Math.min(5,Math.max(0,+sessionStorage.getItem(
 /* Der Haarton färbt jede Seite */
 const mixc=(x,y,t)=>`rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*t))})`;
 function theme(g,k){const st=document.documentElement.style;
-  st.setProperty("--g",mixc(g,g,0));st.setProperty("--ink",mixc(k,k,0));st.setProperty("--soft",mixc(k,g,.18));st.setProperty("--line",mixc(g,k,.16));st.setProperty("--panel",mixc(g,[255,255,255],.8));st.setProperty("--chip",mixc(g,[255,255,255],.5))}
+  st.setProperty("--g",mixc(g,g,0));st.setProperty("--ink",mixc(k,k,0));st.setProperty("--soft",mixc(k,g,.18));st.setProperty("--line",mixc(g,k,.16));st.setProperty("--panel",mixc(g,[255,255,255],.8));st.setProperty("--chip",mixc(g,[255,255,255],.5));st.setProperty("--k-film",k.map(Math.round).join(" "))}
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 /* Kleine Haarbilder: jedes Haar in kurzen Stücken, Glanz wie auf der Startseite */
 function shine(c,l,z,x,y,u,ph){ /* c Farbe, l Helligkeit, z Tiefe, x/y Richtung */
@@ -47,7 +47,7 @@ const wear=i=>{theme(TONES[i][3],TONES[i][4]);accent(i)};
 wear(LOOK.tone);
 document.addEventListener("DOMContentLoaded",()=>{
   const head=document.querySelector(".k-head");
-  if(!head||$("hair"))return;
+  if(!head||$("hair")||document.querySelector(".k-film-kopf"))return;
   const rail=K.el("div",{class:"rail"}),f=K.el("canvas",{id:"fringe","aria-hidden":"true"});head.after(rail,f);
   const go=()=>fringe(f,LOOK.tone);go();addEventListener("resize",go);
   /* Terminseite: der Ton aus der Adresse oder der Auswahl färbt mit */

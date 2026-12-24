@@ -76,9 +76,9 @@
     const t = wall();
     const year = +t.today.slice(0, 4), yearly = [0, 1, 2, 3].flatMap(i => C.closed_yearly.map(d => `${year + i}-${d}`));
     const closed = [...new Set([...C.holidays, ...yearly])].sort().filter(d => d >= t.today).map(d => ({ from: d, to: d }));
-    const out = { firma: C.firma, worte: C.worte, modi: C.modi, today: t.today, now: t.now, raster: C.raster, cancel_hours: C.cancel_hours, max_minutes: C.max_minutes,
+    const out = { firma: C.firma, worte: C.worte, modi: C.modi, today: t.today, now: t.now, raster: C.raster, cancel_hours: C.cancel_hours, max_minutes: C.max_minutes, dropoff: C.dropoff,
       hours: C.hours, closed, fields: C.fields, services: C.services, team: C.team.map(x => ({ id: x.id, name: x.name })) };
-    if (C.modi.includes("termin")) out.days = days();
+    if (C.modi.includes("termin")) { out.days = days(); out.sites = C.sites; }
     if (C.modi.includes("anfrage")) out.requests = C.requests;
     if (C.modi.includes("gruppe")) out.offers = offers();
     if (C.modi.includes("karte")) out.menu = C.menu;
@@ -100,15 +100,16 @@
   const create = {
     bookings: body => save(body, () => {
       const sv = chosen(body.services), len = sv.reduce((n, s) => n + s.min, 0), buffer = Math.max(0, ...sv.map(s => s.buffer || 0));
-      const day = days().find(d => d.date === body.date);
-      const fits = day && sv.length ? day.free.filter(([who, a, b, until]) => (!body.team || who === body.team) && sv.every(s => !s.team || s.team.includes(who)) && body.start >= a && body.start % C.raster === 0 && body.start + len <= b && body.start + len + buffer <= until) : [];
+      const day = days().find(d => d.date === body.date), at = C.sites.find(x => x.id === body.site);
+      if (C.sites.length && !at) fail("Bitte wählen Sie einen Standort.", 422, "site");
+      const fits = day && sv.length ? day.free.filter(([who, a, b, until]) => (!C.sites.length || at.team.includes(who)) && (!body.team || who === body.team) && sv.every(s => !s.team || s.team.includes(who)) && body.start >= a && body.start % C.raster === 0 && body.start + len <= b && body.start + len + buffer <= until) : [];
       if (!fits.length) fail("Diese Zeit wurde gerade vergeben. Bitte wählen Sie eine andere.");
       const load = id => bookings().filter(b => b.date === body.date && b.team_id === id).reduce((n, b) => n + b.len, 0);
       const who = fits.map(f => f[0]).sort((a, b) => load(a) - load(b) || a - b)[0];
       const kinds = [...new Set(sv.map(s => s.price_type))];
       return { kind: "termin", status: "gebucht", date: body.date, start: body.start, len, buffer, team_id: who, items: sv.map(s => s.name), price: sv.reduce((n, s) => n + s.price, 0), price_type: kinds.length === 1 ? kinds[0] : "ab", ...person(body) };
     }),
-    requests: body => save(body, () => ({ kind: "anfrage", status: "neu", items: chosen(body.services).map(s => s.name), text: body.text, plz: body.plz, wish_date: body.wish_date || null, photos: 0, ...person(body) })),
+    requests: body => save(body, () => ({ kind: "anfrage", status: "neu", items: chosen(body.services).map(s => s.name), text: body.text, plz: body.plz, wish_date: body.wish_date || null, photos: 0, offer: null, ...person(body) })),
     groups: body => save(body, () => {
       const o = offers().find(x => x.id === body.offer), d = o && o.dates.find(x => x.date === body.date && x.start === body.start);
       if (!d || body.people < o.min || body.people > d.left) fail("So viele Plätze sind nicht mehr frei. Bitte wählen Sie einen anderen Termin.");
@@ -120,6 +121,7 @@
     const { key: _, team_id, offer_id, buffer, ...d } = r;
     const [a, host] = r.email.split("@");
     Object.assign(d, { tel: "…" + r.tel.slice(-4), email: r.email ? `${a[0]}…@${host}` : "", mail: "" });
+    if (r.kind === "termin") d.site = C.sites.find(x => x.team.includes(team_id)) || null;
     if (r.kind === "termin") d.team = (C.team.find(t => t.id === team_id) || {}).name;
     const open = ["gebucht", "neu", "angefragt"].includes(r.status);
     d.can_cancel = open;
