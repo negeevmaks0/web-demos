@@ -1,50 +1,56 @@
-/* Halle: unten Resedagrün, oben heller Putz, Markierungsgelb am Boden */
-:root{--reseda:#7e9c78;--sockel:#46563f;--boden:#a3a99f;--papier:#fbfaf2;--gelb:#f2b824;--ink:#17211a}
+/* Ausstellungsraum: Graphit und Sichtbeton, helle ruhige Seiten, ein Akzent: das Rot des Bremssattels */
+:root{--graphit:#212429;--papier:#fff;--rot:#b3221c;--ink:#16181b}
 :root{--rand:clamp(16px,4vw,88px)}
-h1,h2,h3{font-family:var(--k-display);font-weight:800;line-height:1;letter-spacing:-.005em}
-h1{font-size:clamp(2.75rem,1.6rem + 4.2vw,6.5rem)}
-h2{font-size:clamp(2rem,1.4rem + 2vw,3.75rem)}
-h3{font-size:1.75rem;margin:0 0 .35em}
+h1,h2,h3{font-family:var(--k-display);font-weight:700;line-height:1.08;letter-spacing:-.022em}
+h1{font-size:clamp(2.125rem,1.4rem + 2.7vw,4.5rem)}
+h2{font-size:clamp(1.625rem,1.2rem + 1.4vw,2.75rem)}
+h3{font-size:1.375rem;margin:0 0 .35em}
 .k-help,.k-note,.k-opt{font-size:1rem}
-input[type=radio],input[type=checkbox]{accent-color:#2f5138}
+input[type=radio],input[type=checkbox]{accent-color:var(--rot)}
 
 .k-head{border-bottom:0;padding-inline:var(--rand)}
-.k-logo{font-size:1.75rem;line-height:1}
+.k-logo{font-size:1.375rem;line-height:1;letter-spacing:-.02em}
 .k-nav a{font-weight:600}
-/* Unterseiten: der grüne Sockel läuft oben durch */
-body:not(.k-p-index) .k-head{border-bottom:5px solid var(--ink);box-shadow:0 16px 0 var(--reseda)}
+/* Kopf überall dunkel, am Start liegt er direkt auf der Bühne */
+.k-head{color:#fff}
+body:not(.k-p-index) .k-head{background:var(--graphit)}
+.k-head .k-menu summary{border-color:#ffffff80}
+.k-head .k-menu nav{color:var(--ink)}
+.k-head :focus-visible,.auf :focus-visible,.symptom .fragen :focus-visible,.k-foot :focus-visible{outline-color:#fff}
+.k-head .k-menu nav :focus-visible{outline-color:var(--k-focus)}
 .k-wrap{max-width:none;padding-inline:var(--rand)}
 .k-page{padding-top:clamp(48px,5vw,88px)}
 .k-page h1{margin-bottom:.4em}
-/* Knopf wie ein lackiertes Blechschild mit Kante */
-.k-btn{min-height:52px;padding:12px 26px;border:2px solid var(--ink);border-radius:8px;font-weight:700;box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
-.k-btn:hover{background:#ffc93d}
-.k-btn.k-ghost{background:var(--papier)}
-.k-btn.k-ghost:hover{background:#fff}
-.k-btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.k-btn{min-height:52px;padding:12px 26px;border-radius:4px;font-weight:600;transition:background-color .15s,border-color .15s}
+.k-btn:hover{background:#961a15;border-color:#961a15}
+.k-btn.k-ghost{border-color:var(--k-field)}
+.k-btn.k-ghost:hover{background:#e3e6e9;border-color:var(--ink)}
+.k-btn:active{background:#7f1511}
 .k-row{gap:16px}
 
 /* ---------- Bühne ---------- */
-.buehne{position:relative;min-height:100svh;overflow:hidden;background:linear-gradient(#edefe3 0 46%,var(--ink) 46% 46.5%,var(--reseda) 46.5% 74%,var(--boden) 74%)}
+.buehne{position:relative;min-height:100svh;overflow:hidden;background:linear-gradient(#4a4d52,#2c2e32 74%,#3c3e42 75%)}
 #rad{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}
 #rad.da{opacity:1}
 .foto #rad{display:none}
 .buehne>.foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:78% 100%}
 .js:not(.foto) .buehne>.foto{display:none}
+/* ruhiger Grund unter weißer Schrift */
+.buehne::after{content:"";position:absolute;z-index:1;inset:0 0 auto;height:min(100svh,620px);pointer-events:none;background:linear-gradient(#14161aa6,#14161a66 55%,#14161a00)}
+@media (min-width:900px){.buehne::after{height:100%;background:linear-gradient(#14161a80,#14161a00 130px),linear-gradient(90deg,#14161a73,#14161a00 55%)}}
 .buehne .k-head,.auf{position:relative;z-index:2}
-.auf{width:min(46vw,860px);margin-left:var(--rand);padding-top:clamp(4px,2.4vh,40px)}
-.auf h1{width:53vw;font-size:clamp(2.75rem,min(5.7vw,10.5vh),8rem);margin-bottom:.28em}
+.auf{color:#fff;width:min(44vw,820px);margin-left:var(--rand);padding-top:clamp(4px,2.4vh,40px)}
+.auf h1{width:50vw;font-size:clamp(2.5rem,min(4.5vw,8.6vh),6.25rem);margin-bottom:.36em}
 .auf p{max-width:33em;font-size:clamp(1.0625rem,.95rem + .35vw,1.375rem)}
 .auf .k-btn{margin-top:10px}
 .auf .ruhig{margin:18px 0 0;font-size:1rem;font-weight:600}
 
-/* Auftragszettel */
-.zettel{position:relative;background:var(--papier);color:var(--ink);padding:44px 32px 34px;border-radius:3px;box-shadow:0 1px 0 #0003,0 18px 34px -16px #0a140c99}
-.zettel::before{content:"";position:absolute;inset:14px 24px auto;height:12px;background:radial-gradient(circle at 6px 6px,var(--loch,#8d9c86) 5px,#0000 5.6px) 0 0/calc((100% - 12px)/9) 12px repeat-x}
-.zettel h2,.zettel h3{font-size:clamp(2rem,1.5rem + 1.3vw,3rem);margin-bottom:.35em}
-.posten{display:grid;align-content:start;gap:6px;margin-top:18px;padding-top:16px;border-top:2px solid var(--ink);min-height:176px}
+/* Karte mit Arbeit und Preis */
+.zettel{position:relative;background:var(--papier);color:var(--ink);padding:32px;border-radius:6px;border-top:4px solid var(--rot);box-shadow:0 20px 40px -20px #000a}
+.zettel h2,.zettel h3{font-size:clamp(1.5rem,1.2rem + .9vw,2.25rem);margin-bottom:.4em}
+.posten{display:grid;align-content:start;gap:6px;margin-top:18px;padding-top:16px;border-top:1px solid var(--k-line);min-height:176px}
 .posten p{margin:0}
-.preis{font:800 clamp(2.75rem,2rem + 1.8vw,4rem)/.9 var(--k-display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.preis{font:700 clamp(2.25rem,1.7rem + 1.4vw,3.25rem)/1 var(--k-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .zeit{color:var(--k-muted)}
 .posten .k-btn{margin-top:16px}
 
@@ -65,87 +71,83 @@ html:not(.pin) .schritt:nth-child(2)>img{order:2}
 .schritt>img{width:100%;height:auto;border-radius:3px}
 
 /* ---------- Was macht das Auto? ---------- */
-.symptom{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:clamp(28px,6vw,140px);align-items:center;padding:clamp(56px,7vw,136px) var(--rand);background:var(--reseda);border-top:6px solid var(--ink)}
+.symptom{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:clamp(28px,6vw,140px);align-items:center;padding:clamp(56px,7vw,136px) var(--rand);color:#fff;background:var(--graphit)}
 .fragen fieldset{border:0;margin:0;padding:0;min-width:0}
 .fragen legend{padding:0}
-.fragen label{position:relative;display:flex;align-items:center;gap:18px;min-height:56px;padding:9px 0;border-bottom:1px solid #17211a66;cursor:pointer;font:800 clamp(1.375rem,1rem + 1.15vw,2.25rem)/1.08 var(--k-display)}
-.fragen input{flex:none;appearance:none;width:26px;height:26px;margin:0;border:2px solid var(--ink);border-radius:50%;background:#dfe8d8}
-.fragen input:checked{background:radial-gradient(circle,var(--ink) 0 38%,var(--gelb) 42%)}
+.fragen label{position:relative;display:flex;align-items:center;gap:18px;min-height:56px;padding:9px 0;border-bottom:1px solid #ffffff2e;cursor:pointer;font:500 clamp(1.125rem,.95rem + .6vw,1.625rem)/1.25 var(--k-display)}
+.fragen input{flex:none;appearance:none;width:26px;height:26px;margin:0;border:2px solid #aeb4bb;border-radius:50%;background:none}
+.fragen input:checked{background:radial-gradient(circle,#fff 0 34%,var(--rot) 38%);border-color:#fff}
 .fragen label:hover span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em}
-.antwort{--loch:var(--reseda);min-height:420px;display:flex;flex-direction:column}
+.antwort{min-height:420px;display:flex;flex-direction:column}
 .antwort .posten{margin-top:auto}
 .antwort>.k-loading{width:100%}
 
-/* ---------- Tagesablauf auf dem Hallenboden ---------- */
-.tag{padding:clamp(56px,6vw,120px) var(--rand) clamp(60px,7vw,136px);background:var(--boden)}
+/* ---------- Tagesablauf ---------- */
+.tag{padding:clamp(56px,6vw,120px) var(--rand) clamp(60px,7vw,136px);background:#e1e4e7}
 .tag ol{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:0;margin:clamp(24px,3vw,56px) 0 0;padding:0;list-style:none}
-.tag li{position:relative;padding:34px clamp(20px,4vw,80px) 0 0;border-top:12px solid var(--gelb)}
-.tag li::before{content:"";position:absolute;left:0;top:-12px;width:12px;height:52px;background:var(--gelb)}
-.tag li h3,.tag li p{padding-left:30px}
+.tag li{position:relative;padding:24px clamp(20px,4vw,80px) 0 0;border-top:4px solid var(--rot)}
 .tag li p{margin:0;max-width:30em;font-size:1.125rem}
-.tag h3{font-size:clamp(1.75rem,1.3rem + 1.1vw,2.5rem)}
+.tag h3{font-size:clamp(1.25rem,1.1rem + .6vw,1.75rem)}
 
 /* ---------- Preise und Tage ---------- */
 .liste{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:clamp(40px,6vw,140px);padding:clamp(56px,7vw,136px) var(--rand)}
 .liste ul{list-style:none;margin:0;padding:0}
-#plist{border-top:2px solid var(--ink)}
+#plist{border-top:1px solid var(--k-field)}
 #plist a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 24px;padding:15px 0;border-bottom:1px solid var(--k-line);text-decoration:none}
 #plist .was{font-weight:700;font-size:1.1875rem}
 #plist .wie{grid-column:1;color:var(--k-muted)}
-#plist .wieviel{grid-area:1/2/3/3;align-self:center;font:800 1.875rem/1 var(--k-display);font-variant-numeric:tabular-nums}
+#plist .wieviel{grid-area:1/2/3/3;align-self:center;font:700 1.5rem/1 var(--k-display);font-variant-numeric:tabular-nums}
 #plist a:hover .was{text-decoration:underline;text-underline-offset:.2em}
 #next ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#next a{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;min-height:84px;padding:12px 16px;background:var(--papier);border:2px solid var(--ink);border-radius:8px;text-decoration:none;line-height:1.25}
-#next a:hover{background:var(--gelb)}
-#next b{grid-row:1/3;font:800 2.75rem/1 var(--k-display);font-variant-numeric:tabular-nums}
+#next a{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;min-height:84px;padding:12px 16px;background:var(--papier);border:1px solid var(--k-field);border-radius:6px;text-decoration:none;line-height:1.25}
+#next a:hover{border-color:var(--rot);box-shadow:inset 0 0 0 1px var(--rot)}
+#next b{grid-row:1/3;font:700 2.25rem/1 var(--k-display);font-variant-numeric:tabular-nums}
 #next span:nth-child(2){align-self:end;font-weight:700}
 #next span:nth-child(3){align-self:start}
 .besuch{padding:clamp(48px,5vw,104px) var(--rand);border-top:1px solid var(--k-line)}
 .besuch .k-besuch,.k-besuch{gap:24px clamp(40px,8vw,180px)}
 .k-hours{max-width:680px}
-.k-open{font-size:clamp(1.75rem,1.3rem + 1.4vw,2.75rem);font-weight:800}
+.k-open{font-size:clamp(1.5rem,1.2rem + 1vw,2.125rem);font-weight:700}
 
 /* ---------- Buchung ---------- */
-.k-total,.k-when{font-family:var(--k-display);font-weight:800}
-.k-total{font-size:3rem;line-height:1}
-.k-when{font-size:1.375rem;line-height:1.15}
-.k-step h2{font-size:clamp(1.625rem,1.3rem + .8vw,2.25rem)}
-.k-svc-price{font:800 1.375rem/1.1 var(--k-display)}
+.k-total,.k-when{font-family:var(--k-display);font-weight:700}
+.k-total{font-size:2.5rem;letter-spacing:-.03em;line-height:1}
+.k-when{font-size:1.1875rem;line-height:1.3}
+.k-step h2{font-size:clamp(1.375rem,1.2rem + .5vw,1.75rem)}
+.k-svc-price{font:700 1.125rem/1.2 var(--k-display)}
 .k-field input,.k-field select,.k-modes label,.k-days button,.k-chips button{background:var(--papier)}
-.k-days [aria-pressed=true],.k-chips [aria-pressed=true]{background:var(--gelb);border:2px solid var(--ink)}
+.k-days [aria-pressed=true],.k-chips [aria-pressed=true]{background:var(--rot);border-color:var(--rot);color:#fff}
 .k-days button:disabled{background:none}
-.k-days b{font:800 1.625rem/1.1 var(--k-display)}
-.k-modes label:has(:checked){background:var(--gelb);border-color:var(--ink)}
+.k-days b{font:700 1.375rem/1.2 var(--k-display)}
+.k-modes label:has(:checked){border-color:var(--rot);box-shadow:inset 0 0 0 1px var(--rot)}
 .bleibt{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--k-line)}
 .bleibt:empty{display:none}
-.schild input{max-width:320px;min-height:60px;padding:4px 14px 4px 44px;border:3px solid var(--ink);border-radius:8px;background:linear-gradient(90deg,#1d4fa3 0 30px,#fff 30px);font:800 2rem/1 var(--k-display);letter-spacing:.06em;text-transform:uppercase}
-.k-ticket{background:var(--papier);border-radius:3px}
+.schild input{max-width:320px;min-height:60px;padding:4px 14px 4px 44px;border:2px solid var(--ink);border-radius:6px;background:linear-gradient(90deg,#1d4fa3 0 30px,#fff 30px);font:700 1.625rem/1 var(--k-display);letter-spacing:.06em;text-transform:uppercase}
+.k-ticket{background:var(--papier);border-radius:6px}
 .k-prices .k-svc-name{font-size:1.1875rem}
-.k-prices .k-svc-price{font-size:1.75rem}
+.k-prices .k-svc-price{font-size:1.5rem}
 .k-p-preise .k-prices{column-gap:clamp(40px,6vw,120px)}
-.k-foot{background:var(--reseda);color:var(--ink);border-top:6px solid var(--ink);padding:40px var(--rand)}
+.k-foot{background:var(--graphit);color:#e4e7ea;border-top:0;padding:40px var(--rand)}
 
-@media (min-width:1200px){.k-sum{background:var(--papier);border:0;padding:28px 32px;border-radius:3px;box-shadow:0 18px 34px -20px #0a140c88;align-self:start}.k-cols{gap:40px clamp(40px,4vw,88px)}}
+@media (min-width:1200px){.k-sum{background:var(--papier);border:0;padding:28px 32px;border-radius:6px;box-shadow:0 16px 32px -22px #0009;align-self:start}.k-cols{gap:40px clamp(40px,4vw,88px)}}
 @media (min-width:1700px){body{font-size:1.1875rem}}
 @media (max-width:899px){
   .k-dockbar{background:var(--papier)}
-  .k-float{transition:transform .2s,box-shadow .08s}
+  .k-float{transition:transform .2s,background-color .15s}
   body.k-p-index:not(.s-bar) .k-float{transform:translateY(120px);visibility:hidden}
   .symptom,.liste,.tag ol{grid-template-columns:minmax(0,1fr)}
   .antwort{min-height:380px}
   #next a{gap:0 9px;padding:10px 8px 10px 12px}
-  #next b{font-size:2.125rem}
-  .tag li{border-top:0;border-left:12px solid var(--gelb);padding:4px 0 34px}
+  #next b{font-size:1.875rem}
+  .tag li{border-top:0;border-left:4px solid var(--rot);padding:4px 0 34px}
   .tag li:last-child{padding-bottom:4px}
-  .tag li::before{top:12px;left:-12px;width:34px;height:12px}
-  .tag li h3,.tag li p{padding-left:40px}
+  .tag li h3,.tag li p{padding-left:20px}
 }
 @media (max-width:899px) and (orientation:portrait){
   .auf{width:auto;margin-inline:var(--rand);padding-top:4px}
-  .auf h1{width:auto;font-size:clamp(2.25rem,12.2vw,5rem);margin-bottom:.25em}
+  .auf h1{width:auto;font-size:clamp(1.875rem,9vw,4rem);margin-bottom:.35em}
   .pin .schritt,.pin .schritt:nth-child(2){left:12px;right:12px;top:72px;width:auto;max-width:560px;margin-inline:auto}
-  .pin .schritt .zettel{padding:34px 20px 20px}
-  .pin .schritt .zettel::before{inset:11px 16px auto}
+  .pin .schritt .zettel{padding:20px}
   .pin .schritt .zettel p{margin-bottom:.4em}
   .pin .schritt .zettel .posten p{margin:0}
   .auf .ruhig{margin-top:14px}
