@@ -72,7 +72,8 @@ const spaeter = () => { dirty = true; kick(); };
 async function begin() {
   const z = zimmer(cv);
   if (!z) return photo();
-  try { await z.bilder(art(), spaeter); } catch { return photo(); }
+  /* Hängt eine Datei im schlechten Netz, bleibt die Seite nicht leer */
+  try { await Promise.race([z.bilder(art(), spaeter), new Promise((_, no) => setTimeout(no, 10000))]); } catch { return photo(); }
   R = z;
   cv.addEventListener("webglcontextlost", photo);
   const alles = () => { setPin(); size(); P = want(); draw(); if (pin) texts(); dirty = false; bar(); };
