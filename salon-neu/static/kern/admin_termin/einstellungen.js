@@ -1,6 +1,6 @@
 /* Regeln für Online-Buchungen und Tabelle */
-import { S, absences, acts, api, base, btn, check, date, el, empty, errBox, ext, field, fill, group, input, longY, need, run, select, ui, wday } from "./basis.js?36e7fdc667";
-import { pull } from "./rahmen.js?36e7fdc667";
+import { S, absences, acts, api, base, btn, check, date, el, empty, errBox, ext, field, fill, group, input, longY, need, run, select, ui, wday } from "./basis.js?a59cb8187a";
+import { pull } from "./rahmen.js?a59cb8187a";
 
 /* ================= Einstellungen ================= */
 function settings() {

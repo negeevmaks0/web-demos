@@ -1,6 +1,6 @@
 /* Leistungen, Puffer und wer was macht */
-import { S, acts, api, ask, btn, check, close, dur, el, empty, errBox, ext, field, fill, group, input, key, need, open, run, say, select, svcById, teamById, ui } from "./basis.js?36e7fdc667";
-import { reload } from "./rahmen.js?36e7fdc667";
+import { S, acts, api, ask, btn, check, close, dur, el, empty, errBox, ext, field, fill, group, input, key, need, open, run, say, select, svcById, teamById, ui } from "./basis.js?a59cb8187a";
+import { reload } from "./rahmen.js?a59cb8187a";
 
 /* ================= Leistungen ================= */
 const mover = (path, list, i, to, name, up) => btn(up ? "↑" : "↓", run(async () => {

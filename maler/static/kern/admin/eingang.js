@@ -1,10 +1,10 @@
 /* Neu, Anfragen und Gruppen */
-import { newBookings, news } from "./rahmen.js?cc96821aad";
-import { D, GRP_S, REQ_S, W, action, ask, btn, close, dl, dur, el, empty, errorLine, euro, extraRows, has, head, hm, input, itemNames, label, list, long, mailLink, moneyInput, need, offerName, open_, readEuro, seen, select, send, telLink } from "./basis.js?cc96821aad";
+import { newBookings, news } from "./rahmen.js?9ea32f9893";
+import { D, GRP_S, REQ_S, W, action, ask, btn, close, dl, dur, el, empty, errorLine, euro, extraRows, has, head, hm, input, itemNames, label, list, long, mailLink, moneyInput, need, offerName, open_, readEuro, seen, select, send, telLink } from "./basis.js?9ea32f9893";
 
 /* ---------- Neu, Anfragen, Gruppen ---------- */
 const row = (key, title, text, mark, onclick) => el("button", { type: "button", class: "item", "data-f": key, onclick }, el("b", null, title), el("span", null, text), el("em", null, mark));
-const requestRow = r => row("r" + r.id, r.name, [itemNames(r), r.plz, r.text].filter(Boolean).join(", ").slice(0, 120), REQ_S[r.status], () => request(r.id));
+const requestRow = r => row("r" + r.id, r.name, [itemNames(r), r.plz, r.text].filter(Boolean).join(", ").replace(/^(.{110}\S*)\s[\s\S]*$/, "$1 …"), REQ_S[r.status], () => request(r.id));
 const groupRow = g => row("g" + g.id, g.name, `${offerName(g)}, ${long(g.date)}, ${hm(g.start)} Uhr, ${g.people} Personen`, g.seen ? GRP_S[g.status] : "Neu", () => group(g.id));
 
 function inbox() {

@@ -1,5 +1,5 @@
 /* Kunden suchen, ausgeben, löschen */
-import { $, action, ask, btn, call, el, empty, errorLine, head, input, label, long, need, pull } from "./basis.js?36e7fdc667";
+import { $, action, ask, btn, call, el, empty, errorLine, head, input, label, long, need, pull } from "./basis.js?a59cb8187a";
 
 let found = null, query = "";
 

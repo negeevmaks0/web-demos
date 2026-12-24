@@ -1,11 +1,11 @@
 /* Rahmen, Menü und Start. Alle Regeln prüft der Server, hier steht nur die Anzeige. Nur Bereiche eingeschalteter Arten erscheinen. */
-import { $, D, TERMIN, W, btn, dlg, el, has, list, pull } from "./basis.js?36e7fdc667";
-import { groups, inbox, requests } from "./eingang.js?36e7fdc667";
-import { menu } from "./karte.js?36e7fdc667";
-import { account, logout } from "./konto.js?36e7fdc667";
-import { customers } from "./kunden.js?36e7fdc667";
-import { services } from "./leistungen.js?36e7fdc667";
-import { times } from "./zeiten.js?36e7fdc667";
+import { $, D, TERMIN, W, btn, dlg, el, has, list, pull } from "./basis.js?a59cb8187a";
+import { groups, inbox, requests } from "./eingang.js?a59cb8187a";
+import { menu } from "./karte.js?a59cb8187a";
+import { account, logout } from "./konto.js?a59cb8187a";
+import { customers } from "./kunden.js?a59cb8187a";
+import { services } from "./leistungen.js?a59cb8187a";
+import { times } from "./zeiten.js?a59cb8187a";
 
 let view = "", last = "", termin = null;
 
