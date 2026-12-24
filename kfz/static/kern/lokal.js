@@ -1,0 +1,156 @@
+/* Fassung ohne Server: beantwortet dieselben Aufrufe wie K.api im Browser. Nichts wird übertragen.
+   Gespeichert wird nur im sessionStorage, also bis der Tab geschlossen wird; von Fotos bleibt nur die Anzahl. Startwerte: window.KSTART. */
+(() => {
+  "use strict";
+  const C = window.KSTART, STORE = "k-lokal-" + C.firma.slug;
+  let memory = {};
+  const read = () => { try { return JSON.parse(sessionStorage.getItem(STORE)) || memory; } catch { return memory; } };
+  const write = items => { memory = items; try { sessionStorage.setItem(STORE, JSON.stringify(items)); } catch { /* bleibt im Speicher der Seite */ } };
+  const fail = (message, status = 409, field = "") => { throw Object.assign(Error(message), { status, field }); };
+  const token = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, "0")).join("");
+  const p2 = n => String(n).padStart(2, "0");
+  const key = d => `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}`;
+
+  /* Uhrzeit an der Wand in der Zeitzone der Firma, gerechnet wird in UTC */
+  function wall() {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: C.zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    return { today: `${p.year}-${p.month}-${p.day}`, now: +p.hour * 60 + +p.minute, at: Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) };
+  }
+  const stamp = (date, min) => Date.parse(date + "T00:00:00Z") + min * 60000;
+  const off = date => C.holidays.includes(date) || C.closed_yearly.includes(date.slice(5));
+  const cross = (a, b) => a.flatMap(([x, y]) => b.map(([u, v]) => [Math.max(x, u), Math.min(y, v)])).filter(([x, y]) => x < y);
+  const bookings = () => Object.values(read()).filter(x => x.kind === "termin" && x.status !== "abgesagt");
+
+  /* freie Fenster [person, von, bis, bis mit Puffer] */
+  function windows(date, earliest) {
+    if (off(date)) return null;
+    const wd = new Date(stamp(date, 0)).getUTCDay(), shop = C.hours[wd] || [], out = [];
+    let open = 0;
+    for (const t of C.team) {
+      const shifts = t.hours && Object.keys(t.hours).length ? cross(shop, t.hours[wd] || []) : shop;
+      const busy = bookings().filter(b => b.date === date && b.team_id === t.id).map(b => [b.start, b.start + b.len + b.buffer]).sort((a, b) => a[0] - b[0]);
+      for (const [a, z] of shifts) {
+        open = Math.max(open, z);
+        let at = Math.max(a, earliest);
+        for (const [c, d] of [...busy, [z, z]]) {
+          const end = Math.min(c, z);
+          if (at < end) out.push([t.id, at, end, Math.min(1440, ...busy.map(x => x[0]).filter(x => x >= end))]);
+          at = Math.max(at, d);
+          if (at >= z) break;
+        }
+      }
+    }
+    return { open, free: out };
+  }
+
+  function days() {
+    const { today, at } = wall(), limit = new Date(at + C.lead * 60000), first = key(limit), cut = limit.getUTCHours() * 60 + limit.getUTCMinutes(), out = [];
+    for (let i = 0; i <= C.horizon; i++) {
+      const date = key(new Date(stamp(today, 0) + i * 86400000));
+      if (date < first) continue;
+      const w = windows(date, date === first ? cut : 0);
+      if (w && w.open && !(date === first && w.open <= cut)) out.push({ date, free: w.free });
+    }
+    return out;
+  }
+
+  function offers() {
+    const { today, at } = wall(), groups = Object.values(read()).filter(x => x.kind === "gruppe" && x.status !== "abgesagt");
+    return C.offers.map(o => {
+      const dates = [];
+      for (let i = 0; i <= C.horizon; i++) {
+        const date = key(new Date(stamp(today, 0) + i * 86400000));
+        if (off(date)) continue;
+        for (const start of o.times[new Date(stamp(date, 0)).getUTCDay()] || []) {
+          if (stamp(date, start) <= at + C.lead * 60000) continue;
+          const taken = groups.filter(g => g.offer_id === o.id && g.date === date && g.start === start).reduce((n, g) => n + g.people, 0);
+          dates.push({ date, start, left: o.max - taken });
+        }
+      }
+      const { times, ...rest } = o;
+      return { ...rest, dates };
+    });
+  }
+
+  function state() {
+    const t = wall();
+    const year = +t.today.slice(0, 4), yearly = [0, 1, 2, 3].flatMap(i => C.closed_yearly.map(d => `${year + i}-${d}`));
+    const closed = [...new Set([...C.holidays, ...yearly])].sort().filter(d => d >= t.today).map(d => ({ from: d, to: d }));
+    const out = { firma: C.firma, worte: C.worte, modi: C.modi, today: t.today, now: t.now, raster: C.raster, cancel_hours: C.cancel_hours, max_minutes: C.max_minutes, dropoff: C.dropoff,
+      hours: C.hours, closed, fields: C.fields, services: C.services, team: C.team.map(x => ({ id: x.id, name: x.name })) };
+    if (C.modi.includes("termin")) out.days = days();
+    if (C.modi.includes("anfrage")) out.requests = C.requests;
+    if (C.modi.includes("gruppe")) out.offers = offers();
+    if (C.modi.includes("karte")) out.menu = C.menu;
+    return out;
+  }
+
+  const chosen = ids => C.services.filter(s => (ids || []).includes(s.id));
+  const person = body => ({ name: body.name, tel: body.tel, email: body.email || "", extra: body.extra || {} });
+
+  function save(body, record) {
+    const items = read(), same = Object.entries(items).find(([, x]) => x.key === body.key);
+    if (same) return { id: same[0], photos_until: null };
+    const id = token();
+    items[id] = { ...record(), key: body.key };
+    write(items);
+    return { id, photos_until: null };
+  }
+
+  const create = {
+    bookings: body => save(body, () => {
+      const sv = chosen(body.services), len = sv.reduce((n, s) => n + s.min, 0), buffer = Math.max(0, ...sv.map(s => s.buffer || 0));
+      const day = days().find(d => d.date === body.date);
+      const fits = day && sv.length ? day.free.filter(([who, a, b, until]) => (!body.team || who === body.team) && sv.every(s => !s.team || s.team.includes(who)) && body.start >= a && body.start % C.raster === 0 && body.start + len <= b && body.start + len + buffer <= until) : [];
+      if (!fits.length) fail("Diese Zeit wurde gerade vergeben. Bitte wählen Sie eine andere.");
+      const load = id => bookings().filter(b => b.date === body.date && b.team_id === id).reduce((n, b) => n + b.len, 0);
+      const who = fits.map(f => f[0]).sort((a, b) => load(a) - load(b) || a - b)[0];
+      const kinds = [...new Set(sv.map(s => s.price_type))];
+      return { kind: "termin", status: "gebucht", date: body.date, start: body.start, len, buffer, team_id: who, items: sv.map(s => s.name), price: sv.reduce((n, s) => n + s.price, 0), price_type: kinds.length === 1 ? kinds[0] : "ab", ...person(body) };
+    }),
+    requests: body => save(body, () => ({ kind: "anfrage", status: "neu", items: chosen(body.services).map(s => s.name), text: body.text, plz: body.plz, wish_date: body.wish_date || null, photos: 0, ...person(body) })),
+    groups: body => save(body, () => {
+      const o = offers().find(x => x.id === body.offer), d = o && o.dates.find(x => x.date === body.date && x.start === body.start);
+      if (!d || body.people < o.min || body.people > d.left) fail("So viele Plätze sind nicht mehr frei. Bitte wählen Sie einen anderen Termin.");
+      return { kind: "gruppe", status: "angefragt", offer: o.name, offer_id: o.id, date: body.date, start: body.start, len: o.minutes, people: body.people, price: o.price * body.people, text: body.text || "", ...person(body) };
+    })
+  };
+
+  function out(r) {
+    const { key: _, team_id, offer_id, buffer, ...d } = r;
+    const [a, host] = r.email.split("@");
+    Object.assign(d, { tel: "…" + r.tel.slice(-4), email: r.email ? `${a[0]}…@${host}` : "", mail: "" });
+    if (r.kind === "termin") d.team = (C.team.find(t => t.id === team_id) || {}).name;
+    const open = ["gebucht", "neu", "angefragt"].includes(r.status);
+    d.can_cancel = open;
+    if (r.date && r.kind !== "anfrage") {
+      const until = stamp(r.date, r.start) - C.cancel_hours * 3600000;
+      d.can_cancel = open && wall().at < until;
+      const u = new Date(until);
+      d.cancel_until = `${key(u)}T${p2(u.getUTCHours())}:${p2(u.getUTCMinutes())}`;
+    }
+    return d;
+  }
+
+  const KINDS = { bookings: "termin", requests: "anfrage", groups: "gruppe" };
+  function answer(path, method, body) {
+    if (method === "GET" && path === "state") return state();
+    const [kind, id, action] = path.split("/");
+    if (!KINDS[kind]) fail("Das gibt es hier nicht.", 404);
+    if (method === "POST" && !id) return create[kind](body);
+    const items = read(), r = items[decodeURIComponent(id || "")];
+    if (!r || r.kind !== KINDS[kind]) fail("Diesen Eintrag gibt es nicht.", 404);
+    if (method === "PUT" && action === "photos") {
+      if (r.photos >= C.requests.photos) fail(`Es sind höchstens ${C.requests.photos} Fotos möglich.`);
+      r.photos += 1; write(items);
+      return { count: r.photos };
+    }
+    if (method === "POST" && action === "cancel") {
+      if (!out(r).can_cancel) fail("Absagen geht jetzt nicht mehr.");
+      r.status = "abgesagt"; write(items);
+    }
+    return out(r);
+  }
+
+  window.KLOKAL = async (path, method, body) => answer(path, method, body);
+})();
