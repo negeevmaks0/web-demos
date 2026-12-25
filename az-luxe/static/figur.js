@@ -13,18 +13,18 @@ precision highp float; in vec3 N, O, B; in vec4 L; in vec3 M; uniform vec4 blick
 float s(float x){ return smoothstep(-.0035,.0035,x); }
 float g(float x,float b){ x/=b; return exp(-x*x); }
 float F1; float linie(float x,float b){ float f=F1; return clamp((b-abs(x))/f+.5,0.,1.)*min(1.,b*2./f); }
-vec3 kopf(){ return (O-mix(vec3(0.,1.6955,.058),vec3(0.,1.608,.039),wer))/mix(1.05,1.,wer); }
+vec3 kopf(){ return (O-vec3(0.,1.630+H,.02))/mix(1.05,1.,wer); }
 void zonen(vec3 u){
  float x=abs(O.x),y=O.y,z=O.z,f=s(z+.012),haar=smoothstep(-.001,.001,M.y); for(int i=0;i<17;i++) w[i]=0.;
  float arm=s(M.z);
  float hals=s(y-1.452-H+.35*max(x-.05,0.)), ges=s(u.y+.104-(.078-u.z)*.80)*s(u.z-.006); w[1]=hals*ges*(1.-haar); w[2]=hals*(1.-ges)*(1.-haar);
  float r=1.-hals, a=r*arm, t=r*(1.-arm);
- float el=s(y-mix(1.192,1.117,wer)), ha=s(mix(.955,.902,wer)-y); w[6]=a*el; w[7]=a*(1.-el)*(1.-ha); w[8]=a*(1.-el)*ha;
- float leiste=mix(.838,.776,wer)+max(x-.012,0.)*1.55; float unten=s(mix(1.0,.93,wer)+.7*x*x-y), bik=s(y-leiste)*unten*f, bein=f*s(mix(.955,.885,wer)-y)*(1.-s(y-leiste))+(1.-f)*s(mix(.86,.81,wer)-y);
+ float el=s(y-mix(1.150,1.104,wer)), ha=s(mix(.900,.866,wer)-y); w[6]=a*el; w[7]=a*(1.-el)*(1.-ha); w[8]=a*(1.-el)*ha;
+ float leiste=.735+max(x-.012,0.)*1.55; float unten=s(mix(.92,.905,wer)+.7*x*x-y), bik=s(y-leiste)*unten*f, bein=f*unten*(1.-s(y-leiste))+(1.-f)*s(.802-y);
  float knie=s(mix(.52,.49,wer)-y), fuss=s(mix(.098,.088,wer)-y); w[12]=t*bik; w[14]=t*bein*(1.-knie); w[15]=t*bein*knie*(1.-fuss); w[16]=t*bein*knie*fuss;
- float v=t*f*(1.-unten), de=s(y-mix(1.396,1.305,wer)), br=s(y-mix(1.244,1.158,wer)); w[3]=v*de; w[4]=v*(1.-de)*br; w[9]=v*(1.-br);
- float b=t*(1.-f)*(1.-s(mix(.86,.81,wer)-y)), or=s(y-1.17-H), po=s(mix(1.02,.955,wer)-y); w[10]=b*or; w[11]=b*(1.-or)*(1.-po); w[13]=b*po;
- vec2 q=vec2(x-mix(.190,.152,wer),y-mix(1.330,1.268,wer)); float ac=s(.037*mix(1.15,1.,wer)-length(q*vec2(1.05,.92))); for(int i=0;i<17;i++) w[i]*=1.-ac; w[5]=ac; }
+ float v=t*f*(1.-unten), de=s(y-1.324-H-.5*x*x), br=s(y-1.172-H); w[3]=v*de; w[4]=v*(1.-de)*br; w[9]=v*(1.-br);
+ float b=t*(1.-f)*(1.-s(.802-y)), or=s(y-1.17-H), po=s(.962-y); w[10]=b*or; w[11]=b*(1.-or)*(1.-po); w[13]=b*po;
+ vec2 q=vec2(x-mix(.190,.150,wer),y-mix(1.372,1.312,wer)); float ac=s(.043*mix(1.15,1.,wer)-length(q*vec2(1.05,.92))); for(int i=0;i<17;i++) w[i]*=1.-ac; w[5]=ac; }
 vec3 aufObj(vec3 l){ float c=blick.x,k=blick.y; return vec3(l.x*c-l.z*k,l.y,l.x*k+l.z*c); }
 float frei(vec3 l){ return clamp(L.x+dot(L.yzw,l),0.,1.); }
 float rausch(float x){ float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(fract(sin(i*12.9898)*43758.5),fract(sin((i+1.)*12.9898)*43758.5),f); }
@@ -33,16 +33,16 @@ void main(){
  if(modus==1){ int k=0; float b=.3; for(int i=1;i<17;i++) if(w[i]>b){ b=w[i]; k=i; } o=vec4(float(k)/255.,0.,0.,1.); return; }
  float z1=0.,z2=0.; for(int i=1;i<17;i++){ z1+=w[i]*Z[i]; z2+=w[i]*Y[i]; }
  vec3 n=normalize(N), e=aufObj(vec3(-B.x,mix(.95,B.y,.0)-B.y,blick.z-B.z)); e=normalize(e);
- float haar=mix(smoothstep(-.002,.0095,M.y),smoothstep(-.0012,.0030,M.y),wer), stoff=smoothstep(-.0007,.0007,M.x)*(1.-haar), vorn=smoothstep(.035,.045,u.z)*smoothstep(-.12,-.10,u.y);
+ float haar=smoothstep(mix(-.0016,-.0009,wer),mix(.0040,.0009,wer),M.y), stoff=smoothstep(-.0007,.0007,M.x)*(1.-haar), vorn=smoothstep(.035,.045,u.z)*smoothstep(-.12,-.10,u.y);
  vec3 T=vec3(0.); float faser=0.;
- if(haar>.01){ vec3 b=mix(vec3(0.,.092,-.045),vec3(0.,.062,-.128),wer); float dut=wer*smoothstep(.046,.036,length(u-b)); T=normalize(b-u+1e-4); float ph=wer>.5?atan(u.x,(u.y-.010)*.95+(u.z+.01)*.35):atan(u.x,u.z-b.z)*1.6; vec3 k=u-b; ph=mix(ph*46.,length(k.xy)*900.+atan(k.x,k.y)*3.,dut);
+ if(haar>.01){ vec3 b=mix(vec3(0.,.125,-.035),vec3(0.,.046,-.112),wer); float dut=wer*smoothstep(.052,.034,length(u-b)); T=normalize(b-u+1e-4); float ph=atan(u.x,(u.y-.010)*.95+(u.z+.01)*.35); vec3 k=u-b; if(wer<.5) ph=atan(u.x,u.z+.035)+.012*sin(u.y*90.+u.x*40.); ph=mix(ph*46.,length(k.xy)*900.+atan(k.x,k.y)*3.,dut);
   faser=rausch(ph)*.6+rausch(ph*2.7)*.4; n=normalize(n+aufObj(vec3(1.,0.,0.))*(faser-.5)*.22*haar); if(dut>.5) T=normalize(cross(normalize(k),vec3(0.,0.,1.))+1e-4); }
  float nv=max(dot(n,e),0.), rand=pow(1.-nv,3.);
  vec3 haut=vec3(.80,.575,.455); float rot=.30*g(length(vec2(abs(u.x)-.043,u.y+.026)),.020)*step(.02,u.z)+.22*g(length(vec2(abs(O.x)-.08,O.y-mix(.53,.50,wer))),.035)+.35*smoothstep(mix(.80,.77,wer),mix(.72,.70,wer),O.y)*step(.24,abs(O.x))+.25*smoothstep(.04,.0,O.y);
  haut=mix(haut,vec3(.72,.40,.31),rot);
  { vec3 ohne=haut; float x=abs(u.x), t=(x-.0305)/.0150, i=smoothstep(1.05,.9,abs(t));
-  float my=u.y+mix(.0125,.0045,wer); vec2 m=vec2(u.x/.0215,(my+.0620)/(.0088-.0016*g(u.x,.004)*step(-.062,my))); haut=mix(haut,mix(vec3(.50,.20,.16),vec3(.66,.34,.28),.25*wer),smoothstep(1.12,.86,dot(m,m))*mix(.38,.72,wer));
-  haut*=1.-mix(.6,.34,wer)*linie(my+.0624+.0010*g(u.x,.005)-.10*abs(u.x)*abs(u.x)/.02,.0006)*smoothstep(.022,.018,x);
+  vec2 m=vec2(u.x/.0215,(u.y+.0620)/(.0088-.0016*g(u.x,.004)*step(-.062,u.y))); haut=mix(haut,mix(vec3(.50,.20,.16),vec3(.66,.34,.28),.25*wer),smoothstep(1.12,.86,dot(m,m))*mix(.38,.72,wer));
+  haut*=1.-.72*linie(u.y+.0624+.0010*g(u.x,.005)-.10*abs(u.x)*abs(u.x)/.02,.0006)*smoothstep(.022,.018,x);
   haut=mix(haut,vec3(.46,.25,.18),.30*i*smoothstep(-.009,-.002,u.y)*smoothstep(.016,.006,u.y));
   haut=mix(haut,vec3(.045,.022,.014),.86*linie(u.y+.0072-.0050*t*t,.0010*(1.25-.7*t*t)*mix(.7,1.,wer))*i);
   float tb=(x-.030)/.0185, yb=.0222+.0020*tb-.0042*tb*tb; haut=mix(haut,vec3(.10,.050,.030),mix(.72,.60,wer)*smoothstep(1.,.35,abs(u.y-yb)/(.0031*mix(1.35,1.,wer)*(1.12-.5*tb)))*smoothstep(1.,.80,abs(tb))); haut=mix(ohne,haut,vorn); }
