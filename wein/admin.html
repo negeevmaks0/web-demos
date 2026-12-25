@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RPftwz8u5QsvosZng4WkBNeWD8vGsR/z5Xb43GyceJQ='; img-src 'self' data:; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verwaltung, Weingut Quittenhof</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="static/kern/admin.css?d44a9a03af">
+</head>
+<body class="">
+<div class="app">
+  <div class="bar">
+    <a class="home" id="home" href="#tag"><b>Weingut Quittenhof</b></a>
+    <nav aria-label="Bereiche" id="nav"></nav>
+    <div class="foot"><button type="button" class="out">Abmelden</button></div>
+  </div>
+  <main id="inhalt">
+    <p class="warn" id="warn" role="alert" hidden></p>
+    <p class="err" id="net" role="alert"></p>
+    <div id="view" tabindex="-1"></div>
+    <div id="termin" hidden></div>
+    <p class="sub" id="saved" role="status"></p>
+  </main>
+</div>
+<dialog id="dlg" aria-labelledby="dlgh"></dialog>
+
+<script src="static/start.js?b144c7d5d6"></script>
+<script src="static/kern/lokal.js?7d6bf4d776"></script>
+<script src="static/beispiele.js?dc5f774804"></script>
+<script src="static/kern/lokal_betrieb.js?7702b09c39"></script>
+<script src="static/kern/core.js?61651b44f0"></script>
+<script type=module src="static/kern/admin.js?1fa6a2ee86"></script>
+</body>
+</html>

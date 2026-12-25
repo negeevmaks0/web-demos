@@ -1,0 +1,1 @@
+window.KBEISPIELE={"namen":["Familie Brandner","Tobias Lenz","Kegelclub Rollende Neun","Aylin Demir","Jörg Hartmann","Firma Pohl Elektro","Nadine Beck","Mehmet Yildiz","Claudia Roth-Weber","Wanderfreunde Süd","Lea Brandner","Uwe Dietz","Katja Sommer","Ines Marquardt","Chor Klangfarbe","Svenja Kuhn"],"dichte":70};

@@ -1,0 +1,2 @@
+@font-face{font-family:"Instrument";src:url("instrument-sans.woff2?2ee17598a9") format("woff2");font-weight:400 700;font-display:swap}
+:root{--k-bg:#f4f3ec;--k-text:#20281b;--k-muted:#586050;--k-line:#d3d5c5;--k-field:#7b8370;--k-accent:#33502b;--k-on-accent:#ffffff;--k-error:#9d2418;--k-focus:#20281b;--k-radius:10px;--k-font:"Instrument", "Segoe UI", sans-serif;--k-display:"Instrument", "Segoe UI", sans-serif;}
