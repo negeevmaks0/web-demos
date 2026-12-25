@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-t8lyQoHoulkNiGUPbei6oMQF+LGKpPzKl9XZ7LWG2G0='; img-src 'self' data:; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verwaltung, Halbelf</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="static/kern/admin.css?d44a9a03af">
+<link rel="stylesheet" href="static/kern/admin_termin/admin_termin.css?78c8385455">
+</head>
+<body class="">
+<div class="app">
+  <div class="bar">
+    <a class="home" id="home" href="#tag"><b>Halbelf</b></a>
+    <nav aria-label="Bereiche" id="nav"></nav>
+    <div class="foot"><button type="button" class="out">Abmelden</button></div>
+  </div>
+  <main id="inhalt">
+    <p class="warn" id="warn" role="alert" hidden></p>
+    <p class="err" id="net" role="alert"></p>
+    <div id="view" tabindex="-1"></div>
+    <div id="termin" hidden></div>
+    <p class="sub" id="saved" role="status"></p>
+  </main>
+</div>
+<dialog id="dlg" aria-labelledby="dlgh"></dialog>
+
+<script src="static/start.js?2e86b67ac0"></script>
+<script src="static/kern/lokal.js?7d6bf4d776"></script>
+<script src="static/beispiele.js?8df65ae9d9"></script>
+<script src="static/kern/lokal_betrieb.js?7702b09c39"></script>
+<script src="static/kern/core.js?6382bc2cec"></script>
+<script type=module src="static/kern/admin_termin/admin_termin.js?33122d0ca4"></script>
+<script type=module src="static/kern/admin.js?6792387907"></script>
+</body>
+</html>
