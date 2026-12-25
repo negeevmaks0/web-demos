@@ -27,6 +27,21 @@
   const cross = (a, b) => a.flatMap(([x, y]) => b.map(([u, v]) => [Math.max(x, u), Math.min(y, v)])).filter(([x, y]) => x < y);
   const bookings = () => Object.values(read()).filter(x => x.kind === "termin" && x.status !== "abgesagt");
 
+  /* Aktion und eigene Fotos der Verwaltung: localStorage, damit sie auch in einem neuen Tab zu sehen sind */
+  const WEB = STORE + "-website", FOTO = STORE + "-foto-";
+  function website() {
+    const out = { aktion: { an: false, titel: "", text: "", bis: null }, fotos: {} };
+    try {
+      Object.assign(out.aktion, JSON.parse(localStorage.getItem(WEB)));
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(FOTO)) out.fotos[k.slice(FOTO.length)] = localStorage.getItem(k); }
+    } catch { /* Speicher gesperrt: es gilt die gebaute Seite */ }
+    return out;
+  }
+  function gueltig(today) {
+    const { aktion: { an, ...a }, fotos } = website();
+    return { aktion: an && !(a.bis && a.bis < today) ? a : null, fotos };
+  }
+
   /* freie Fenster [person, von, bis, bis mit Puffer] */
   function windows(date, earliest, skip) {
     if (off(date)) return null;
@@ -51,10 +66,11 @@
     return { open, free: out };
   }
 
-  function days(lead = C.lead, skip) {
+  function days(lead = C.lead, skip, from = "", to = "") {
     const { today, at } = wall(), limit = new Date(at + lead * 60000), first = key(limit), cut = limit.getUTCHours() * 60 + limit.getUTCMinutes(), out = [];
-    for (let i = 0; i <= C.horizon; i++) {
-      const date = key(new Date(stamp(today, 0) + i * 86400000));
+    const begin = from > today ? from : today, end = to || key(new Date(stamp(today, 0) + C.horizon * 86400000));
+    for (let t = stamp(begin, 0); t <= stamp(end, 0); t += 86400000) {
+      const date = key(new Date(t));
       if (date < first) continue;
       const w = windows(date, date === first ? cut : 0, skip);
       if (w && w.open && !(date === first && w.open <= cut)) out.push({ date, free: w.free });
@@ -87,7 +103,7 @@
     closed.push(...[...C.closures, ...C.absences.filter(a => a.team === null && a.start === null)].filter(c => c.to >= t.today).map(c => ({ from: c.from, to: c.to })));
     closed.sort((a, b) => a.from.localeCompare(b.from));
     const out = { firma: C.firma, worte: C.worte, modi: C.modi, today: t.today, now: t.now, raster: C.raster, cancel_hours: C.cancel_hours, max_minutes: C.max_minutes, dropoff: C.dropoff,
-      hours: C.hours, closed, fields: C.fields, services: C.services, team: C.team.map(x => ({ id: x.id, name: x.name })) };
+      hours: C.hours, closed, fields: C.fields, services: C.services, team: C.team.map(x => ({ id: x.id, name: x.name })), website: gueltig(t.today) };
     if (C.modi.includes("termin")) { out.days = days(); out.sites = C.sites; }
     if (C.modi.includes("anfrage")) out.requests = C.requests;
     if (C.modi.includes("gruppe")) out.offers = offers();
@@ -180,7 +196,7 @@
     } catch { fail("Dieses Foto können wir nicht lesen. Möglich sind JPG, PNG und WebP.", 422, "photos"); }
   }
 
-  const B = window.KBETRIEB = { C, merke, read, write, id: id_, token, key, stamp, wall, windows, days, bookings, state, fail };
+  const B = window.KBETRIEB = { C, merke, read, write, id: id_, token, key, stamp, wall, windows, days, bookings, state, fail, website, WEB, FOTO };
   window.KLOKAL = async (path, method = "GET", body) => {
     if (path.startsWith("admin/")) return B.verwaltung ? B.verwaltung(path.slice(6), method, body) : fail("Das gibt es hier nicht.", 404);
     return answer(path, method, body instanceof Blob ? await klein(body) : body);

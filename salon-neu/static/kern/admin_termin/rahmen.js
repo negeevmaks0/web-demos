@@ -1,11 +1,11 @@
 /* Laden, Reiter und Ansichten */
-import { R, S, VIEWS, api, booking, btn, cur, dlg, el, empty, ext, fill, mode, monday, news, plus, say, skeleton, ui, view, setze } from "./basis.js?a59cb8187a";
-import { settings } from "./einstellungen.js?a59cb8187a";
-import { calendar, inbox } from "./kalender.js?a59cb8187a";
-import { services } from "./leistungen.js?a59cb8187a";
-import { team } from "./team.js?a59cb8187a";
+import { R, S, VIEWS, api, booking, btn, cur, dlg, el, empty, ext, fill, mode, monday, news, plus, say, skeleton, ui, view, setze } from "./basis.js?e125699853";
+import { settings } from "./einstellungen.js?e125699853";
+import { calendar, inbox } from "./kalender.js?e125699853";
+import { services } from "./leistungen.js?e125699853";
+import { team } from "./team.js?e125699853";
 
-let seq = 0, timer = 0, sig = "", root;
+let seq = 0, timer = 0, sig = "", root, host;
 
 /* ================= Laden ================= */
 const range = () => { const from = monday(cur); return [from, plus(from, 6)]; };
@@ -90,8 +90,12 @@ function mount(node, _, opt = {}) {
     if (!S) return;
     if (view === "kalender" || view === "neu") render();
     if (ui.opener) focusKey(ui.opener);
+    root.dispatchEvent(new CustomEvent("at-zu", { detail: ui.saved.textContent }));
   });
-  fill(root, el("div", { class: "at" }, ui.tabs, ui.net, ui.saved, ui.body, dlg));
+  fill(root, el("div", { class: "at" }, ui.tabs, ui.net, ui.saved, ui.body));
+  /* Der Dialog steht daneben: So geht er auch auf, wenn der Kalender gerade verborgen ist */
+  if (host) host.remove();
+  root.after(host = el("div", { class: "at" }, dlg));
   timer = setInterval(() => { if (!document.hidden) refresh(); }, 20000);
   return start();
 }

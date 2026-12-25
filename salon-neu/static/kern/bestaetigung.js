@@ -59,7 +59,7 @@
     const extra = Object.entries(b.extra || {}).map(([id, v]) => [((S.fields || []).find(f => f.id === id) || { label: id }).label, v]);
     const offer = kind === "gruppe" ? (typeof b.offer === "number" ? ((S.offers || []).find(o => o.id === b.offer) || {}).name : b.offer && (b.offer.name || b.offer)) : null;
     let price = null;
-    if (b.price != null && kind === "termin") price = b.price_type === "anfrage" && !b.price ? "Preis auf Anfrage" : K.price(b) + ", " + S.worte.zahlung;
+    if (b.price != null && kind === "termin") price = b.price_type === "anfrage" && !b.price ? "Preis auf Anfrage" : K.price(b) + (b.price ? ", " + S.worte.zahlung : "");
     else if (b.price != null && kind === "gruppe") price = K.euro(b.price);
     return [
       ["Angebot", offer], [S.worte.leistung, (b.items || []).map(itemName).join(", ")], ["Beschreibung", kind === "anfrage" ? b.text : null],

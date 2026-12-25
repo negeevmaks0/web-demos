@@ -1,0 +1,3 @@
+@font-face{font-family:"Schild";src:url("schild.woff2?29dc20cebb") format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Golos";src:url("golos.woff2?f056998790") format("woff2");font-weight:400 700;font-display:swap}
+:root{--marke:#b3221c;--schrift:"Golos", "Segoe UI", sans-serif;--titelschrift:"Golos", "Segoe UI", sans-serif;}

@@ -1,18 +1,21 @@
 /* Rahmen, Menü und Start. Alle Regeln prüft der Server, hier steht nur die Anzeige. Nur Bereiche eingeschalteter Arten erscheinen. */
-import { $, D, TERMIN, W, btn, dlg, el, has, list, pull } from "./basis.js?a59cb8187a";
-import { groups, inbox, requests } from "./eingang.js?a59cb8187a";
-import { menu } from "./karte.js?a59cb8187a";
-import { account, logout } from "./konto.js?a59cb8187a";
-import { customers } from "./kunden.js?a59cb8187a";
-import { services } from "./leistungen.js?a59cb8187a";
-import { times } from "./zeiten.js?a59cb8187a";
+import { $, D, TERMIN, W, btn, dlg, el, has, list, pull } from "./basis.js?e125699853";
+import { groups, inbox, requests } from "./eingang.js?e125699853";
+import { menu } from "./karte.js?e125699853";
+import { account, logout } from "./konto.js?e125699853";
+import { customers } from "./kunden.js?e125699853";
+import { services } from "./leistungen.js?e125699853";
+import { overview } from "./uebersicht.js?e125699853";
+import { website } from "./website.js?e125699853";
+import { times } from "./zeiten.js?e125699853";
 
-let view = "", last = "", termin = null;
+let view = "", last = "", kasten = null;
 
 /* ---------- Rahmen ---------- */
 function sections() {
   const t = has("termin"), more = has("anfrage") || has("gruppe"), any = t || more;
   return [
+    t && ["start", "Übersicht", overview],
     t && ["tag", "Kalender"],
     any && ["neu", "Neu", more ? inbox : null],
     has("anfrage") && ["anfragen", "Anfragen", requests],
@@ -23,6 +26,7 @@ function sections() {
     t && ["buchung", "Buchung"],
     ["zeiten", "Öffnungszeiten", times],
     any && ["kunden", "Kunden", customers],
+    ["website", "Website", website],
     !window.KLOKAL && ["konto", "Konto", account]
   ].filter(Boolean);
 }
@@ -58,10 +62,17 @@ function warn() {
 }
 
 /* Kalender, Team und Buchungsregeln zeichnet admin_termin in seinem eigenen Kasten */
+function termin(name = "kalender") {
+  if (!kasten) {
+    kasten = window.AdminTermin.mount($("termin"), K, { nav: false, view: name });
+    /* Ein Dialog aus Übersicht oder Kunden ist zu: neu laden und die Meldung zeigen */
+    $("termin").addEventListener("at-zu", e => { if (view === "start" || view === "kunden") pull().then(() => { render(); $("saved").textContent = e.detail; }, x => { $("net").textContent = x.message; }); });
+  }
+  return kasten;
+}
 function showTermin(name) {
-  const box = $("termin");
-  if (!termin) { termin = window.AdminTermin; termin.mount(box, K, { nav: false, view: name }); }
-  else { termin.show(name); termin.refresh(); }
+  if (!kasten) return termin(name);
+  window.AdminTermin.show(name); window.AdminTermin.refresh();
 }
 const snapshot = () => JSON.stringify(D, (k, v) => k === "now" ? 0 : v);
 
@@ -84,6 +95,8 @@ function go() {
   view = part();
   $("saved").textContent = "";
   render();
+  const jetzt = $("nav").querySelector("[aria-current]");
+  if (jetzt) $("nav").scrollLeft = jetzt.offsetLeft - ($("nav").clientWidth - jetzt.offsetWidth) / 2; // Handy: Menü ist eine Reihe zum Wischen
   scrollTo(0, 0);
 }
 
@@ -95,9 +108,9 @@ addEventListener("hashchange", go);
 /* alle 20 Sekunden nach Neuem schauen; Formulare werden dabei nicht überschrieben */
 setInterval(() => {
   if (document.hidden || dlg.open || !view) return;
-  pull().then(() => { if (["neu", "anfragen", "gruppen"].includes(view) && !$("view").hidden && last !== snapshot()) render(); }, e => { $("net").textContent = e.message; });
+  pull().then(() => { if (["start", "neu", "anfragen", "gruppen"].includes(view) && !$("view").hidden && (view === "start" || last !== snapshot())) render(); }, e => { $("net").textContent = e.message; });
 }, 20000);
 const begin = () => pull().then(() => { nav(); go(); }, e => { $("net").replaceChildren(e.message + " ", btn("sec", "Noch einmal", begin)); });
 begin();
 
-export { badge, newBookings, news, part, render, warn };
+export { badge, newBookings, news, part, render, termin, warn };

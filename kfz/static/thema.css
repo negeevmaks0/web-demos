@@ -1,5 +1,5 @@
 /* Ausstellungsraum: Graphit und Sichtbeton, helle ruhige Seiten, ein Akzent: das Rot des Bremssattels */
-:root{--graphit:#212429;--papier:#fff;--rot:#b3221c;--ink:#16181b}
+:root{--k-dunkel:#212429;--k-flaeche:#fff;--k-karte:#f2f3f4;--graphit:#212429;--papier:#fff;--rot:#b3221c;--ink:#16181b}
 :root{--rand:clamp(16px,4vw,88px)}
 h1,h2,h3{font-family:var(--k-display);font-weight:700;line-height:1.08;letter-spacing:-.022em}
 h1{font-size:clamp(2.125rem,1.4rem + 2.7vw,4.5rem)}
@@ -305,3 +305,17 @@ body:not(.k-p-index) .k-film-kopf .k-head{background:none}
   .k-p-index .warum li,.k-p-index .warum li:nth-child(-n+2){grid-column:auto}
 }
 @media (max-width:899px){.k-p-index :is(.leistungen,.symptom,.tag,.k-orte,.warum,.liste){padding-block:44px}}
+
+/* ---------- Eigene Seiten ---------- */
+.k-drei li{border-top:4px solid var(--rot)}.k-rat .k-rat-aus h3{color:var(--rot)}
+.lampen{padding:clamp(56px,6vw,112px) var(--rand);background:#0f1113;color:#fff}.lampen h2{margin:0}
+.l-feld{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,88px);align-items:center;margin-top:clamp(24px,3vw,56px)}
+.l-tafel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,20px)}
+.l-tafel button{display:grid;justify-items:center;align-content:center;gap:10px;aspect-ratio:1/1;padding:8px;border:2px solid #ffffff24;border-radius:6px;background:#1a1d21;color:#6d747c;transition:color .16s,border-color .16s}
+.l-tafel svg{width:min(56%,96px);height:auto}.l-tafel span{font-size:clamp(.875rem,.7rem + .5vw,1.125rem);font-weight:600;color:#dfe3e7}
+.l-tafel .rot:is(:hover,[aria-pressed=true]),.l-text.rot h3{color:#ff5a4d}.l-tafel .gelb:is(:hover,[aria-pressed=true]),.l-text.gelb h3{color:#ffbf2e}.l-tafel [aria-pressed=true]{border-color:currentColor}
+.l-tafel :focus-visible,.l-text :focus-visible{outline-color:#fff}
+.l-text{min-height:22em}.l-text h3{font-size:clamp(2rem,1.5rem + 2vw,4rem);margin:0 0 .4em}.l-text dl{margin:0 0 16px}.l-text dt{color:#b8bec5}.l-text dd{margin:2px 0 0;font-size:clamp(1.25rem,1.1rem + .6vw,1.75rem);font-weight:700}.l-text p{max-width:32em}
+.alle .k-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:899px){.l-feld{grid-template-columns:minmax(0,1fr)}.l-text{min-height:0}.alle .k-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.l-tafel{grid-template-columns:repeat(3,minmax(0,1fr))}}

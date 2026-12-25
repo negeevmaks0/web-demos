@@ -1,6 +1,6 @@
 /* Neu, Anfragen und Gruppen */
-import { newBookings, news } from "./rahmen.js?9ea32f9893";
-import { D, GRP_S, REQ_S, W, action, ask, btn, close, dl, dur, el, empty, errorLine, euro, extraRows, has, head, hm, input, itemNames, label, list, long, mailLink, moneyInput, need, offerName, open_, readEuro, seen, select, send, telLink } from "./basis.js?9ea32f9893";
+import { newBookings, news } from "./rahmen.js?a19d5f34a5";
+import { D, GRP_S, REQ_S, W, action, ask, btn, close, dl, dur, el, empty, errorLine, euro, extraRows, has, head, hm, input, itemNames, label, list, long, mailLink, moneyInput, need, offerName, open_, readEuro, seen, select, send, telLink } from "./basis.js?a19d5f34a5";
 
 /* ---------- Neu, Anfragen, Gruppen ---------- */
 const row = (key, title, text, mark, onclick) => el("button", { type: "button", class: "item", "data-f": key, onclick }, el("b", null, title), el("span", null, text), el("em", null, mark));

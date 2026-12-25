@@ -4,7 +4,7 @@
   const { el, long, hm, dur, slots } = K, root = K.root();
   if (!root) return;
   const q = new URLSearchParams(location.search), set = new Set(), keys = K.keyer();
-  let S, ui, day = null, time = q.has("t") ? +q.get("t") : null, who = 0, site = null, shown = 15, wished = time, drop = false;
+  let S, ui, day = null, time = q.has("t") ? +q.get("t") : null, who = 0, site = null, mon = "", all = false, wished = time, drop = false;
 
   async function start() {
     root.replaceChildren(K.skeleton(5));
@@ -24,7 +24,13 @@
     const w = S.worte, u = ui = {};
     u.pick = K.picker(S.services, set, render, s => [s.text, dur(s.min)].filter(Boolean).join(", "));
     u.days = el("div", { class: "k-days", role: "group", "aria-label": "Tag" });
-    u.more = el("button", { type: "button", class: "k-link", onclick: () => { const first = shown; shown += 15; render(); const b = u.days.children[first]; if (b) b.focus(); } }, "Weitere Tage zeigen");
+    /* Monatsblatt mit Pfeilen, darüber der früheste freie Termin */
+    const turn = n => () => { const l = months(); mon = l[l.indexOf(mon) + n] || mon; render(); };
+    u.month = el("p", { class: "k-monat", "aria-live": "polite" });
+    u.back = el("button", { type: "button", "data-f": "mb", "aria-label": "Monat zurück", onclick: turn(-1) }, "‹");
+    u.next = el("button", { type: "button", "data-f": "mn", "aria-label": "Monat weiter", onclick: turn(1) }, "›");
+    u.first = el("button", { type: "button", class: "k-frueh", "data-f": "ff" });
+    u.more = el("button", { type: "button", class: "k-link", "data-f": "tm", onclick: () => { all = true; render(); const b = u.times.querySelector("button"); if (b) b.focus(); } }, "Alle Uhrzeiten zeigen");
     u.times = el("div", { class: "k-chips", role: "group", "aria-label": "Uhrzeit", tabindex: -1 });
     u.hint = el("p", { class: "k-hint", role: "status" });
     u.help = el("p", { class: "k-hint" });
@@ -56,12 +62,14 @@
     u.dockText = el("span"); u.dockGo = el("button", { type: "button", class: "k-btn" });
     u.dock = el("div", { class: "k-dockbar", hidden: true }, u.dockText, u.dockGo);
     u.s1 = el("section", { class: "k-step", id: "k-what", "aria-labelledby": "k-h1" }, el("h2", { id: "k-h1" }, `1. ${w.leistungen} wählen`), u.pick.box);
-    u.s2 = el("section", { class: "k-step", id: "k-time", "aria-labelledby": "k-h2" }, el("h2", { id: "k-h2" }, site && S.sites.length > 1 ? "2. Wo und wann passt es?" : "2. Wann passt es?"), u.sites, u.modes, u.team, u.days, u.more, u.times, u.hint, u.help);
+    u.s2 = el("section", { class: "k-step", id: "k-time", "aria-labelledby": "k-h2" }, el("h2", { id: "k-h2" }, site && S.sites.length > 1 ? "2. Wo und wann passt es?" : "2. Wann passt es?"), u.sites, u.modes, u.team, u.first,
+      el("div", { class: "k-wann" }, el("div", { class: "k-kalender" }, el("div", { class: "k-kopf" }, u.month, u.back, u.next), u.days), el("div", null, u.times, u.more)), u.hint, u.help);
     root.replaceChildren(el("div", { class: "k-cols" }, u.s1, u.s2, u.form), u.dock);
     if ("IntersectionObserver" in window) new IntersectionObserver(es => { u.sendSeen = es[0].isIntersecting; dock(); }).observe(u.send);
   }
 
   const times = (date, ids) => { const l = slots(date, ids, who || (site ? site.team : 0)); return drop ? l.filter(m => m <= S.dropoff.until).slice(-1) : l; };
+  const months = () => [...new Set(S.days.map(d => d.date.slice(0, 7)))];
   const free = (d, ids) => times(d.date, ids).length > 0;
 
   function render() {
@@ -82,22 +90,29 @@
     ui.extras.show(picked);
     if (!day && !len) day = (S.days[0] || {}).date || null;
     if (!day && open.length) day = open[0].date;
-    const at = S.days.findIndex(d => d.date === day);
-    while (at >= shown) shown += 15;
-    ui.days.replaceChildren(...S.days.slice(0, shown).map(d => {
-      const ok = !tooLong && (!len || free(d, ids)), x = K.date(d);
-      return el("button", { type: "button", "data-f": "d" + d.date, disabled: !ok, "aria-pressed": String(d.date === day), "aria-label": long(d) + (ok ? "" : ", nichts frei"), onclick: () => { day = d.date; render(); } },
-        el("span", null, K.DN[x.getDay()].slice(0, 2)), el("b", null, String(x.getDate())), el("span", null, K.MN[x.getMonth()].slice(0, 3)));
-    }));
-    ui.more.hidden = shown >= S.days.length;
+    const ms = months();
+    if (day && day !== ui.lastDay) mon = day.slice(0, 7);
+    ui.lastDay = day;
+    if (!ms.includes(mon)) mon = ms[0] || "";
+    ui.days.replaceChildren(...(mon ? sheet(ids, len, tooLong) : []));
+    ui.back.disabled = ms.indexOf(mon) < 1; ui.next.disabled = ms.indexOf(mon) >= ms.length - 1;
 
     const list = !tooLong && day ? times(day, ids) : [];
+    const early = len && open.length ? [open[0].date, times(open[0].date, ids)[0]] : null;
+    ui.first.hidden = !early || drop || (day === early[0] && time === early[1]);
+    if (early) { ui.first.replaceChildren("Frühester Termin: ", el("b", null, `${long(early[0])}, ${hm(early[1])} Uhr`)); ui.first.onclick = () => { [day, time] = early; render(); }; }
     if (wished !== null && len && !list.includes(wished)) note = note || `${hm(wished)} Uhr ist nicht mehr frei. Bitte wählen Sie eine andere Uhrzeit.`;
     wished = null;
     if (!list.includes(time)) time = null;
     if (drop && list.length) time = list[0];
     ui.times.hidden = drop;
-    ui.times.replaceChildren(...list.map(m => el("button", { type: "button", "data-f": "t" + m, "aria-pressed": String(m === time), onclick: () => { time = m; render(); } }, hm(m))));
+    /* Viele freie Zeiten: erst volle und halbe Stunden, nach Tageszeit geordnet */
+    const few = all || list.length <= 14 ? list : list.filter((m, i) => !i || m % 30 === 0 || m === time);
+    ui.more.hidden = drop || few.length === list.length;
+    ui.times.replaceChildren(...[["Vormittag", 0, 720], ["Nachmittag", 720, 1020], ["Abend", 1020, 1440]].flatMap(([name, a, b]) => {
+      const part = few.filter(m => m >= a && m < b);
+      return part.length ? [el("p", { class: "k-zeit" }, name), ...part.map(m => el("button", { type: "button", "data-f": "t" + m, "aria-pressed": String(m === time), onclick: () => { time = m; render(); } }, hm(m)))] : [];
+    }));
 
     const w = S.worte, help = [];
     let hint = note;
@@ -120,6 +135,19 @@
     dock();
     if (keep) { const b = root.querySelector(`[data-f="${keep}"]`); if (b && b !== document.activeElement) b.focus({ preventScroll: true }); }
     K.emit("kern:change", { services: ids, date: day, start: time, dropoff: drop, team: who, minutes: len, price: sum.cents, extra: ui.extras.values() });
+  }
+
+  /* Ein Monat von Montag bis Sonntag. Knöpfe sind nur Tage, an denen geöffnet ist. */
+  function sheet(ids, len, tooLong) {
+    const [y, m] = mon.split("-").map(Number), start = (new Date(y, m - 1, 1).getDay() + 6) % 7, byDate = new Map(S.days.map(d => [d.date, d]));
+    ui.month.textContent = `${K.MN[m - 1]} ${y}`;
+    const cells = [1, 2, 3, 4, 5, 6, 0].map(i => el("span", { class: "k-wt", "aria-hidden": "true" }, K.DN[i].slice(0, 2)));
+    for (let n = 1; n <= new Date(y, m, 0).getDate(); n++) {
+      const date = `${mon}-${String(n).padStart(2, "0")}`, d = byDate.get(date), ok = d && !tooLong && (!len || free(d, ids));
+      cells.push(d ? el("button", { type: "button", "data-f": "d" + date, disabled: !ok, "aria-pressed": String(date === day), "aria-label": long(date) + (ok ? "" : ", nichts frei"), onclick: () => { day = date; render(); } }, String(n)) : el("span", { class: "k-zu", "aria-hidden": "true" }, String(n)));
+      if (n === 1) cells[7].classList.add("k-ab" + start);
+    }
+    return cells;
   }
 
   /* Leiste unten auf dem Telefon: immer der nächste Schritt */

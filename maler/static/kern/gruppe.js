@@ -53,6 +53,7 @@
     ui.help.replaceChildren(...(free.length ? [] : [K.mailUs("schreiben Sie uns"), "."]));
     const max = slot ? Math.min(offer.max, slot.left) : offer.max, p = ui.people.input;
     p.min = offer.min; p.max = max;
+    if (!p.value && q.get("p")) p.value = parseInt(q.get("p"), 10) || "";
     if (!p.value || +p.value < offer.min) p.value = offer.min;
     if (+p.value > max) { p.value = max; ui.people.set(`Für diesen Termin sind höchstens ${max} Personen möglich.`); }
     ui.err.textContent = "";

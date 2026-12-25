@@ -1,6 +1,6 @@
 /* Regeln für Online-Buchungen und Tabelle */
-import { S, absences, acts, api, base, btn, check, date, el, empty, errBox, ext, field, fill, group, input, longY, need, run, select, ui, wday } from "./basis.js?a59cb8187a";
-import { pull } from "./rahmen.js?a59cb8187a";
+import { S, absences, acts, api, base, btn, check, date, el, empty, errBox, ext, field, fill, group, input, longY, need, plus, run, select, ui, wday } from "./basis.js?e125699853";
+import { pull } from "./rahmen.js?e125699853";
 
 /* ================= Einstellungen ================= */
 function settings() {
@@ -15,7 +15,7 @@ function settings() {
   /* Feiertage und feste Schließtage, die der Betrieb trotzdem öffnen kann. Eigene Abwesenheiten stehen beim Team. */
   const own = absences().filter(a => a.who === null), old = c.open_days.filter(d => d < S.today);
   const shut = (S.closed || []).filter(x => x.from === x.to && !own.some(a => a.from <= x.from && x.from <= a.to)).map(x => x.from);
-  const days = [...new Set([...c.open_days.filter(d => d >= S.today), ...shut])].sort().filter(d => (S.hours[wday(d)] || []).length)
+  const days = [...new Set([...c.open_days.filter(d => d >= S.today), ...shut])].sort().filter(d => c.open_days.includes(d) || d <= plus(S.today, 366)).filter(d => (S.hours[wday(d)] || []).length)
     .map(d => ({ d, ...check(longY(d), c.open_days.includes(d)) }));
   const err = errBox(), ok = el("p", { class: "at-saved", role: "status" });
   const main = btn("Speichern", null, "pri", { type: "submit", "data-f": "save" });

@@ -13,12 +13,13 @@ const K = (() => {
   const short = v => { const d = date(v); return `${d.getDate()}. ${MN[d.getMonth()]}`; };
   const dur = m => m < 60 ? m + "\u00a0Min." : Math.floor(m / 60) + "\u00a0Std." + (m % 60 ? " " + m % 60 + "\u00a0Min." : "");
   const euro = c => new Intl.NumberFormat("de-DE", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(c / 100) + "\u00a0€";
-  const price = s => s.price_type === "anfrage" ? "Preis auf Anfrage" : (s.price_type === "ab" ? "ab\u00a0" : "") + euro(s.price) + (s.unit ? " je\u00a0" + s.unit : "");
+  const price = s => s.price_type === "anfrage" ? "Preis auf Anfrage" : s.price_type === "fix" && !s.price ? "kostenlos" : (s.price_type === "ab" ? "ab\u00a0" : "") + euro(s.price) + (s.unit ? " je\u00a0" + s.unit : "");
   /* Summe mehrerer Leistungen */
   function total(list) {
     const known = list.filter(s => s.price_type !== "anfrage"), cents = known.reduce((a, s) => a + s.price, 0);
     if (!list.length) return { cents, text: euro(0) };
     if (!known.length) return { cents, text: "Preis auf Anfrage" };
+    if (!cents && known.every(s => s.price_type === "fix")) return { cents, text: "kostenlos" };
     const text = (known.some(s => s.price_type === "ab") ? "ab\u00a0" : "") + euro(cents);
     return { cents, text: known.length < list.length ? text + " plus Preis auf Anfrage" : text };
   }
@@ -146,7 +147,7 @@ const K = (() => {
       const id = "k-s" + (++uid);
       const input = el("input", { type: "checkbox", id, "aria-describedby": id + "d", onchange: e => { choose(s.id, e.target.checked); sync(); onChange(); } });
       const note = el("span", { class: "k-note", id: id + "d" });
-      return { s, input, note, row: el("label", { class: "k-svc", for: id }, input, el("span", { class: "k-svc-name" }, s.name), el("span", { class: "k-svc-price" }, price(s)), note) };
+      return { s, input, note, row: el("label", { class: "k-svc", for: id, "data-key": s.key || "" }, input, el("span", { class: "k-svc-name" }, s.name), el("span", { class: "k-svc-price" }, price(s)), note) };
     });
     function sync() {
       for (const { s, input, note, row } of rows) {
@@ -162,7 +163,7 @@ const K = (() => {
     const groups = [...new Set(services.map(s => s.group || ""))], many = groups.length > 1 && services.length > 8;
     const list = !many ? rows.map(r => r.row) : groups.map(g => {
       const inside = rows.filter(r => (r.s.group || "") === g);
-      return el("details", { class: "k-group" }, el("summary", null, el("span", null, g || "Weitere"), el("span", { class: "k-count" }, String(inside.length))), inside.map(r => r.row));
+      return el("details", { class: "k-group" }, el("summary", null, el("span", null, g || "Weitere"), el("span", { class: "k-count" }, String(inside.length))), el("div", { class: "k-reihe" }, inside.map(r => r.row)));
     });
     return {
       box: el("div", { class: "k-svcs" }, list), sync, choose,

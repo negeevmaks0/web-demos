@@ -1,8 +1,8 @@
 /* Tag, Woche und die Liste neuer Termine */
-import { DN, MINH, MN, PX, R, Rkey, S, STATUS, absences, awayOn, btn, byStart, cur, date, el, empty, euro, ext, fill, firmSpans, hm, input, long, longY, mode, monday, names, news, plus, say, shifts, short, skeleton, teamById, ui, view, wday, whenT, workMinutes, year, setze } from "./basis.js?a59cb8187a";
-import { loadRange, range, render, show } from "./rahmen.js?a59cb8187a";
+import { DN, MINH, MN, PX, R, Rkey, S, STATUS, absences, awayOn, btn, byStart, cur, date, el, empty, euro, ext, fill, firmSpans, hm, input, long, longY, mode, monday, names, news, plus, say, shifts, short, skeleton, teamById, ui, view, wday, whenT, workMinutes, year, setze } from "./basis.js?e125699853";
+import { loadRange, range, render, show } from "./rahmen.js?e125699853";
 
-import { detail, newBooking } from "./termin.js?a59cb8187a";
+import { detail, newBooking } from "./termin.js?e125699853";
 
 /* ================= Kalender ================= */
 async function go(day, m) {
@@ -72,9 +72,9 @@ function dayView() {
     if (cur === S.today && S.now > lo && S.now < hi) lane.append(el("div", { class: "at-now", css: { top: y(S.now) + "px" } }));
     for (const p of layout(list)) {
       const b = p.b, h = Math.max(b.len * PX, MINH), isNew = b.src === "online" && !b.seen;
-      const lines = [el("b", {}, (h < 64 ? hm(b.start) + " " : "") + b.name)];
-      if (h >= 64) lines.push(el("span", {}, `${hm(b.start)} bis ${hm(b.start + b.len)}` + (isNew ? ", neu" : b.status !== "gebucht" ? ", " + STATUS[b.status] : "")));
-      if (h >= 88) lines.push(el("span", {}, names(b)));
+      /* Alles steht im Kasten, die Höhe schneidet ab: zuerst Zeit und Name, dann Leistung, dann Dauer und Stand */
+      const lines = [el("b", {}, hm(b.start) + " " + b.name), el("span", {}, names(b)),
+        el("span", { class: "at-x" }, (isNew ? "Neu, " : b.status !== "gebucht" ? STATUS[b.status] + ", " : "") + "bis " + hm(b.start + b.len) + (b.price_type === "anfrage" ? "" : ", " + (b.price_type === "ab" ? "ab " : "") + euro(b.price)))];
       lane.append(el("button", {
         type: "button", "data-f": "b" + b.id, class: "at-apt" + (isNew ? " at-new" : "") + (b.status !== "gebucht" ? " at-done" : ""),
         css: { top: y(b.start) + 1 + "px", height: h - 2 + "px", left: `calc(${p.col / p.cols * 100}% + 3px)`, width: `calc(${100 / p.cols}% - 6px)` },
@@ -97,7 +97,7 @@ function dayView() {
     stat("Ausgelastet", capacity ? Math.round(booked / capacity * 100) + " %" : "Kein Dienst"));
   const main = el("div", { class: "at-daymain" },
     live.length ? null : el("p", { class: "at-hint" }, firmSpans(cur).length ? "Noch keine Termine an diesem Tag. Mit „Termin eintragen“ legen Sie einen an." : "An diesem Tag ist geschlossen. Blättern Sie weiter oder tragen Sie einen Termin von Hand ein."),
-    wrap, stats,
+    stats, wrap,
     planned.some(b => b.price_type === "anfrage") ? el("p", { class: "at-help" }, "Termine mit Preis auf Anfrage sind im Umsatz nicht mitgezählt.") : null,
     gone.length ? el("section", { class: "at-gone" }, el("h3", {}, "Abgesagt an diesem Tag"), gone.map(b => row(b))) : null);
   return el("div", { class: "at-day" }, main, el("aside", { class: "at-side", "aria-label": "Woche im Überblick" }, el("h3", {}, "Diese Woche"), weekGrid(true)));
@@ -148,4 +148,4 @@ function inbox() {
       : empty(el("p", {}, "Keine neuen Termine. Online-Buchungen erscheinen hier von selbst."), btn("Zum Kalender", () => show("kalender"))));
 }
 
-export { calendar, inbox, row };
+export { calendar, go, inbox, row };

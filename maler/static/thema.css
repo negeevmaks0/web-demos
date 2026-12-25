@@ -1,5 +1,5 @@
 /* Zimmer: Nachtblau der Wand, Eiche, Gelb vom Farbeimer. Der Rest bleibt still. */
-:root{--blau:#1b3e67;--tief:#14253a;--gelb:#ffc423;--ink:#14202e;--papier:#fff;--rand:clamp(16px,4vw,88px)}
+:root{--k-dunkel:#14253a;--k-flaeche:#e4e8ea;--blau:#1b3e67;--tief:#14253a;--gelb:#ffc423;--ink:#14202e;--papier:#fff;--rand:clamp(16px,4vw,88px)}
 h1,h2,h3{font-family:var(--k-display);font-weight:700;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
 h1{font-size:clamp(2.25rem,1.4rem + 3vw,5rem)}
 h2{font-size:clamp(1.75rem,1.2rem + 1.8vw,3.25rem);margin:0}
@@ -258,3 +258,16 @@ main>.b-ohne-foto{grid-template-columns:minmax(0,1fr)}
 .k-leute h3{font-size:clamp(1.375rem,1.2rem + .9vw,2.125rem)}
 @media (max-width:1100px){.k-p-index .leistungen .k-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.k-p-index .leistungen .k-tiles li:nth-child(-n+2){grid-column:auto}}
 @media (max-width:899px){.k-p-index :is(.leistungen,.rechner,.ablauf,.warum,.gebiet,.fragen-teil){padding-block:44px}}
+
+/* ---------- Eigene Seiten ---------- */
+.k-drei li{border-top:4px solid var(--gelb)}
+.k-bsp{--k-karte:#fff}
+.farbzimmer{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);background:var(--tief);color:#fff;scroll-margin-top:0}
+.fz-bild{position:relative;min-height:min(82svh,860px);overflow:hidden;background:#c9cdd0}.fz-bild canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 50%;opacity:0;transition:opacity .4s}.fz-bild canvas.da{opacity:1}
+.fz-text{display:flex;flex-direction:column;justify-content:center;gap:28px;padding:clamp(32px,4vw,80px) var(--rand) clamp(32px,4vw,80px) clamp(24px,3.4vw,72px)}.fz-text h2{font-size:clamp(1.75rem,1.2rem + 1.5vw,2.75rem)}
+.fz-toene{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px}.fz-toene button{display:grid;gap:6px;padding:0;border:0;background:none;color:inherit;font-size:1rem;text-align:left}.fz-toene i{display:block;aspect-ratio:1.35/1;border-radius:3px;box-shadow:inset 0 0 0 1px #ffffff30}.fz-toene button:hover i{box-shadow:0 0 0 2px #ffffffa0}.fz-toene [aria-pressed=true] i{box-shadow:0 0 0 3px var(--tief),0 0 0 6px var(--gelb)}.fz-text :focus-visible{outline-color:#fff}
+#ton{min-height:11em}#ton p{margin:0 0 .8em;max-width:28em}
+.alle .k-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:899px){.farbzimmer{grid-template-columns:minmax(0,1fr)}.fz-bild{min-height:0;aspect-ratio:4/3;position:sticky;top:0;z-index:2}.fz-text{padding:24px var(--rand) 40px;gap:20px}#ton{min-height:0}.alle .k-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:899px){.fz-text{padding-inline:0}}
+@media (max-width:560px){.fz-toene{grid-template-columns:repeat(3,minmax(0,1fr))}.fz-toene i{aspect-ratio:1.9/1}}
