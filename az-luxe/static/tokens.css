@@ -1,0 +1,5 @@
+@font-face{font-family:"Yeseva";src:url("yeseva-one.woff2?593184b593") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument";src:url("instrument-sans.woff2?2ee17598a9") format("woff2");font-weight:400 700;font-display:swap}
+:root{--k-bg:#f7f1ea;--k-text:#2a1a12;--k-muted:#6b5548;--k-line:#dccbbb;--k-field:#8b7364;--k-accent:#6f4322;--k-on-accent:#ffffff;--k-error:#9b2415;--k-focus:#2a1a12;--k-radius:24px;--k-font:"Instrument", "Segoe UI", sans-serif;--k-display:"Yeseva", Georgia, serif;}
+.k-sofort{background-image:url(data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAABwBACdASogABIAPtFYo0uoJSMhsAgBABoJYwCw7CHfv3Hr9HtcKd0YaanKAAD+77GoIhKqzrkdGhvmLGo833PN6YZcySDoPpTK5KZN1cpjW0gf9iH4uTzMgAA=)}
+@media (max-aspect-ratio:17/20){.k-sofort{background-image:url(data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAQBQCdASoSACUAPtFeqU8oJSOiJWsxABoJYwC1G4CLXwvLZxSfE2+dg+puuGSnNx0AAP73TvhcXHZLe2WqpWiXS40nSAF3d8S8PUC6yXZUuvK3YR8qhEnDmLWp9lYBcLBz/dZgeNj7jLdqR9/9l/EzUlcAAA==)}}
