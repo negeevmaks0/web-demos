@@ -235,7 +235,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .k-besuch .k-btn.k-ghost{background:none;border-color:currentColor;color:#fff}
 .k-besuch .k-btn.k-ghost:hover{background:#fff;color:var(--espresso)}
 .k-besuch .k-hours .k-now :is(th,td){color:#fff;font-weight:600}
-.k-field input,.k-field select,.k-days button{background:#fff}
+.k-field input,.k-field select,.k-days button:enabled:not([aria-pressed=true]),.k-frueh{background:#fff}
 .k-step.k-sum,.k-sum{padding:28px;border:0;border-radius:20px;background:#ecdfd1}.k-sum .k-when,.k-sum .k-what{margin-bottom:12px}
 .k-sum .k-help{color:inherit}
 .k-ticket{background:#fff}
@@ -314,3 +314,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .b-wahl .posten .preis{font:400 2.25rem/1.1 var(--k-display)}.b-wahl .posten .zeit{color:var(--k-muted)}.b-wahl .posten .k-btn{grid-column:1/-1;justify-self:start;margin-top:12px}
 .b-wahl h2{margin-bottom:20px}
 @media (min-width:1000px){.k-step.k-sum{align-self:start;position:sticky;top:24px}}
+
+/* Termin buchen: links wählen, rechts bleibt die Zusammenfassung stehen. Zwei passende Zonen stehen nebeneinander. */
+.alle{padding-top:clamp(40px,5vw,88px)}
+@media (min-width:700px){
+  .k-reihe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 0 24px}
+  .k-group .k-reihe .k-svc{padding:12px 18px 12px 14px;border:1px solid var(--k-line);border-radius:16px;background:#fff}
+  .k-group .k-reihe .k-svc:hover{border-color:var(--k-accent)}
+  .k-group .k-reihe .k-svc:has(:checked){border-color:var(--k-accent);background:#f3e4d2;box-shadow:inset 0 0 0 1px var(--k-accent)}
+  .k-group .k-reihe .k-no{background:none;border-style:dashed}
+  .k-reihe :is([data-key=f-arme],[data-key=f-beine]){grid-column:1/-1}
+}
+@media (min-width:1000px){
+  .k-p-termin .k-cols{grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);gap:56px clamp(40px,5vw,88px)}
+  .k-p-termin .k-cols>.k-step:nth-child(3){grid-column:2;grid-row:1/3}
+}
