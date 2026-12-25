@@ -13,7 +13,7 @@ precision highp float; in vec3 N, O, B; in vec4 L; in vec3 M; uniform vec4 blick
 float s(float x){ return smoothstep(-.0035,.0035,x); }
 float g(float x,float b){ x/=b; return exp(-x*x); }
 float F1; float linie(float x,float b){ float f=F1; return clamp((b-abs(x))/f+.5,0.,1.)*min(1.,b*2./f); }
-vec3 kopf(){ return (O-vec3(0.,1.630+H,.02))/mix(1.05,1.,wer); }
+vec3 kopf(){ return (O-vec3(0.,mix(1.702,1.605,wer),.02))/mix(1.05,1.,wer); }
 void zonen(vec3 u){
  float x=abs(O.x),y=O.y,z=O.z,f=s(z+.012),haar=smoothstep(-.001,.001,M.y); for(int i=0;i<17;i++) w[i]=0.;
  float arm=s(M.z);
