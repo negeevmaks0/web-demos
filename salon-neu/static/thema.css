@@ -97,7 +97,7 @@ h3{font-size:18px;font-weight:600}
 .k-svc .k-svc-name,.k-svc .k-svc-price{font:400 24px/1.25 var(--display)}
 .k-svc .k-note{font-size:16px}
 .k-no input{border-style:dashed;border-color:var(--soft)}
-.k-days{grid-template-columns:repeat(5,1fr)}
+.k-days{grid-template-columns:repeat(7,minmax(0,1fr))}
 .k-days button{padding:12px 0;line-height:1.25;font-size:15px;border:0;background:var(--chip);transition:background-color .2s,color .2s}
 .k-days b{font:400 28px/1.15 var(--display)}
 .k-days button:disabled{background:none;box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;cursor:not-allowed}.k-days button:disabled b{text-decoration:line-through;text-decoration-thickness:2px}
