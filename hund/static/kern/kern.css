@@ -29,6 +29,11 @@ button{cursor:pointer}
 .k-menu{display:none;position:relative}
 .k-menu summary{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--k-field);border-radius:var(--k-radius);list-style:none;cursor:pointer}
 .k-menu summary::-webkit-details-marker{display:none}
+body:has(.k-menu[open]) .k-float{visibility:hidden}
+.k-head .k-menu summary{justify-content:center;width:52px;padding:0}
+.k-striche,.k-striche::before,.k-striche::after{display:block;width:24px;height:2px;border-radius:2px;background:currentColor;transition:transform .2s,background-color .2s}
+.k-striche{position:relative}.k-striche::before,.k-striche::after{content:"";position:absolute;left:0;top:-8px}.k-striche::after{top:8px}
+.k-menu[open] .k-striche{background:none}.k-menu[open] .k-striche::before{background:currentColor;transform:translateY(8px) rotate(45deg)}.k-menu[open] .k-striche::after{background:currentColor;transform:translateY(-8px) rotate(-45deg)}
 .k-menu nav{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:grid;min-width:220px;padding:8px 16px;background:var(--k-bg);border:1px solid var(--k-field);border-radius:var(--k-radius)}
 .k-menu nav a{display:flex;align-items:center;min-height:48px}
 .k-float{display:none!important}
