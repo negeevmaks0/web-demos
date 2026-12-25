@@ -33,9 +33,9 @@ void main(){
  if(modus==1){ int k=0; float b=.3; for(int i=1;i<17;i++) if(w[i]>b){ b=w[i]; k=i; } o=vec4(float(k)/255.,0.,0.,1.); return; }
  float z1=0.,z2=0.; for(int i=1;i<17;i++){ z1+=w[i]*Z[i]; z2+=w[i]*Y[i]; }
  vec3 n=normalize(N), e=aufObj(vec3(-B.x,mix(.95,B.y,.0)-B.y,blick.z-B.z)); e=normalize(e);
- float haar=smoothstep(mix(-.0016,-.0009,wer),mix(.0040,.0009,wer),M.y), stoff=smoothstep(-.0007,.0007,M.x)*(1.-haar), vorn=smoothstep(.035,.045,u.z)*smoothstep(-.12,-.10,u.y);
+ float haar=smoothstep(mix(-.0016,-.0009,wer),mix(mix(.0050,.0012,smoothstep(.0,.045,u.y)),.0009,wer),M.y), stoff=smoothstep(-.0007,.0007,M.x)*(1.-haar), vorn=smoothstep(.035,.045,u.z)*smoothstep(-.12,-.10,u.y);
  vec3 T=vec3(0.); float faser=0.;
- if(haar>.01){ vec3 b=mix(vec3(0.,.125,-.035),vec3(0.,.046,-.112),wer); float dut=wer*smoothstep(.052,.034,length(u-b)); T=normalize(b-u+1e-4); float ph=atan(u.x,(u.y-.010)*.95+(u.z+.01)*.35); vec3 k=u-b; if(wer<.5) ph=atan(u.x,u.z+.035)+.012*sin(u.y*90.+u.x*40.); ph=mix(ph*46.,length(k.xy)*900.+atan(k.x,k.y)*3.,dut);
+ if(haar>.01){ vec3 b=mix(vec3(0.,.125,-.035),vec3(0.,.046,-.112),wer); float dut=wer*smoothstep(.052,.034,length(u-b)); T=normalize(b-u+1e-4); float ph=atan(u.x,(u.y-.010)*.95+(u.z+.01)*.35); vec3 k=u-b; if(wer<.5){ float ob=smoothstep(.030,.088,u.y+.25*u.z); ph=mix(atan(u.x,u.z+.035),(u.x+.30*u.z+.006*sin(u.z*55.))*14.,ob); T=normalize(mix(T,vec3(.29,-.1,-.95),ob)); } ph=mix(ph*46.,length(k.xy)*900.+atan(k.x,k.y)*3.,dut);
   faser=rausch(ph)*.6+rausch(ph*2.7)*.4; n=normalize(n+aufObj(vec3(1.,0.,0.))*(faser-.5)*.22*haar); if(dut>.5) T=normalize(cross(normalize(k),vec3(0.,0.,1.))+1e-4); }
  float nv=max(dot(n,e),0.), rand=pow(1.-nv,3.);
  vec3 haut=vec3(.80,.575,.455); float rot=.30*g(length(vec2(abs(u.x)-.043,u.y+.026)),.020)*step(.02,u.z)+.22*g(length(vec2(abs(O.x)-.08,O.y-mix(.53,.50,wer))),.035)+.35*smoothstep(mix(.80,.77,wer),mix(.72,.70,wer),O.y)*step(.24,abs(O.x))+.25*smoothstep(.04,.0,O.y);
