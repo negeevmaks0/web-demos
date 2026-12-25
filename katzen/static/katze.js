@@ -13,13 +13,13 @@
   }
   function mal() {
     const k = R.katze(new URLSearchParams(location.search).get("id"));
-    if (!k) { root.replaceChildren(el("div", { class: "innen schmal" }, el("h1", null, L("Dieses Kätzchen finden wir nicht", "Такого котёнка мы не нашли")), el("p", null, el("a", { class: "knopf", href: "index.html#kaetzchen" }, L("Alle Kätzchen", "Все котята"))))); return; }
+    if (!k) { root.replaceChildren(el("div", { class: "innen schmal" }, el("h1", null, L("Dieses Kätzchen finden wir nicht", "Такого котёнка мы не нашли")), el("p", null, el("a", { class: "knopf", href: "kaetzchen.html" }, L("Alle Kätzchen", "Все котята"))))); return; }
     document.title = `${W(k.name)}, Kupferauge`;
     const zeile = (a, b) => el("div", null, el("dt", null, a), el("dd", null, b)), eltern = [[k.mutter, L("Mutter", "Мама")], [k.vater, L("Vater", "Папа")]].filter(([e]) => D.eltern[e]);
     root.replaceChildren(el("div", { class: "portrait" }, el("img", { src: R.bild(k), alt: W(k.name), width: 1400, height: 1120, fetchpriority: "high" }),
-      el("div", { class: "steck" }, el("a", { class: "zurueck", href: "index.html#kaetzchen" }, L("Alle Kätzchen", "Все котята")), el("h1", null, W(k.name)), el("p", { class: "preis" }, R.eur(k.preis)), el("p", { class: "marke " + k.status }, R.status(k)),
+      el("div", { class: "steck" }, el("a", { class: "zurueck", href: "kaetzchen.html" }, L("Alle Kätzchen", "Все котята")), el("h1", null, W(k.name)), el("p", { class: "preis" }, R.eur(k.preis)), el("p", { class: "marke " + k.status }, R.status(k)),
         el("dl", null, zeile(L("Alter", "Возраст"), `${R.wochen(R.alter(k))}, ${L("geboren am", "родился")} ${R.datum(k.geboren)}`.replace("родился", k.w ? "родилась" : "родился")), zeile(L("Farbe", "Окрас"), W(k.farbe)), zeile(L("Geschlecht", "Пол"), R.art(k)), zeile(L("Umzug", "Переезд"), R.bereit(k))),
-        k.status === "frei" ? el("a", { class: "knopf", href: "#besuch" }, L("Kennenlernen", "Познакомиться")) : el("a", { class: "knopf", href: "index.html#warteliste" }, L("Auf die Warteliste", "В лист ожидания")))),
+        k.status === "frei" ? el("a", { class: "knopf", href: "#besuch" }, L("Kennenlernen", "Познакомиться")) : el("a", { class: "knopf", href: "warteliste.html" }, L("Auf die Warteliste", "В лист ожидания")))),
       el("div", { class: "innen mehr" }, el("div", null, el("p", { class: "lead" }, W(k.text)), k.passt ? [el("h2", null, L("Passt gut zu", "Кому подойдёт")), el("p", null, W(k.passt))] : null,
         eltern.length ? [el("h2", null, L("Eltern", "Родители")), el("ul", { class: "ahnen" }, eltern.map(([e, t]) => el("li", null, el("img", { src: `${R.STATIC}${e}.webp`, alt: "", width: 900, height: 900, loading: "lazy" }), el("b", null, W(D.eltern[e].name)), el("span", null, `${t}, ${W(D.eltern[e].farbe)}`)))), eltern.length < 2 ? el("p", { class: "leise" }, L("Der Vater lebt bei einer befreundeten Züchterin. Stammbaum und Befunde zeigen wir Ihnen beim Besuch.", "Папа живёт у знакомой заводчицы. Родословную и анализы покажем при встрече.")) : null] : null), kurve(k)),
       k.status === "frei" ? besuch(k) : "");
