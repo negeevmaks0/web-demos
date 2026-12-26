@@ -1,8 +1,8 @@
 /* Tag, Woche und die Liste neuer Termine */
-import { DN, MINH, MN, PX, R, Rkey, S, STATUS, absences, awayOn, btn, byStart, cur, date, el, empty, euro, ext, fill, firmSpans, hm, input, long, longY, mode, monday, names, news, plus, say, shifts, short, skeleton, teamById, ui, view, wday, whenT, workMinutes, year, setze } from "./basis.js?e125699853";
-import { loadRange, range, render, show } from "./rahmen.js?e125699853";
+import { DN, MINH, MN, PX, R, Rkey, S, STATUS, absences, awayOn, btn, byStart, cur, date, el, empty, euro, ext, fill, firmSpans, hm, input, long, longY, mode, monday, names, news, plus, say, shifts, short, skeleton, teamById, ui, view, wday, whenT, workMinutes, year, setze } from "./basis.js?117bbd75d7";
+import { loadRange, range, render, show } from "./rahmen.js?117bbd75d7";
 
-import { detail, newBooking } from "./termin.js?e125699853";
+import { detail, newBooking } from "./termin.js?117bbd75d7";
 
 /* ================= Kalender ================= */
 async function go(day, m) {

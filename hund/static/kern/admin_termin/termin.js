@@ -1,7 +1,7 @@
 /* Ein Termin: ansehen, eintragen, verschieben */
-import { R, S, STATUS, acts, api, ask, btn, canDo, check, close, cur, date, dur, el, errBox, ext, field, fill, group, hm, input, longY, names, need, news, open, priceText, run, say, select, started, svcById, teamById, ui, view, whenT, setze } from "./basis.js?e125699853";
-import { pull, reload, show } from "./rahmen.js?e125699853";
-import { history } from "./verlauf.js?e125699853";
+import { R, S, STATUS, acts, api, ask, btn, canDo, check, close, cur, date, dur, el, errBox, ext, field, fill, group, hm, input, longY, names, need, news, open, priceText, run, say, select, started, svcById, teamById, ui, view, whenT, setze } from "./basis.js?117bbd75d7";
+import { pull, reload, show } from "./rahmen.js?117bbd75d7";
+import { history } from "./verlauf.js?117bbd75d7";
 
 /* ================= Karte eines Termins ================= */
 async function patch(b, body) {

@@ -1,6 +1,6 @@
 /* Angebote für Gruppen */
-import { WD, dialogForm, el, erase, hm, input, label, moneyInput, need, number, readEuro, readInt, send } from "./basis.js?e125699853";
-import { toMin, weekEditor } from "./zeiten.js?e125699853";
+import { WD, dialogForm, el, erase, hm, input, label, moneyInput, need, number, readEuro, readInt, send } from "./basis.js?117bbd75d7";
+import { toMin, weekEditor } from "./zeiten.js?117bbd75d7";
 
 /* ---------- Angebote für Gruppen ---------- */
 function offer(o) {

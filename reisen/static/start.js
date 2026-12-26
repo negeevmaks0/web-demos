@@ -1,7 +1,7 @@
-/* Головна: проїзд уздовж вікон автобуса, розклад, найближчий виїзд. */
+/* Головна: проїзд уздовж вікон автобуса. */
 (() => {
   "use strict";
-  const { D, el } = R, buehne = document.querySelector(".buehne"), ruhig = matchMedia("(prefers-reduced-motion: reduce)");
+  const buehne = document.querySelector(".buehne"), ruhig = matchMedia("(prefers-reduced-motion: reduce)");
   const fahrt = r => R.fahrten(r.id).find(d => !d.zu && R.frei(d)) || R.fahrten(r.id)[0];
 
   /* Дані під вікнами */
@@ -45,37 +45,4 @@
   addEventListener("resize", an);
   ruhig.addEventListener("change", an);
   an();
-
-  /* Розклад */
-  const liste = document.querySelector("#rozklad-liste"), filter = document.querySelector(".filter");
-  let nur = "0";
-  function punkte(d) { const n = D.busse[d.bus].platz, f = R.frei(d); return el("span", { class: "punkte", "aria-hidden": "true" }, Array.from({ length: n }, (_, i) => el("i", { class: i < n - f ? "weg" : null }))); }
-  function malListe() {
-    const l = R.fahrten().filter(d => nur === "0" || (R.reise(d.reise).tage === 1) === (nur === "1"));
-    liste.replaceChildren(...l.map(d => {
-      const r = R.reise(d.reise), f = d.zu ? 0 : R.frei(d);
-      return el("li", { class: f ? null : "voll" }, el("a", { href: `poizdka-${r.id}.html?d=${d.id}#mistsia` },
-        el("img", { src: document.querySelector(`[data-klein="${r.id}"]`).dataset.src, alt: "", width: 120, height: 90, loading: "lazy" }),
-        el("span", { class: "tag" }, el("b", null, R.span(d.date, r.tage)), el("small", null, r.tage === 1 ? R.tag(d.date) : R.tage(r.tage))),
-        el("span", { class: "ziel" }, el("b", null, r.titel), el("small", null, `${r.land}, виїзд з ${Object.values(r.halte)[0]}`)),
-        el("span", { class: "rest" }, punkte(d), el("small", null, f ? `вільно ${R.plaetze(f)}` : "місць немає")),
-        el("span", { class: "geld" }, R.eur(R.preis(r)))));
-    }));
-  }
-  filter.addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return;
-    nur = b.value; filter.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); malListe();
-  });
-
-  /* Найближчий виїзд зі схемою */
-  function malNah() {
-    const d = R.fahrten().find(x => !x.zu && R.frei(x) > 2), kasten = document.querySelector("#nah"); if (!d) { kasten.hidden = true; return; }
-    const r = R.reise(d.reise);
-    kasten.querySelector(".nah-text").textContent = `${r.titel}, ${R.tag(d.date)}, ${R.datum(d.date)}. Вільно ${R.plaetze(R.frei(d))}. Торкніться місця, і воно перейде у вашу заявку.`;
-    kasten.querySelector(".nah-plan").replaceChildren(R.plan(d, { klick: n => { location.href = `poizdka-${r.id}.html?d=${d.id}&m=${n}#mistsia`; } }));
-  }
-  const neu = () => { malListe(); malNah(); };
-  neu();
-  addEventListener("storage", neu);
-  addEventListener("pageshow", e => e.persisted && neu());
 })();

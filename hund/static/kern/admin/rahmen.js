@@ -1,25 +1,27 @@
 /* Rahmen, Menü und Start. Alle Regeln prüft der Server, hier steht nur die Anzeige. Nur Bereiche eingeschalteter Arten erscheinen. */
-import { $, D, TERMIN, W, btn, dlg, el, has, list, pull } from "./basis.js?e125699853";
-import { groups, inbox, requests } from "./eingang.js?e125699853";
-import { menu } from "./karte.js?e125699853";
-import { account, logout } from "./konto.js?e125699853";
-import { customers } from "./kunden.js?e125699853";
-import { services } from "./leistungen.js?e125699853";
-import { overview } from "./uebersicht.js?e125699853";
-import { website } from "./website.js?e125699853";
-import { times } from "./zeiten.js?e125699853";
+import { $, D, TERMIN, W, btn, dlg, el, has, list, pull } from "./basis.js?117bbd75d7";
+import { groups, inbox, requests } from "./eingang.js?117bbd75d7";
+import { hotel } from "./hotel.js?117bbd75d7";
+import { menu } from "./karte.js?117bbd75d7";
+import { account, logout } from "./konto.js?117bbd75d7";
+import { customers } from "./kunden.js?117bbd75d7";
+import { services } from "./leistungen.js?117bbd75d7";
+import { overview } from "./uebersicht.js?117bbd75d7";
+import { website } from "./website.js?117bbd75d7";
+import { times } from "./zeiten.js?117bbd75d7";
 
 let view = "", last = "", kasten = null;
 
 /* ---------- Rahmen ---------- */
 function sections() {
-  const t = has("termin"), more = has("anfrage") || has("gruppe"), any = t || more;
+  const t = has("termin"), more = has("anfrage") || has("gruppe") || has("hotel"), any = t || more;
   return [
     t && ["start", "Übersicht", overview],
     t && ["tag", "Kalender"],
     any && ["neu", "Neu", more ? inbox : null],
     has("anfrage") && ["anfragen", "Anfragen", requests],
     has("gruppe") && ["gruppen", "Gruppen", groups],
+    has("hotel") && ["hotel", "Tierhotel", hotel],
     t ? ["angebot", W().leistungen] : has("anfrage") && ["leist", W().leistungen, services],
     has("karte") && ["karte", "Speisekarte", menu],
     t && ["team", "Team"],
@@ -45,7 +47,8 @@ function nav() {
 const newBookings = () => list("bookings").filter(b => b.src === "online" && !b.seen);
 const news = () => [
   ...list("requests").filter(b => !b.seen).map(x => ({ kind: "r", x })),
-  ...list("groups").filter(b => !b.seen).map(x => ({ kind: "g", x }))
+  ...list("groups").filter(b => !b.seen).map(x => ({ kind: "g", x })),
+  ...list("stays").filter(b => !b.seen).map(x => ({ kind: "h", x }))
 ].sort((a, b) => (b.x.made || 0) - (a.x.made || 0));
 function badge() {
   const c = $("count");
@@ -108,7 +111,7 @@ addEventListener("hashchange", go);
 /* alle 20 Sekunden nach Neuem schauen; Formulare werden dabei nicht überschrieben */
 setInterval(() => {
   if (document.hidden || dlg.open || !view) return;
-  pull().then(() => { if (["start", "neu", "anfragen", "gruppen"].includes(view) && !$("view").hidden && (view === "start" || last !== snapshot())) render(); }, e => { $("net").textContent = e.message; });
+  pull().then(() => { if (["start", "neu", "anfragen", "gruppen", "hotel"].includes(view) && !$("view").hidden && (view === "start" || last !== snapshot())) render(); }, e => { $("net").textContent = e.message; });
 }, 20000);
 const begin = () => pull().then(() => { nav(); go(); }, e => { $("net").replaceChildren(e.message + " ", btn("sec", "Noch einmal", begin)); });
 begin();

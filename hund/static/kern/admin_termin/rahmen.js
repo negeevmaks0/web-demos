@@ -1,9 +1,9 @@
 /* Laden, Reiter und Ansichten */
-import { R, S, VIEWS, api, booking, btn, cur, dlg, el, empty, ext, fill, mode, monday, news, plus, say, skeleton, ui, view, setze } from "./basis.js?e125699853";
-import { settings } from "./einstellungen.js?e125699853";
-import { calendar, inbox } from "./kalender.js?e125699853";
-import { services } from "./leistungen.js?e125699853";
-import { team } from "./team.js?e125699853";
+import { R, S, VIEWS, api, booking, btn, cur, dlg, el, empty, ext, fill, mode, monday, news, plus, say, skeleton, ui, view, setze } from "./basis.js?117bbd75d7";
+import { settings } from "./einstellungen.js?117bbd75d7";
+import { calendar, inbox } from "./kalender.js?117bbd75d7";
+import { services } from "./leistungen.js?117bbd75d7";
+import { team } from "./team.js?117bbd75d7";
 
 let seq = 0, timer = 0, sig = "", root, host;
 

@@ -1,5 +1,5 @@
 /* Passwort und E-Mail */
-import { D, ask, btn, call, el, errorLine, head, input, label, select, send } from "./basis.js?9ea32f9893";
+import { D, ask, btn, call, el, errorLine, head, input, label, select, send } from "./basis.js?25b7b19aed";
 
 /* ---------- Konto und E-Mail ---------- */
 function account() {

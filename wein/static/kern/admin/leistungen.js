@@ -1,6 +1,6 @@
 /* Leistungen und Preise (ohne Termine; mit Terminen zeichnet sie admin_termin) */
-import { D, W, action, btn, checks, dialogForm, dur, el, empty, erase, has, head, input, label, list, moneyInput, need, readEuro, select, send } from "./basis.js?9ea32f9893";
-import { row } from "./eingang.js?9ea32f9893";
+import { D, W, action, btn, checks, dialogForm, dur, el, empty, erase, has, head, input, label, list, moneyInput, need, readEuro, select, send } from "./basis.js?25b7b19aed";
+import { row } from "./eingang.js?25b7b19aed";
 
 /* ---------- Leistungen ---------- */
 function services() {

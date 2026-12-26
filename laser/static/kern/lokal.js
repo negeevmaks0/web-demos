@@ -27,6 +27,21 @@
   const cross = (a, b) => a.flatMap(([x, y]) => b.map(([u, v]) => [Math.max(x, u), Math.min(y, v)])).filter(([x, y]) => x < y);
   const bookings = () => Object.values(read()).filter(x => x.kind === "termin" && x.status !== "abgesagt");
 
+  /* Aktion und eigene Fotos der Verwaltung: localStorage, damit sie auch in einem neuen Tab zu sehen sind */
+  const WEB = STORE + "-website", FOTO = STORE + "-foto-";
+  function website() {
+    const out = { aktion: { an: false, titel: "", text: "", bis: null }, fotos: {} };
+    try {
+      Object.assign(out.aktion, JSON.parse(localStorage.getItem(WEB)));
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(FOTO)) out.fotos[k.slice(FOTO.length)] = localStorage.getItem(k); }
+    } catch { /* Speicher gesperrt: es gilt die gebaute Seite */ }
+    return out;
+  }
+  function gueltig(today) {
+    const { aktion: { an, ...a }, fotos } = website();
+    return { aktion: an && !(a.bis && a.bis < today) ? a : null, fotos };
+  }
+
   /* freie Fenster [person, von, bis, bis mit Puffer] */
   function windows(date, earliest, skip) {
     if (off(date)) return null;
@@ -51,10 +66,11 @@
     return { open, free: out };
   }
 
-  function days(lead = C.lead, skip) {
+  function days(lead = C.lead, skip, from = "", to = "") {
     const { today, at } = wall(), limit = new Date(at + lead * 60000), first = key(limit), cut = limit.getUTCHours() * 60 + limit.getUTCMinutes(), out = [];
-    for (let i = 0; i <= C.horizon; i++) {
-      const date = key(new Date(stamp(today, 0) + i * 86400000));
+    const begin = from > today ? from : today, end = to || key(new Date(stamp(today, 0) + C.horizon * 86400000));
+    for (let t = stamp(begin, 0); t <= stamp(end, 0); t += 86400000) {
+      const date = key(new Date(t));
       if (date < first) continue;
       const w = windows(date, date === first ? cut : 0, skip);
       if (w && w.open && !(date === first && w.open <= cut)) out.push({ date, free: w.free });
@@ -80,6 +96,33 @@
     });
   }
 
+  /* ---------- Tierhotel: Nächte und Plätze, wie kern/app/modi/hotel.py ---------- */
+  const tag = (d, n) => key(new Date(stamp(d, 0) + n * 86400000));
+  const nights = (a, b) => { const out = []; for (let d = a; d < b; d = tag(d, 1)) out.push(d); return out; };
+  const stays = () => Object.values(read()).filter(x => x.kind === "hotel" && ["angefragt", "bestaetigt"].includes(x.status));
+  function rooms(skip) {
+    return C.rooms.map(r => {
+      const used = {};
+      for (const b of stays()) if (b.room_id === r.id && b.id !== skip) for (const n of nights(b.date, b.to)) if (n >= wall().today) used[n] = (used[n] || 0) + b.pets;
+      return { ...r, used };
+    });
+  }
+  const urlaub = () => [...C.closures, ...C.absences.filter(a => a.team === null && a.start === null)].filter(c => c.to >= wall().today).map(c => ({ from: c.from, to: c.to }));
+  const lang = d => new Date(stamp(d, 0)).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  function stay(x, betrieb, skip) {
+    const { today } = wall(), r = rooms(skip).find(y => y.id === +x.room) || fail("Dieses Zimmer gibt es nicht mehr. Bitte laden Sie die Seite neu.", 404), n = nights(x.date, x.to);
+    if (!n.length) fail("Die Abreise muss nach der Anreise liegen.", 422, "to");
+    if (!betrieb) {
+      if (x.date <= today) fail("Die Anreise geht frühestens morgen. Für heute rufen Sie bitte an.");
+      if (n.length > C.hotel.max_nights) fail(`Online gehen höchstens ${C.hotel.max_nights} Nächte. Für länger schreiben Sie uns bitte.`);
+      for (const d of [x.date, x.to]) if (fixed(d) || !(C.hours[new Date(stamp(d, 0)).getUTCDay()] || []).length) fail(`Am ${lang(d)} haben wir geschlossen. Bitte wählen Sie einen anderen Tag zum Bringen oder Abholen.`);
+      if (urlaub().some(c => c.from <= x.to && x.date <= c.to)) fail("In dieser Zeit haben wir Betriebsurlaub.");
+    }
+    const voll = n.find(d => (r.used[d] || 0) + x.pets > r.places);
+    if (voll) fail(`In der Nacht ab ${lang(voll)} ist nicht mehr genug Platz.`);
+    return { room: r.name, room_id: r.id, date: x.date, to: x.to, rate: r.price, price: r.price * x.pets * n.length };
+  }
+
   function state() {
     const t = wall();
     const year = +t.today.slice(0, 4), yearly = [0, 1, 2, 3].flatMap(i => C.closed_yearly.map(d => `${year + i}-${d}`));
@@ -87,10 +130,14 @@
     closed.push(...[...C.closures, ...C.absences.filter(a => a.team === null && a.start === null)].filter(c => c.to >= t.today).map(c => ({ from: c.from, to: c.to })));
     closed.sort((a, b) => a.from.localeCompare(b.from));
     const out = { firma: C.firma, worte: C.worte, modi: C.modi, today: t.today, now: t.now, raster: C.raster, cancel_hours: C.cancel_hours, max_minutes: C.max_minutes, dropoff: C.dropoff,
-      hours: C.hours, closed, fields: C.fields, services: C.services, team: C.team.map(x => ({ id: x.id, name: x.name })) };
+      hours: C.hours, closed, fields: C.fields, services: C.services, team: C.team.map(x => ({ id: x.id, name: x.name })), website: gueltig(t.today) };
     if (C.modi.includes("termin")) { out.days = days(); out.sites = C.sites; }
     if (C.modi.includes("anfrage")) out.requests = C.requests;
     if (C.modi.includes("gruppe")) out.offers = offers();
+    if (C.modi.includes("hotel")) {
+      const last = tag(t.today, C.hotel.horizon);
+      Object.assign(out, { rooms: rooms(), hotel: { last, max_nights: C.hotel.max_nights, cancel_days: C.hotel.cancel_days, off: nights(t.today, tag(last, 1)).filter(fixed), shut: urlaub() } });
+    }
     if (C.modi.includes("karte")) out.menu = C.menu;
     return out;
   }
@@ -120,6 +167,7 @@
       return { kind: "termin", status: "gebucht", date: body.date, start: body.start, len, buffer, team_id: who, items: sv.map(s => s.name), price: sv.reduce((n, s) => n + s.price, 0), price_type: kinds.length === 1 ? kinds[0] : "ab", ...person(body) };
     }),
     requests: body => save(body, () => ({ kind: "anfrage", status: "neu", items: chosen(body.services).map(s => s.name), text: body.text, plz: body.plz, wish_date: body.wish_date || null, photos: 0, offer: null, ...person(body) })),
+    stays: body => save(body, () => ({ kind: "hotel", status: "angefragt", ...stay(body), pets: body.pets, animal: body.animal, known: body.known, text: body.text || "", ...person(body) })),
     groups: body => save(body, () => {
       const o = offers().find(x => x.id === body.offer), d = o && o.dates.find(x => x.date === body.date && x.start === body.start);
       if (!d || body.people < o.min || body.people > d.left) fail("So viele Plätze sind nicht mehr frei. Bitte wählen Sie einen anderen Termin.");
@@ -128,7 +176,7 @@
   };
 
   function out(r) {
-    const { key: _, team_id, offer_id, buffer, id: _1, src, seen, made, note, bilder, ...d } = r;
+    const { key: _, team_id, offer_id, buffer, id: _1, src, seen, made, note, bilder, room_id, rate, ...d } = r;
     const [a, host] = r.email.split("@");
     Object.assign(d, { tel: "…" + r.tel.slice(-4), email: r.email ? `${a[0]}…@${host}` : "", mail: "" });
     if (r.kind === "termin") d.site = C.sites.find(x => x.team.includes(team_id)) || null;
@@ -136,16 +184,17 @@
     const open = ["gebucht", "neu", "angefragt", "kontakt", "angebot", "zusage"].includes(r.status);
     if (r.kind === "anfrage") d.can_accept = r.status === "angebot" && !!r.offer && !(r.offer.until && r.offer.until < wall().today);
     d.can_cancel = open;
+    if (r.kind === "hotel") d.nights = nights(r.date, r.to).length;
     if (r.date && r.kind !== "anfrage") {
-      const until = stamp(r.date, r.start) - C.cancel_hours * 3600000;
-      d.can_cancel = open && wall().at < until;
+      const until = r.kind === "hotel" ? stamp(r.date, 0) - C.hotel.cancel_days * 86400000 : stamp(r.date, r.start) - C.cancel_hours * 3600000;
+      d.can_cancel = r.kind === "hotel" ? r.status === "angefragt" && wall().at < stamp(r.date, 0) || r.status === "bestaetigt" && wall().at < until : open && wall().at < until;
       const u = new Date(until);
       d.cancel_until = `${key(u)}T${p2(u.getUTCHours())}:${p2(u.getUTCMinutes())}`;
     }
     return d;
   }
 
-  const KINDS = { bookings: "termin", requests: "anfrage", groups: "gruppe" };
+  const KINDS = { bookings: "termin", requests: "anfrage", groups: "gruppe", stays: "hotel" };
   function answer(path, method, body) {
     if (method === "GET" && path === "state") return state();
     const [kind, id, action] = path.split("/");
@@ -180,7 +229,7 @@
     } catch { fail("Dieses Foto können wir nicht lesen. Möglich sind JPG, PNG und WebP.", 422, "photos"); }
   }
 
-  const B = window.KBETRIEB = { C, merke, read, write, id: id_, token, key, stamp, wall, windows, days, bookings, state, fail };
+  const B = window.KBETRIEB = { C, merke, read, write, id: id_, token, key, stamp, wall, windows, days, bookings, state, fail, stay, rooms, nights, tag, website, WEB, FOTO };
   window.KLOKAL = async (path, method = "GET", body) => {
     if (path.startsWith("admin/")) return B.verwaltung ? B.verwaltung(path.slice(6), method, body) : fail("Das gibt es hier nicht.", 404);
     return answer(path, method, body instanceof Blob ? await klein(body) : body);

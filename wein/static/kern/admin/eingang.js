@@ -1,6 +1,7 @@
 /* Neu, Anfragen und Gruppen */
-import { newBookings, news } from "./rahmen.js?9ea32f9893";
-import { D, GRP_S, REQ_S, W, action, ask, btn, close, dl, dur, el, empty, errorLine, euro, extraRows, has, head, hm, input, itemNames, label, list, long, mailLink, moneyInput, need, offerName, open_, readEuro, seen, select, send, telLink } from "./basis.js?9ea32f9893";
+import { newBookings, news } from "./rahmen.js?25b7b19aed";
+import { stayRow } from "./hotel.js?25b7b19aed";
+import { D, GRP_S, REQ_S, W, action, ask, btn, close, dl, dur, el, empty, errorLine, euro, extraRows, has, head, hm, input, itemNames, label, list, long, mailLink, moneyInput, need, offerName, open_, readEuro, seen, select, send, telLink } from "./basis.js?25b7b19aed";
 
 /* ---------- Neu, Anfragen, Gruppen ---------- */
 const row = (key, title, text, mark, onclick) => el("button", { type: "button", class: "item", "data-f": key, onclick }, el("b", null, title), el("span", null, text), el("em", null, mark));
@@ -8,7 +9,7 @@ const requestRow = r => row("r" + r.id, r.name, [itemNames(r), r.plz, r.text].fi
 const groupRow = g => row("g" + g.id, g.name, `${offerName(g)}, ${long(g.date)}, ${hm(g.start)} Uhr, ${g.people} Personen`, g.seen ? GRP_S[g.status] : "Neu", () => group(g.id));
 
 function inbox() {
-  const n = news().map(({ kind, x }) => kind === "r" ? requestRow(x) : groupRow(x)), t = newBookings().length;
+  const n = news().map(({ kind, x }) => kind === "r" ? requestRow(x) : kind === "h" ? stayRow(x) : groupRow(x)), t = newBookings().length;
   return [head("Neu eingegangen"),
     has("termin") ? el("p", { class: "sub" }, el("a", { href: "#termine-neu" }, t ? (t === 1 ? `Ein neuer Eintrag im Kalender ansehen` : `${t} neue Einträge im Kalender ansehen`) : "Neue Einträge im Kalender ansehen")) : null,
     n.length ? el("div", null, n) : empty("Keine neuen Anfragen. Eingänge von der Website erscheinen hier von selbst.")];

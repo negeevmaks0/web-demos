@@ -1,6 +1,7 @@
 /* Ein Termin: ansehen, eintragen, verschieben */
-import { R, S, STATUS, acts, api, ask, btn, canDo, check, close, cur, date, dur, el, errBox, ext, field, fill, group, hm, input, longY, names, need, news, open, priceText, run, say, select, started, svcById, teamById, ui, view, whenT, setze } from "./basis.js?a59cb8187a";
-import { pull, reload, show } from "./rahmen.js?a59cb8187a";
+import { R, S, STATUS, acts, api, ask, btn, canDo, check, close, cur, date, dur, el, errBox, ext, field, fill, group, hm, input, longY, names, need, news, open, priceText, run, say, select, started, svcById, teamById, ui, view, whenT, setze } from "./basis.js?117bbd75d7";
+import { pull, reload, show } from "./rahmen.js?117bbd75d7";
+import { history } from "./verlauf.js?117bbd75d7";
 
 /* ================= Karte eines Termins ================= */
 async function patch(b, body) {
@@ -29,6 +30,7 @@ function detail(b, back) {
       ...extra, ...line("Gebucht über", b.src === "online" ? "Website" : "Von Hand eingetragen"), ...line("Status", STATUS[b.status] || b.status)),
     ext() ? [field("Notiz (nur für Sie sichtbar)", note, "Bitte keine Angaben zur Gesundheit notieren."), counter,
       acts(btn("Notiz speichern", run(async () => { const next = await patch(b, { note: note.value }); b = next; ok.textContent = "Notiz gespeichert."; }, err))), ok] : null,
+    ext() ? history(b, back) : null,
     live ? el("div", { class: "at-actsbox" },
       started(b) ? acts(btn("Erledigt", set("erledigt"), "pri"), btn("Nicht gekommen", set("fehlt")))
         : el("p", { class: "at-help" }, "„Erledigt“ und „Nicht gekommen“ gibt es erst nach Beginn des Termins."),
@@ -41,19 +43,20 @@ function detail(b, back) {
 }
 
 /* ================= Freie Zeit wählen (Eintragen und Verschieben) ================= */
-function timePicker({ day, len, buffer, team: who, ids, skip }) {
+/* start: gewünschte Uhrzeit, gilt bis jemand selbst wählt */
+function timePicker({ day, start, len, buffer, team: who, ids, skip }) {
   const dayIn = input({ type: "date", value: day, min: S.today });
-  const sel = el("select", {}), own = input({ type: "time", step: 300 });
+  const sel = el("select", {}), own = input({ type: "time", step: 300, value: start == null ? "" : hm(start) });
   const ownBox = field("Andere Uhrzeit", own, "Auch außerhalb der Zeiten. Das System fragt dann noch einmal nach.");
   const state = el("p", { class: "at-help", role: "status" });
-  let days = null, loaded = null, n = 0;
+  let days = null, loaded = null, n = 0, auto = true;
   const sync = () => { ownBox.hidden = sel.value !== "own"; };
-  sel.addEventListener("change", sync);
+  sel.addEventListener("change", () => { auto = false; sync(); });
   async function update() {
-    const length = len(), mine = ++n;
-    const wished = sel.value;
+    const length = len(), mine = ++n, day = dayIn.value, stand = `${length} ${day}`;
+    const wished = auto ? String(start ?? "") : sel.value;
     try {
-      if (length && loaded !== length) { const d = await api(`free?minutes=${length}&skip=${skip || 0}`); if (mine !== n) return; days = d.days; loaded = length; }
+      if (length && day && loaded !== stand) { const d = await api(`free?minutes=${length}&skip=${skip || 0}&from=${day}&to=${day}`); if (mine !== n) return; days = d.days; loaded = stand; }
     } catch (x) { if (mine !== n) return; days = null; loaded = null; state.textContent = x.message; }
     const found = new Set(), entry = (days || []).find(d => d.date === dayIn.value), t = who(), want = ids();
     if (length && entry) for (const [p, from, to, until] of entry.free) {
@@ -66,6 +69,7 @@ function timePicker({ day, len, buffer, team: who, ids, skip }) {
       list.map(m => el("option", { value: String(m) }, hm(m) + " Uhr")),
       el("option", { value: "own" }, "Andere Uhrzeit eingeben"));
     sel.value = wished === "own" ? "own" : list.includes(Number(wished)) && wished !== "" ? wished : list.length ? "" : "own";
+    if (sel.value !== wished) auto = true;
     if (days || !length) state.textContent = !length ? "Wählen Sie zuerst eine Leistung." : list.length ? "" : "Hier ist keine freie Zeit zu finden. Wählen Sie einen anderen Tag oder geben Sie selbst eine Uhrzeit ein.";
     sync();
   }
@@ -149,20 +153,23 @@ function servicePicker(chosen, onChange) {
   return group(S.worte && S.worte.leistungen || "Leistungen", ...rows.map(r => r.row));
 }
 
-function newBooking() {
+/* vor: { day, start, who } wählt die Zeit vor, { b, back } übernimmt die Angaben eines früheren Termins */
+function newBooking(vor = {}) {
+  const old = vor.b, by = old ? old.who : vor.who;
   if (!S.services.length) return open("Termin eintragen", el("p", { class: "at-sub" }, "Es gibt noch keine Leistung. Legen Sie zuerst eine an."), acts(btn("Zu den Leistungen", () => { close(); show("leistungen"); }, "pri"), btn("Schließen", close)));
-  const chosen = new Set();
+  const chosen = new Set(old ? old.items.map(i => i.id).filter(svcById) : []);
   const len = () => [...chosen].reduce((n, id) => n + svcById(id).min, 0);
   const buffer = () => Math.max(0, ...[...chosen].map(id => svcById(id).buffer || 0));
-  const who = select([[0, "Egal, wer frei ist"], ...S.team.map(t => [t.id, t.name])], 0);
-  const total = el("p", { class: "at-total", role: "status" }, "Noch nichts gewählt");
-  const extras = K.extras(S.fields || []);
-  const picker = timePicker({ day: cur < S.today ? S.today : cur, len, buffer, team: () => Number(who.value), ids: () => [...chosen] });
-  const list = servicePicker(chosen, () => { extras.show([...chosen].map(svcById)); total.textContent = chosen.size ? `${K.total([...chosen].map(svcById)).text}, ${dur(len())}` : "Noch nichts gewählt"; picker.update(); });
+  const who = select([[0, "Egal, wer frei ist"], ...S.team.map(t => [t.id, t.name])], teamById(by) && canDo(by, [...chosen]) ? by : 0);
+  const total = el("p", { class: "at-total", role: "status" }, "");
+  const extras = K.extras(S.fields || [], old && new Map(Object.entries(old.extra || {}).map(([k, v]) => ["f." + k, v])));
+  const picker = timePicker({ day: vor.day || (cur < S.today ? S.today : cur), start: vor.start, len, buffer, team: () => Number(who.value), ids: () => [...chosen] });
+  const sum = () => { extras.show([...chosen].map(svcById)); total.textContent = chosen.size ? `${K.total([...chosen].map(svcById)).text}, ${dur(len())}` : "Noch nichts gewählt"; };
+  const list = servicePicker(chosen, () => { sum(); picker.update(); });
   who.addEventListener("change", picker.update);
-  const name = input({ maxlength: 60 }), tel = input({ type: "tel", maxlength: 30 }), mail = input({ type: "email", maxlength: 120 });
+  const had = old || {}, name = input({ maxlength: 60, value: had.name || "" }), tel = input({ type: "tel", maxlength: 30, value: had.tel || "" }), mail = input({ type: "email", maxlength: 120, value: had.email || "" });
   const note = el("textarea", { maxlength: 200, rows: 2 });
-  extras.show([]);
+  sum();
   const form = el("form", { novalidate: true },
     field("Name", name), field("Telefon (freiwillig)", tel), field("E-Mail (freiwillig)", mail, "Mit E-Mail geht eine Bestätigung raus."),
     list, total, extras.box, field(S.worte && S.worte.person || "Bei", who), ...picker.nodes,
@@ -184,9 +191,9 @@ function newBooking() {
     say(`Eingetragen: ${body.name}, ${longY(body.date)}, ${hm(body.start)} Uhr.`);
     close();
   }, "Eintragen", "Trotzdem eintragen");
-  form.append(f.err, f.force, acts(f.main, btn("Abbrechen", close)));
-  open("Termin eintragen", el("p", { class: "at-sub" }, "Für Kunden, die anrufen oder vorbeikommen."), form);
-  name.focus();
+  form.append(f.err, f.force, acts(f.main, old ? btn("Zurück", () => detail(old, vor.back)) : btn("Abbrechen", close)));
+  open(old ? "Nächsten Termin planen" : "Termin eintragen", el("p", { class: "at-sub" }, old ? `Angaben vom Termin am ${longY(old.date)}.` : "Für Kunden, die anrufen oder vorbeikommen."), form);
+  if (!old) name.focus();
 }
 
 export { detail, newBooking };

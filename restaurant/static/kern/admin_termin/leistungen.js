@@ -1,6 +1,6 @@
 /* Leistungen, Puffer und wer was macht */
-import { S, acts, api, ask, btn, check, close, dur, el, empty, errBox, ext, field, fill, group, input, key, need, open, run, say, select, svcById, teamById, ui } from "./basis.js?a59cb8187a";
-import { reload } from "./rahmen.js?a59cb8187a";
+import { S, acts, api, ask, btn, check, close, dur, el, empty, errBox, ext, field, fill, group, input, key, need, open, run, say, select, svcById, teamById, ui } from "./basis.js?117bbd75d7";
+import { reload } from "./rahmen.js?117bbd75d7";
 
 /* ================= Leistungen ================= */
 const mover = (path, list, i, to, name, up) => btn(up ? "↑" : "↓", run(async () => {
@@ -10,16 +10,39 @@ const mover = (path, list, i, to, name, up) => btn(up ? "↑" : "↓", run(async
 
 const who = s => !s.team || s.team.length === S.team.length ? "" : s.team.length ? "Nur bei " + s.team.map(id => (teamById(id) || {}).name).filter(Boolean).join(", ") : "Macht zurzeit niemand";
 
+let such = "";
 function services() {
-  const L = S.services;
-  fill(ui.body, el("div", { class: "at-head" }, el("h2", { class: "at-title" }, "Leistungen"), btn("Neue Leistung", () => editService(null), "pri", { "data-f": "sadd" })),
-    L.length ? el("ul", { class: "at-rows" }, L.map((s, i) => el("li", {},
-      el("button", { type: "button", class: "at-item", "data-f": "v" + s.id, onclick: () => editService(s) },
+  const L = S.services, groups = [...new Set(L.map(s => s.group || ""))], many = L.length > 12;
+  const row = s => {
+    const i = L.indexOf(s), of = L.filter(x => (x.group || "") === (s.group || "")), k = of.indexOf(s);
+    /* Die Pfeile tauschen mit dem Nachbarn derselben Gruppe */
+    const move = up => { const to = of[k + (up ? -1 : 1)]; return mover("services/order", L, i, to ? L.indexOf(to) : -1, s.name, up); };
+    return el("li", { "data-name": s.name.toLowerCase() },
+      el("button", { type: "button", class: "at-item at-svc", "data-f": "v" + s.id, onclick: () => editService(s) },
         el("b", {}, s.name),
         el("span", {}, [s.text, who(s), s.clash && s.clash.length ? "Nicht mit " + s.clash.map(x => (svcById(x) || {}).name).filter(Boolean).join(", ") : ""].filter(Boolean).join(". ")),
         el("strong", {}, `${K.price(s)}, ${dur(s.min)}` + (s.buffer ? `, ${s.buffer} Min. Puffer` : ""))),
-      mover("services/order", L, i, i - 1, s.name, true), mover("services/order", L, i, i + 1, s.name, false))))
-      : empty(el("p", {}, "Noch keine Leistung. Legen Sie mit „Neue Leistung“ die erste an, dann kann gebucht werden.")));
+      move(true), move(false));
+  };
+  const parts = groups.map(g => [groups.length > 1 ? el("h3", { class: "at-gruppe" }, g || "Weitere") : null, el("ul", { class: "at-rows" }, L.filter(s => (s.group || "") === g).map(row))]);
+  const none = el("p", { class: "at-hint", role: "status", hidden: true }, "Keine Leistung mit diesem Namen.");
+  const find = input({ type: "search", value: such, maxlength: 60, "data-f": "ssuch", autocomplete: "off", oninput: () => { such = find.value; filter(); } });
+  const filter = () => {
+    const q = such.trim().toLowerCase();
+    let n = 0;
+    for (const [h, ul] of parts) {
+      let hit = 0;
+      for (const li of ul.children) { li.hidden = !li.dataset.name.includes(q); if (!li.hidden) hit++; }
+      ul.hidden = !hit; if (h) h.hidden = !hit; n += hit;
+    }
+    none.hidden = !!n;
+  };
+  if (!many) such = "";
+  fill(ui.body, el("div", { class: "at-head" }, el("h2", { class: "at-title" }, "Leistungen"), btn("Neue Leistung", () => editService(null), "pri", { "data-f": "sadd" })),
+    many ? el("div", { class: "at-find" }, field("Leistung suchen", find)) : null, none,
+    ...(L.length ? parts.flat().filter(Boolean)
+      : [empty(el("p", {}, "Noch keine Leistung. Legen Sie mit „Neue Leistung“ die erste an, dann kann gebucht werden."))]));
+  filter();
 }
 
 function cents(text) {

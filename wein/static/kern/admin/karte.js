@@ -1,6 +1,6 @@
 /* Speisekarte */
-import { btn, dialogForm, el, empty, erase, euro, head, input, label, list, moneyInput, need, readEuro, send } from "./basis.js?9ea32f9893";
-import { row } from "./eingang.js?9ea32f9893";
+import { btn, dialogForm, el, empty, erase, euro, head, input, label, list, moneyInput, need, readEuro, send } from "./basis.js?25b7b19aed";
+import { row } from "./eingang.js?25b7b19aed";
 
 /* ---------- Speisekarte ---------- */
 function menu() {

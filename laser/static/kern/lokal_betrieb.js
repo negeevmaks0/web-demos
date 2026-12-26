@@ -21,15 +21,17 @@
   const outside = plz => !!C.requests.area && !C.requests.area.plz.some(p => plz.startsWith(p));
   const request = (token, r) => ({ id: r.id, items: r.items, text: r.text, plz: r.plz, wish_date: r.wish_date, photos: r.bilder && r.bilder.length ? r.bilder : r.photos, offer: r.offer, outside: outside(r.plz), link: r.offer ? `bestaetigung.html#anfrage=${token}` : "", ...extra(r) });
   const group = r => ({ id: r.id, offer: r.offer, date: r.date, start: r.start, people: r.people, price: r.price, text: r.text, ...extra(r) });
+  const guest = r => ({ id: r.id, room: r.room, room_id: r.room_id, date: r.date, to: r.to, pets: r.pets, animal: r.animal, known: r.known, price: r.price, text: r.text, ...extra(r) });
   const team = () => C.team.map(t => ({ ...t, hours: t.hours || {}, services: C.services.filter(s => s.team.includes(t.id)).map(s => s.id) }));
   const settings = () => ({ raster: C.raster, horizon: C.horizon, lead: C.lead, cancel_hours: C.cancel_hours, remind: C.remind !== false, notify: C.notify !== false, open_days: C.open_days });
 
   function state() {
     const s = B.state(), t = today();
-    const d = { ...s, services: C.services, team: team(), closures: C.closures.filter(c => c.to >= t), mail: {}, user: "", bookings: [], requests: [], groups: [] };
+    const d = { ...s, services: C.services, team: team(), closures: C.closures.filter(c => c.to >= t), mail: {}, website: B.website(), user: "", bookings: [], requests: [], groups: [], stays: [] };
     if (has("termin")) Object.assign(d, { bookings: entries("termin").map(([, r]) => booking(r)).filter(b => b.date >= t || !b.seen).sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start), absences: C.absences.filter(a => a.to >= t), settings: settings() });
     if (has("anfrage")) Object.assign(d, { requests: entries("anfrage").map(([k, r]) => request(k, r)).sort((a, b) => b.id - a.id) });
     if (has("gruppe")) Object.assign(d, { groups: entries("gruppe").map(([, r]) => group(r)), offers: C.offers });
+    if (has("hotel")) Object.assign(d, { stays: entries("hotel").map(([, r]) => guest(r)) });
     return d;
   }
 
@@ -136,7 +138,27 @@
     return state().requests.find(r => r.id === +id);
   }
   const patchGroup = (id, x) => group(change("gruppe", id, r => { if (x.seen) r.seen = true; if (x.status) r.status = x.status; }));
-  const KIND = { bookings: "termin", requests: "anfrage", groups: "gruppe" };
+  /* ---------- Tierhotel ---------- */
+  const patchStay = (id, x) => guest(change("hotel", id, r => {
+    if (x.seen) r.seen = true;
+    if (x.note !== undefined) r.note = x.note.trim();
+    if (x.room || x.date || x.to) Object.assign(r, B.stay({ room: x.room || r.room_id, date: x.date || r.date, to: x.to || r.to, pets: r.pets }, true, r.id));
+    if (x.status) r.status = x.status;
+  }));
+  function addStay(x) {
+    const r = { kind: "hotel", status: "bestaetigt", ...B.stay(x, true), pets: x.pets, animal: clean(x.animal), known: true, text: x.text || "", name: clean(x.name), tel: x.tel, email: "", extra: {}, note: "", id: B.id(), src: "betrieb", seen: true, made: Date.now() / 1000 | 0 };
+    B.write({ ...B.read(), [B.token()]: r });
+    return guest(r);
+  }
+  function room(id, method, x) {
+    const old = id && one(C.rooms, id), most = old ? Math.max(0, ...Object.values(B.rooms().find(r => r.id === old.id).used)) : 0;
+    if (method === "DELETE") { if (most) fail(`In „${old.name}“ sind noch Tiere eingetragen. Bitte legen Sie diese zuerst um.`); return own({ rooms: C.rooms.filter(r => r !== old) }).rooms; }
+    unique(C.rooms, clean(x.name), old ? old.id : 0);
+    if (most > x.places) fail(`Es sind schon ${most} Plätze in einer Nacht vergeben. Weniger geht erst danach.`);
+    const row = { ...x, name: clean(x.name), text: clean(x.text), id: old ? old.id : next(C.rooms) };
+    return own({ rooms: old ? C.rooms.map(r => r === old ? row : r) : [...C.rooms, row] }).rooms;
+  }
+  const KIND = { bookings: "termin", requests: "anfrage", groups: "gruppe", stays: "hotel" };
 
   /* ---------- Kunden ---------- */
   const digits = v => (v || "").replace(/\D/g, "").replace(/^(0049|49|0)/, "");
@@ -144,7 +166,7 @@
     const w = q.trim().toLowerCase(), n = digits(q);
     if (w.length < 3) fail("Bitte geben Sie mindestens drei Zeichen ein.", 422, "q");
     return Object.values(B.read()).filter(r => r.name.toLowerCase().includes(w) || (r.email || "").toLowerCase().includes(w) || n.length > 3 && digits(r.tel).includes(n))
-      .map(r => ({ kind: r.kind, id: r.id, name: r.name, tel: r.tel, email: r.email, date: r.date || key(new Date((r.made || 0) * 1000)), what: r.kind === "termin" ? r.items.join(", ") : (r.text || "").slice(0, 80) }));
+      .map(r => ({ kind: r.kind, id: r.id, name: r.name, tel: r.tel, email: r.email, date: r.date || key(new Date((r.made || 0) * 1000)), what: r.kind === "termin" ? r.items.join(", ") : r.kind === "hotel" ? `${r.room}, ${r.animal}` : (r.text || "").slice(0, 80) }));
   }
   const erase = refs => { B.write(Object.fromEntries(Object.entries(B.read()).filter(([, r]) => !refs.some(x => x.kind === r.kind && x.id === r.id)))); return { ok: true }; };
 
@@ -180,29 +202,76 @@
     let seed = 7;
     const rnd = n => (seed = seed * 16807 % 2147483647) % n, tel = () => "0171 39200" + String(50 + rnd(50));
     const names = X.namen || [];
+    /* Jede Person nur einmal: Vor- und Nachnamen werden gemischt, die Nummern sind für Beispiele reserviert */
+    const person = i => {
+      const L = names.length, [vor] = names[i % L].split(" "), nach = names[(i + (i / L | 0)) % L].split(" ").slice(1).join(" "), nr = String(i % 100).padStart(2, "0");
+      return { name: clean(vor + " " + nach), tel: i < 100 ? "0171 39200" + nr : i < 200 ? "0176 040690" + nr : "" };
+    };
+    /* Ein Kurs: gleiche Leistung, gleicher Wochentag, alle 4, 6 oder 8 Wochen, von Termin "first" bis "last" (0 = r selbst) */
+    const kurs = (r, weeks, first, last) => {
+      for (let k = first; k <= last; k++) {
+        const date = plus(r.date, k * weeks * 7), w = k && windows(date, 0, "alle");
+        if (!w || date === t || !w.free.some(([p, a, z]) => p === r.team_id && a <= r.start && r.start + r.len <= z)) continue;
+        if (Object.values(all).some(o => o.date === date && o.team_id === r.team_id && o.start < r.start + r.len + r.buffer && r.start < o.start + o.len + o.buffer)) continue;
+        all[B.token()] = { ...r, id: B.id(all), date, status: date < t ? "erledigt" : "gebucht", src: "betrieb", seen: true, made: r.made + Math.min(k, 0) * weeks * 604800 };
+      }
+    };
+    const kurse = [];
     if (has("termin") && names.length) {
       const open = days(0).slice(0, 12);
       let n = 0, frisch = 0;
-      open.forEach((d, i) => d.free.forEach(([who, a, z]) => {
+      open.forEach((d, tag) => d.free.forEach(([who, a, z]) => {
         const mine = C.services.filter(s => s.team.includes(who));
         for (let m = Math.ceil(a / C.raster) * C.raster + rnd(3) * C.raster; mine.length && m < z;) {
           const s = mine[rnd(mine.length)];
           if (m + s.min + (s.buffer || 0) <= z && rnd(100) < (X.dichte || 55)) {
-            const neu = i > 0 && n % 7 === 4 && frisch++ < 5, felder = Object.fromEntries(Object.entries(X.felder || {}).filter(([id]) => { const f = C.fields.find(x => x.id === id); return f && (!f.marked || s.fields.includes(id)); }).map(([id, v]) => [id, v[(n * 5 + 2) % v.length]]));
-            const name = names[n++ % names.length];
-            all[B.token()] = { id: B.id(all), kind: "termin", status: "gebucht", date: d.date, start: m, len: s.min, buffer: s.buffer || 0, team_id: who, items: [s.name], price: s.price, price_type: s.price_type, name, tel: tel(), email: "", extra: felder, note: "", src: n % 3 ? "online" : "betrieb", seen: !neu, made: now - n * 1700 };
+            const neu = tag > 0 && n % 7 === 4 && frisch++ < 5, felder = Object.fromEntries(Object.entries(X.felder || {}).filter(([id]) => { const f = C.fields.find(x => x.id === id); return f && (!f.marked || s.fields.includes(id)); }).map(([id, v]) => [id, v[(n * 5 + 2) % v.length]]));
+            const nr = n++, r = all[B.token()] = { id: B.id(all), kind: "termin", status: "gebucht", date: d.date, start: m, len: s.min, buffer: s.buffer || 0, team_id: who, items: [s.name], price: s.price, price_type: s.price_type, ...person(nr), email: "", extra: felder, note: "", src: n % 3 ? "online" : "betrieb", seen: !neu, made: now - n * 1700 };
+            if (nr % 3 === 0) kurse.push([r, 4 + nr / 3 % 3 * 2, -1 - nr / 3 % 4, nr % 2]);
           }
           m = Math.ceil((m + s.min + (s.buffer || 0)) / C.raster) * C.raster + rnd(3) * C.raster;
         }
       }));
+      /* Dazu einige, die schon da waren und noch keinen neuen Termin haben */
+      const alt = kurse.filter((_, i) => i % 4 === 1).slice(0, 6).map(([r], i) => [{ ...r, ...person(n + i) }, 6 + i % 2, -2 - i % 2, -1]);
+      [...kurse, ...alt].forEach(x => kurs(...x));
     }
     for (const [i, r] of (has("anfrage") && X.anfragen || []).entries()) {
       const { vor, preis, preis_text, leistungen, bilder, ...rest } = r;
       all[B.token()] = { kind: "anfrage", tel: tel(), email: "", extra: {}, note: "", wish_date: null, ...rest, id: B.id(all), items: C.services.filter(s => leistungen.includes(s.key)).map(s => s.name), bilder: bilder || [], photos: (bilder || []).length,
         offer: preis ? { n: 1, price: preis, price_type: "fix", text: preis_text || "", until: plus(t, 21) } : null, seen: r.status !== "neu", made: now - vor * 3600 - i * 60 };
     }
+    /* Tierhotel: [Tier, Zimmer, ab in Tagen, Nächte, Zahl, Status, schon hier] */
+    for (const [i, [animal, zimmer, ab, n, pets, status, known, text]] of (has("hotel") && X.hotel || []).entries()) {
+      const r = C.rooms[zimmer], offen = d => (C.hours[new Date(stamp(d, 0)).getUTCDay()] || []).length;
+      let date = plus(t, ab), to = plus(date, n);
+      while (ab && !offen(date)) date = plus(date, 1);
+      while (to <= date || !offen(to)) to = plus(to, 1);
+      const pers = person(i + 70);
+      all[B.token()] = { kind: "hotel", id: B.id(all), room: r.name, room_id: r.id, rate: r.price, price: r.price * pets * B.nights(date, to).length, date, to, pets, animal, known, text: text || "", ...pers, tel: "0171 39200" + String(50 + i), email: "", extra: {}, note: "", status, seen: status !== "angefragt", made: now - i * 7200, src: "online" };
+    }
     B.write(all);
     own({ gefuellt: true });
+  }
+
+  /* ---------- Website: Aktion und Fotos ---------- */
+  function keep(k, v) {
+    try { localStorage.setItem(k, v); }
+    catch (e) { fail(e.name === "QuotaExceededError" ? "Der Speicher in diesem Browser ist voll. Bitte setzen Sie zuerst ein anderes Foto auf das Original zurück." : "Dieser Browser erlaubt das Speichern gerade nicht.", 507); }
+  }
+  const dataUrl = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(Error("Dieses Foto können wir nicht lesen.")); r.readAsDataURL(blob); });
+  async function website(what, slug, method, x) {
+    if (what === "aktion") {
+      const a = { an: !!x.an, titel: clean(x.titel), text: clean(x.text), bis: x.bis || null };
+      if (a.an && !a.titel) fail("Bitte geben Sie eine Überschrift ein.", 422, "titel");
+      if (a.an && a.bis && a.bis < today()) fail("Dieser Tag ist vorbei.", 422, "bis");
+      keep(B.WEB, JSON.stringify(a));
+    } else if (method === "DELETE") { try { localStorage.removeItem(B.FOTO + slug); } catch { /* dann war auch nichts gespeichert */ } }
+    else {
+      if (!(x instanceof Blob) || !["image/webp", "image/jpeg"].includes(x.type)) fail("Möglich sind JPG, PNG und WebP.", 422, "photos");
+      keep(B.FOTO + slug, await dataUrl(x));
+    }
+    return B.website();
   }
 
   function answer(path, method, x) {
@@ -212,8 +281,10 @@
     if (p === "bookings.csv") return csv(q);
     if (p === "bookings" && method === "GET") return { bookings: range(q) };
     if (p === "bookings") return book(x);
-    if (p === "free") return { days: days(-C.raster, +q.get("skip")) };
-    if (method === "PATCH" && KIND[a]) return { bookings: patchBooking, requests: patchRequest, groups: patchGroup }[a](b, x);
+    if (p === "free") return { days: days(-C.raster, +q.get("skip"), q.get("from") || "", q.get("to") || "") };
+    if (method === "PATCH" && KIND[a]) return { bookings: patchBooking, requests: patchRequest, groups: patchGroup, stays: patchStay }[a](b, x);
+    if (p === "stays") return addStay(x);
+    if (a === "rooms") return room(b, method, x);
     if (p === "customers") return search(q.get("q"));
     if (p === "customers/export") return search(q.get("q")).map(r => ({ ...r, data: Object.values(B.read()).find(y => y.kind === r.kind && y.id === r.id) }));
     if (p === "customers/erase") return erase(x.refs);
@@ -221,6 +292,7 @@
     if (a === "closures") { if (!del) span(x); return own({ closures: del ? C.closures.filter(y => y.id !== +b) : [...C.closures, { id: next(C.closures), team: null, ...x }] }).closures; }
     if (a === "absences") return del ? own({ absences: C.absences.filter(y => y.id !== +b) }).absences : absence(x);
     if (a === "menu") return menu(b, c, method, x);
+    if (a === "website") return website(b, c, method, x);
     if (a === "offers") return own({ offers: del ? C.offers.filter(y => y.id !== +b) : b ? C.offers.map(y => y.id === +b ? { ...y, ...x } : y) : [...C.offers, { id: next(C.offers), ...x }] }).offers;
     if (p === "termin/settings") return own(x) && settings();
     if (p === "termin/team/order") return own({ team: order(C.team, x.ids) }) && team();

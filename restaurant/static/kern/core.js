@@ -147,7 +147,7 @@ const K = (() => {
       const id = "k-s" + (++uid);
       const input = el("input", { type: "checkbox", id, "aria-describedby": id + "d", onchange: e => { choose(s.id, e.target.checked); sync(); onChange(); } });
       const note = el("span", { class: "k-note", id: id + "d" });
-      return { s, input, note, row: el("label", { class: "k-svc", for: id }, input, el("span", { class: "k-svc-name" }, s.name), el("span", { class: "k-svc-price" }, price(s)), note) };
+      return { s, input, note, row: el("label", { class: "k-svc", for: id, "data-key": s.key || "" }, input, el("span", { class: "k-svc-name" }, s.name), el("span", { class: "k-svc-price" }, price(s)), note) };
     });
     function sync() {
       for (const { s, input, note, row } of rows) {
@@ -163,7 +163,7 @@ const K = (() => {
     const groups = [...new Set(services.map(s => s.group || ""))], many = groups.length > 1 && services.length > 8;
     const list = !many ? rows.map(r => r.row) : groups.map(g => {
       const inside = rows.filter(r => (r.s.group || "") === g);
-      return el("details", { class: "k-group" }, el("summary", null, el("span", null, g || "Weitere"), el("span", { class: "k-count" }, String(inside.length))), inside.map(r => r.row));
+      return el("details", { class: "k-group" }, el("summary", null, el("span", null, g || "Weitere"), el("span", { class: "k-count" }, String(inside.length))), el("div", { class: "k-reihe" }, inside.map(r => r.row)));
     });
     return {
       box: el("div", { class: "k-svcs" }, list), sync, choose,
