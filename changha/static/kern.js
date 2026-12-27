@@ -1,0 +1,39 @@
+// Gemeinsames: Sprache, Speicher, Preise, Zeiten, Kopfzeile
+const EN = document.documentElement.lang === "en", t = (d, e) => EN ? e : d, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"), { firma: F, sorten: SORTEN, tops: TOPS, familien: FAM } = CHANGHA;
+const lies = (k, d) => { try { return JSON.parse(localStorage.getItem("ch_" + k)) ?? d; } catch { return d; } }, merke = (k, v) => { try { localStorage.setItem("ch_" + k, JSON.stringify(v)); return true; } catch { return false; } };
+const SET = () => ({ preis: {}, aus: [], austop: [], zeiten: F.zeiten, pause: false, frei: F.frei, ...lies("set", {}) });
+const euro = n => n.toLocaleString(EN ? "en-IE" : "de-DE", { style: "currency", currency: "EUR" }), nam = x => t(x.de, x.en);
+const sorte = id => SORTEN.find(s => s.id === id), top_ = id => TOPS.find(x => x.id === id), famName = f => { const x = FAM.find(y => y[0] === f); return t(x[1], x[2]); };
+const ZUCKER = [100, 70, 50, 30, 0], EIS = [[3, "Normal", "Regular"], [2, "Weniger", "Less"], [1, "Wenig", "Little"], [0, "Ohne", "None"]], MILCH = [["n", "Normale Milch", "Regular milk"], ["k", "Kokosmilch", "Coconut milk"]];
+const preise = s => SET().preis[s.id] || s.preis, hatMilch = s => !!s.milch;
+const voll = s => (["frucht", "soda"].includes(s.fam) ? famName(s.fam) + " " : "") + nam(s) + (s.fam === "shake" ? " Milkshake" : "");
+// Ein Tee als kurzer Text: sorte.g.zucker.eis.milch.topping+topping
+const packe = z => [z.id, z.g ? "g" : "k", z.zucker, z.eis, z.milch, z.tops.join("+") || "0"].join(".");
+function entpacke(x) { const [id, g, zu, e, m, tp] = String(x || "").split("."), s = sorte(id); if (!s) return null; const z = { id, g: g === "g", zucker: ZUCKER.includes(+zu) ? +zu : 100, eis: [0, 1, 2, 3].includes(+e) ? +e : 3, milch: m === "k" && hatMilch(s) ? "k" : "n", tops: s.fest ? [] : [...new Set((tp || "").split("+"))].filter(top_).slice(0, 3) }; if (s.preis[z.g ? 1 : 0] == null) z.g = !z.g; if (s.fest) { z.zucker = 100; z.eis = 0; } return z; }
+const passt = s => top_(s.id.split("-")[1])?.id || (s.id === "soda-maracujamango" ? "maracuja" : "litschi"); // Boba, die zum Geschmack gehört
+const standard = id => { const s = sorte(id); return entpacke([id, "k", 100, 3, "n", s.fest || s.fam === "special" ? "0" : ["frucht", "soda"].includes(s.fam) ? passt(s) : top_(id.split("-")[1]) && s.fam !== "kaffee" ? passt(s) : "tapioka"].join(".")); };
+const preis = z => preise(sorte(z.id))[z.g ? 1 : 0] + Math.max(0, z.tops.length - 1) * F.extra;
+const optik = (z, mehr) => { const s = sorte(z.id); return { ...s, gross: z.g, tops: z.tops.map(top_), eis: s.fest ? 0 : [0, 2, 4, 7][z.eis], kokos: z.milch === "k", ...mehr }; };
+const topName = i => { const x = top_(i); return x.art === "boba" ? nam(x) + " Boba" : nam(x); };
+const rezept = z => { const s = sorte(z.id); return [z.g ? t("groß", "large") : t("klein", "small"), ...(s.fest ? [] : [t(`${z.zucker} % Zucker`, `${z.zucker}% sugar`), t("Eis: ", "Ice: ") + nam({ de: EIS.find(e => e[0] === z.eis)[1].toLowerCase(), en: EIS.find(e => e[0] === z.eis)[2].toLowerCase() })]), ...(z.milch === "k" ? [t("Kokosmilch", "coconut milk")] : []), ...(s.fest ? [] : [z.tops.length ? z.tops.map(topName).join(" + ") : t("ohne Topping", "no topping")])].join(", "); };
+const aus = z => SET().aus.includes(z.id) || z.tops.some(x => SET().austop.includes(x));
+// Tüte
+const tuete = () => lies("tuete", []).filter(p => entpacke(p.x)), summe = l => l.reduce((a, p) => a + preis(entpacke(p.x)) * p.n, 0), anzahl = l => l.reduce((a, p) => a + p.n, 0);
+const setzeTuete = l => { merke("tuete", l); zahlen(); }, inTuete = x => { const l = tuete(), p = l.find(q => q.x === x); p ? p.n = Math.min(20, p.n + 1) : l.push({ x, n: 1 }); setzeTuete(l); melde(t("Liegt in deiner Tüte.", "Added to your bag."), "bestellung.html", t("Zur Tüte", "View bag")); };
+function zahlen() { const n = anzahl(tuete()); $$("[data-zahl]").forEach(e => { e.textContent = n; e.hidden = !n; }); }
+let uhr; function melde(text, link, wort) { let e = $(".toast"); if (!e) { e = document.createElement("p"); e.className = "toast"; e.setAttribute("role", "status"); document.body.append(e); } e.innerHTML = esc(text) + (link ? ` <a href="${link}">${esc(wort)}</a>` : ""); requestAnimationFrame(() => e.classList.add("da")); clearTimeout(uhr); uhr = setTimeout(() => e.classList.remove("da"), 4200); }
+// Zeiten in Rüsselsheim
+function jetzt() { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value])); return { tag: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute }; }
+const plusTag = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }, hhmm = m => String(m / 60 | 0).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const tagName = d => { const h = jetzt().tag; return d === h ? t("Heute", "Today") : d === plusTag(h, 1) ? t("Morgen", "Tomorrow") : new Date(d + "T12:00:00Z").toLocaleDateString(EN ? "en-GB" : "de-DE", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }); };
+function slots(d) { const [a, b] = SET().zeiten, n = jetzt(), l = []; for (let m = a * 60 + 15; m <= b * 60 - 15; m += 15) if (d !== n.tag || m >= n.min + 20) l.push(m); return l; }
+function offen() { const [a, b] = SET().zeiten, m = jetzt().min; return m >= a * 60 && m < b * 60 ? t(`Jetzt geöffnet bis ${b}:00`, `Open now until ${b}:00`) : m < a * 60 ? t(`Öffnet heute um ${a}:00`, `Opens today at ${a}:00`) : t(`Öffnet morgen um ${a}:00`, `Opens tomorrow at ${a}:00`); }
+const karte = () => { let k = lies("karte", null); if (!k) { k = { nr: "CH-" + Math.random().toString(36).slice(2, 6).toUpperCase(), stempel: 0 }; merke("karte", k); } return k; };
+const tagestee = () => { const d = jetzt().tag, n = Math.floor(Date.parse(d) / 864e5), l = SORTEN.filter(s => !SET().aus.includes(s.id) && !s.fest); return standard(l[(n * 17) % l.length].id); };
+const kleiner = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { kleiner.unobserve(e.target); becherBild(e.target, optik(entpacke(e.target.dataset.becher))); } }), { rootMargin: "300px" });
+const becher = r => $$("canvas[data-becher]:not([data-da])", r).forEach(c => { c.dataset.da = 1; kleiner.observe(c); });
+document.addEventListener("DOMContentLoaded", () => { zahlen(); $$("[data-offen]").forEach(e => e.textContent = offen()); const m = $(".menue"), n = $("#nav"); if (m) { const zu = a => { m.setAttribute("aria-expanded", a); document.body.classList.toggle("nav-auf", a); }; m.onclick = () => zu(m.getAttribute("aria-expanded") !== "true"); addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("nav-auf")) { zu(false); m.focus(); } }); n.addEventListener("click", e => e.target.closest("a") && zu(false)); }
+  $$("[data-sprache]").forEach(a => a.addEventListener("click", () => a.href = a.href.split("#")[0].split("?")[0] + location.search + location.hash)); $$("canvas[data-perle]").forEach(c => becherPerle(c, top_(c.dataset.perle))); becher(document); });
+addEventListener("storage", zahlen);
+function stempelBild(e) { const k = karte(), n = SET().frei - 1, da = Math.min(n, k.stempel), p = $("#pfote").innerHTML; e.innerHTML = `<div class="skarte" role="img" aria-label="${t(`${da} von ${n} Pfoten gesammelt`, `${da} of ${n} paws collected`)}"><div class="skopf"><b>ChangHa</b><span>${k.nr}</span></div><ol>${Array.from({ length: n }, (_, i) => `<li class="${i < da ? "voll" : ""}" style="--w:${(i * 37 % 40) - 20}deg">${p}</li>`).join("")}<li class="gratis ${da >= n ? "voll" : ""}"><b>${t("gratis", "free")}</b></li></ol></div>`; }
