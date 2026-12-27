@@ -10,7 +10,7 @@ function baue(fokus) {
   f.innerHTML = wahl("fam", t("Was möchtest du trinken?", "What would you like?"), FAM.map(x => [x[0], t(x[1], x[2]), x[0] === fam, false, `<canvas data-becher="${VOR[x[0]]}" aria-hidden="true"></canvas>`])) + g +
     wahl("g", t("Wie groß?", "What size?"), [["k", 0, "0,5 l"], ["g", 1, "0,7 l"]].filter(([, i]) => p[i] != null).map(([w, i, l]) => [w, `${p[1] == null || p[0] == null ? t("Eine Größe", "One size") : i ? t("Groß", "Large") + ", " + (EN ? "0.7 l" : l) : t("Klein", "Small") + ", " + (EN ? "0.5 l" : l)} <b>${euro(p[i])}</b>`, !!i === z.g])) +
     (s.fest ? `<p class="hilfe">${t("Milkshakes werden fertig gemischt, ohne Auswahl bei Zucker, Eis und Perlen.", "Milkshakes come ready mixed, without sugar, ice or pearl options.")}</p>` :
-    (hatMilch(s) ? wahl("milch", t("Welche Milch?", "Which milk?"), MILCH.map(([n, d, e]) => [n, t(d, e), n === z.milch])) : "") + wahl("zucker", t("Wie süß?", "How sweet?"), ZUCKER.map(n => [n, n === 0 ? t("Ohne Zucker", "No sugar") : n + (EN ? "%" : " %"), n === z.zucker])) + wahl("eis", t("Wie viel Eis?", "How much ice?"), EIS.map(([n, d, e]) => [n, t(d, e), n === z.eis])) +
+    (hatMilch(s) ? wahl("milch", t("Welche Milch?", "Which milk?"), MILCH.map(([n, d, e]) => [n, t(d, e), n === z.milch])) : "") + wahl("zucker", t("Wie süß?", "How sweet?"), ZUCKER.map(n => [n, n + (EN ? "%" : " %"), n === z.zucker])) + wahl("eis", t("Wie viel Eis?", "How much ice?"), EIS.map(([n, d, e]) => [n, t(d, e), n === z.eis])) +
     `<fieldset data-g="tops"><legend>${t("Was kommt unten rein?", "What goes at the bottom?")}</legend><p class="hilfe" data-tophilfe></p><div data-perlen></div></fieldset>`);
   perlen(); becher(f); zeige(); if (fokus) $(fokus, f)?.focus({ preventScroll: true });
 }
