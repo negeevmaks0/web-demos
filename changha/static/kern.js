@@ -11,6 +11,9 @@ function ergaenze(x) { if (!/^#[0-9a-f]{6}$/i.test(x.farbe) || !/^[a-z]+-x[a-z0-
 (SET().eigen || []).forEach(ergaenze);
 const sorte = id => SORTEN.find(s => s.id === id), top_ = id => TOPS.find(x => x.id === id), famName = f => { const x = FAM.find(y => y[0] === f); return t(x[1], x[2]); };
 const ZUCKER = [100, 70, 50, 30, 0], EIS = [[3, "Normal", "Regular"], [2, "Weniger", "Less"], [1, "Wenig", "Little"], [0, "Ohne", "None"]], MILCH = [["n", "Normale Milch", "Regular milk"], ["k", "Kokosmilch", "Coconut milk"], ["h", "Hafermilch", "Oat milk"]];
+// Echtes Foto: zuerst das eigene aus der Verwaltung, sonst das mitgelieferte
+const foto = id => lies("fotos", {})[id] || (CHANGHA.echt.includes(id) ? `${document.body.dataset.static}echt/${id}.webp` : ""), ZAHLART = { karte: ["Karte", "card"], apple: ["Apple Pay", "Apple Pay"], google: ["Google Pay", "Google Pay"], paypal: ["PayPal", "PayPal"] };
+const bezahltMit = o => o.bezahlt && ZAHLART[o.bezahlt.art] ? t("Bezahlt mit ", "Paid with ") + t(...ZAHLART[o.bezahlt.art]) : t("Gratis", "Free");
 const preise = s => SET().preis[s.id] || s.preis, hatMilch = s => !!s.milch;
 const voll = s => (["frucht", "soda"].includes(s.fam) ? famName(s.fam) + " " : "") + nam(s) + (s.fam === "shake" ? " Milkshake" : "");
 // Ein Tee als kurzer Text: sorte.g.zucker.eis.milch.topping+topping
@@ -33,7 +36,7 @@ function jetzt() { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA",
 const plusTag = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }, hhmm = m => String(m / 60 | 0).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 const imTag = d => { const n = tagName(d); return EN || /^(Heute|Morgen)$/.test(n) ? n.toLowerCase().replace(/^\w/, c => EN && n.length > 9 ? c.toUpperCase() : c) : n; };
 const tagName = d => { const h = jetzt().tag; return d === h ? t("Heute", "Today") : d === plusTag(h, 1) ? t("Morgen", "Tomorrow") : new Date(d + "T12:00:00Z").toLocaleDateString(EN ? "en-GB" : "de-DE", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }); };
-function slots(d) { const [a, b] = SET().zeiten, n = jetzt(), l = []; for (let m = a * 60 + 15; m <= b * 60 - 15; m += 15) if (d !== n.tag || m >= n.min + 20) l.push(m); return l; }
+function slots(d) { const [a, b] = SET().zeiten, n = jetzt(), l = []; if (d < n.tag) return l; for (let m = a * 60 + 15; m <= b * 60 - 15; m += 15) if (d !== n.tag || m >= n.min + 20) l.push(m); return l; }
 function offen() { const [a, b] = SET().zeiten, m = jetzt().min; return m >= a * 60 && m < b * 60 ? t(`Jetzt geöffnet bis ${b}:00`, `Open now until ${b}:00`) : m < a * 60 ? t(`Öffnet heute um ${a}:00`, `Opens today at ${a}:00`) : t(`Öffnet morgen um ${a}:00`, `Opens tomorrow at ${a}:00`); }
 const karte = () => { let k = lies("karte", null); if (!k) { k = { nr: "CH-" + Math.random().toString(36).slice(2, 6).toUpperCase(), stempel: 0 }; merke("karte", k); } return k; };
 const tagestee = () => { const d = jetzt().tag, n = Math.floor(Date.parse(d) / 864e5), l = SORTEN.filter(s => !SET().aus.includes(s.id) && !s.fest); return standard(l[(n * 17) % l.length].id); };
