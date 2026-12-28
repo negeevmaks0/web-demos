@@ -1,7 +1,7 @@
 /* Спільна основа: напрямки, заявки у браузері, поля форм, квиток. */
 (() => {
   "use strict";
-  const D = window.DATEN, KEY = "avtobus-vitalii";
+  const D = window.DATEN, KEY = "rushaimo";
   const el = (tag, attr, ...kids) => {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(attr || {})) {
@@ -33,7 +33,7 @@
   /* ---------- Сховище у браузері ---------- */
   function neu() {
     const t = today(), x = (id, o) => ({ id, token: "p" + id, her: false, zort: "", ort: "", flex: false, zurueck: "", e: 1, k: 0, p: 0, alter: "", tel: "", kanal: "Telegram", text: "", status: "neu", probe: true, made: Date.now() - id * 47e5, ...o });
-    return { tag: t, aus: [], books: [
+    return { tag: t, aus: [], post: [{ id: 1, thema: "Багаж", name: "Наталія", tel: "+380 00 000 00 05", text: "Чи можна взяти дитячий велосипед? Їдемо з Полтави до Кракова.", probe: true, made: Date.now() - 72e5 }], books: [
       x(1, { z: "kyiv", do: "de", ort: "Франкфурт", datum: plus(t, 6), name: "Олена", e: 1, k: 1, alter: "7", text: "Одна велика валіза. Хочемо сидіти поруч.", tel: "+380 00 000 00 03", flex: true }),
       x(2, { z: "vinnytsia", do: "pl", ort: "Варшава", datum: plus(t, 3), name: "Галина", e: 0, p: 1, tel: "+380 00 000 00 01", kanal: "Viber" }),
       x(3, { z: "lviv", do: "cz", ort: "Прага", her: true, datum: plus(t, 4), name: "Андрій", e: 2, tel: "+380 00 000 00 02", kanal: "WhatsApp", status: "ok", zeit: "18:30", platz: "Прага, автовокзал", preis: "80 €", bus: "" }),
