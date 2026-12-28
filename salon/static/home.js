@@ -45,9 +45,9 @@ function paint(e){ /* Seite färbt sich mit */
   theme(look.slice(0,3),look.slice(3));
   return far>=.5}
 function draw(){
-  if(HAIR){const[c0,c1,d]=mix();return HAIR.draw({mo:ramp(.05,.19),snip:cl((P-.52)/.22),care:ramp(.76,.92)*.9,c0,c1,d})}
+  if(HAIR){const[c0,c1,d]=mix();return HAIR.draw({mo:weich(),snip:cl((P-.52)/.22),care:ramp(.76,.92)*.9,c0,c1,d})}
   cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,H);cx.lineCap="round";cx.lineJoin="round";
-  const mo=ramp(.05,.19),snip=cl((P-.52)/.22),care=ramp(.76,.92)*.74,tw=small()?.9:Math.max(1.25,W/960),[c0,c1,d]=mix();
+  const mo=weich(),snip=cl((P-.52)/.22),care=ramp(.76,.92)*.74,tw=small()?.9:Math.max(1.25,W/960),[c0,c1,d]=mix();
   for(const s of S){
     const br=.55+s.l*.75+Math.sin(s.t*19)*.2*(1-care*.6),hi=s.l>.93?34:0;
     const col=c=>`rgba(${Math.min(255,c[0]*br+hi)|0},${Math.min(255,c[1]*br+hi)|0},${Math.min(255,c[2]*br+hi)|0},.88)`;
@@ -60,7 +60,7 @@ function draw(){
     const b=cl(d*1.25-.12+s.k*.16*(d>0&&d<1?1:0))*(N-1),e=d===0?0:d===1?N-1:b,nxt=c1,cur=c0;
     if(e>0){cx.strokeStyle=col(nxt);trace(0,Math.min(e,end),0,0)}
     if(e<end){cx.strokeStyle=col(cur);trace(e,end,0,0)}
-    if(isCut&&f<1){cx.strokeStyle=col(nxt);cx.globalAlpha=small()?cl(1.15-f*4):1;trace(s.n,N-1,s.j*90*f,f*f*H*.95);cx.globalAlpha=1}
+    if(isCut&&f<1){cx.strokeStyle=col(nxt);cx.globalAlpha=small()?cl(1.15-f*7):1;trace(s.n,N-1,s.j*90*f,f*f*H*.95);cx.globalAlpha=1}
     if(care>.05&&s.e>.35){cx.strokeStyle=`rgba(255,255,255,${.2*care*s.l})`;trace(s.n*(.4+s.j*.05),s.n*(.54+s.k*.07),0,0)}
   }}
 /* Texte und Haar folgen dem Scrollen */
@@ -69,8 +69,10 @@ const SHOW=[[.2,.25,.43,.48],[.52,.57,.72,.77],[.81,.87,2,3]];
 let pin=false;
 function setPin(){pin=!calm&&innerHeight>=560;document.documentElement.classList.toggle("pin",pin);if(!pin){P=0;[intro,...scenes].forEach(e=>e.removeAttribute("style"))}}
 function place(el,o,y){el.style.opacity=o;el.style.transform=`translateY(${y}px)`;el.style.visibility=o<.02?"hidden":"visible"}
-function texts(){const o=1-ramp(.04,.14);place(intro,o,(o-1)*70);
-  scenes.forEach((el,i)=>{const[a,b,c,d]=SHOW[i],inn=ramp(a,b),out=ramp(c,d);place(el,inn*(1-out),(1-inn)*60-out*60)})}
+/* Am Handy fällt das Haar erst, wenn der erste Text weg ist. Beim Gehen rückt Text nie ins Haar. */
+const weich=()=>small()?ramp(.09,.2):ramp(.05,.19);
+function texts(){const o=1-(small()?ramp(.02,.09):ramp(.04,.14));place(intro,o,small()?0:(o-1)*24);
+  scenes.forEach((el,i)=>{const[a,b,c,d]=SHOW[i],inn=ramp(a,b),out=ramp(c,d);place(el,inn*(1-out),(1-inn)*60-(small()?0:out*60))})}
 const want=()=>pin?cl(-story.getBoundingClientRect().top/(story.offsetHeight-innerHeight)):0;
 let last=0;
 function step(ts){

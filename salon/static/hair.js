@@ -28,7 +28,7 @@ void main(){
   float u=float(gl_VertexID>>1)/${SEG}.,side=float(gl_VertexID&1)*2.-1.,y0,yy;
   vec2 p=pos(u,y0),q=pos(u+.012,yy)-pos(u-.012,yy),T=normalize(q+vec2(0.,1e-4));
   float f=clamp(snip*1.75-a0.x*.75-a0.w*.06,0.,1.);
-  if(falling>.5){p+=vec2(a0.y*90.*f,f*f*R.y*.95);vA=(f>0.&&f<1.)?(sm>.5?clamp(1.15-f*4.,0.,1.):1.):0.;}else vA=1.;
+  if(falling>.5){p+=vec2(a0.y*90.*f,f*f*R.y*.95);vA=(f>0.&&f<1.)?(sm>.5?clamp(1.15-f*7.,0.,1.):1.):0.;}else vA=1.;
   float w=a1.w*tw*mix(1.,.35,smoothstep(.78,1.,u)*(f>0.?0.:1.)),hw=w*.5+.6/D;
   p+=vec2(-T.y,T.x)*side*hw;
   vS=side*hw;vW=w*.5;vU=u;vY=y0;vF=f;vI=vec4(a1.x,a2.y,a2.w,a1.y);

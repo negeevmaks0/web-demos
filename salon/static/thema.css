@@ -1,5 +1,5 @@
 /* Salon. Der gewählte Haarton färbt alles: haar.js setzt diese Werte. Abstände im 4er-Raster. */
-:root{--k-dunkel:var(--ink);--k-hell:var(--g);--k-flaeche:var(--chip);--k-karte:var(--panel);--k-rand:max(var(--pad),calc(50% - 1120px + var(--pad)));--g:#f0ae82;--ink:#35110a;--soft:#573020;--line:#d2956f;--panel:#fcefe6;--chip:#f8d7c1;--curl:none;--display:var(--k-display);--ease:cubic-bezier(.2,.7,.2,1);--pad:clamp(20px,3.4vw,64px)}
+:root{--k-dunkel:var(--ink);--k-hell:var(--g);--k-flaeche:var(--chip);--k-karte:var(--panel);--k-rand:max(var(--pad),calc(50% - 1280px + var(--pad)));--g:#f0ae82;--ink:#35110a;--soft:#573020;--line:#d2956f;--panel:#fcefe6;--chip:#f8d7c1;--curl:none;--display:var(--k-display);--ease:cubic-bezier(.2,.7,.2,1);--pad:clamp(20px,3.4vw,64px)}
 @view-transition{navigation:auto}
 html{scroll-behavior:smooth;overflow-x:clip}
 body{overflow-x:clip;background:var(--panel);-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
@@ -10,7 +10,7 @@ h1,h2{font-weight:400;line-height:1;letter-spacing:-.015em}
 h1{font-size:clamp(48px,7.6vw,128px)}
 h2{font-size:clamp(40px,5vw,84px)}
 h3{font-size:18px;font-weight:600}
-.wrap,.k-wrap{width:100%;max-width:2240px;margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+.wrap,.k-wrap{width:100%;max-width:2560px;margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
 .safe{font-size:16px;color:var(--soft)}
 
 /* Knöpfe: am Ende sitzt eine Locke im gewählten Ton */
@@ -25,7 +25,7 @@ h3{font-size:18px;font-weight:600}
 .k-row{gap:12px 24px}
 
 /* Kopf */
-.k-head{position:relative;z-index:3;width:100%;max-width:2240px;margin:0 auto;gap:20px 48px;padding:16px var(--pad);border:0}
+.k-head{position:relative;z-index:3;width:100%;max-width:2560px;margin:0 auto;gap:20px 48px;padding:16px var(--pad);border:0}
 .k-logo{display:block;margin:0;font:400 24px/1.15 var(--display)}
 .k-logo-sub{display:block;font:400 15px/1.3 var(--k-font)}
 .k-nav{gap:4px 28px;margin-right:auto}
@@ -39,7 +39,9 @@ h3{font-size:18px;font-weight:600}
 .stage{position:relative;overflow:hidden;min-height:100svh;display:flex;flex-direction:column}
 #hair{position:absolute;inset:0;width:100%;height:100%}
 .intro{position:relative;margin-top:auto;margin-bottom:auto;padding-top:16px;padding-bottom:40px}
-.intro h1{font-size:min(10.6vw,20.5vh);line-height:.94;margin-left:-.03em}
+.intro,.stage>.scenes{max-width:none} /* erster Bildschirm: Text immer am linken Rand, rechts bleibt Platz fürs Haar */
+.intro h1{font-size:min(9.2vw,19vh);line-height:.94}
+.stage>.k-sofort{background-size:100% 100%}.stage>.k-sofort img{object-fit:fill}
 .pick{display:flex;align-items:flex-end;gap:32px 56px;margin-top:40px}
 .sw{display:flex;gap:12px}
 .sw button{width:clamp(52px,4.6vw,76px);height:120px;padding:0;border:0;background:var(--lock) top/100% 100% no-repeat;transition:transform .35s var(--ease);transform-origin:top}
@@ -53,7 +55,7 @@ h3{font-size:18px;font-weight:600}
 .pin .hero{height:400vh}
 .pin .stage{position:sticky;top:0;height:100vh;height:100svh;min-height:0}
 .pin .scenes{position:absolute;inset:0;max-width:none;display:block;padding:0;pointer-events:none}
-.pin .scene{position:absolute;left:max(var(--pad),calc(50% - 1120px + var(--pad)));top:50%;width:52%;transform:translateY(-50%)}
+.pin .scene{position:absolute;left:var(--pad);top:50%;width:52%;transform:translateY(-50%)}
 .pin .scene h2{font-size:min(11vw,21vh);line-height:.94}
 .pin .scene p{font-size:24px;line-height:1.4;margin-top:28px}
 .pin .scene>div,.pin .intro{will-change:transform,opacity}
@@ -130,7 +132,7 @@ h3{font-size:18px;font-weight:600}
 .k-p-bestaetigung .k-help{color:var(--ink)}
 
 /* Salon */
-.k-besuch{background:var(--ink);color:var(--g);grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px clamp(48px,8vw,144px);padding:104px max(var(--pad),calc(50% - 1120px + var(--pad)))}
+.k-besuch{background:var(--ink);color:var(--g);grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px clamp(48px,8vw,144px);padding:104px max(var(--pad),calc(50% - 1280px + var(--pad)))}
 .k-besuch :focus-visible{outline-color:var(--g)}
 .k-open{font:400 clamp(40px,5vw,84px)/1 var(--display);letter-spacing:-.015em;text-wrap:balance}
 .k-besuch h2{font:600 18px/1.4 var(--k-font);letter-spacing:0;margin-bottom:12px}
@@ -144,7 +146,7 @@ h3{font-size:18px;font-weight:600}
 .k-besuch .k-btn.k-ghost{background:none;color:var(--g)}
 .k-besuch .k-btn.k-ghost:hover{background:var(--g);color:var(--ink);border-color:var(--g)}
 
-.k-foot{width:100%;max-width:2240px;margin:0 auto;border:0;padding:24px var(--pad);color:var(--ink);font-size:16px;align-items:flex-end}
+.k-foot{width:100%;max-width:2560px;margin:0 auto;border:0;padding:24px var(--pad);color:var(--ink);font-size:16px;align-items:flex-end}
 .k-foot a{min-height:44px}
 
 /* Große Bildschirme: alles wächst mit, statt am Rand leer zu bleiben */
@@ -208,7 +210,7 @@ h3{font-size:18px;font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::after{transition:none!important}html{scroll-behavior:auto}@view-transition{navigation:none}}
 
 /* ---------- Kacheln, Gründe, Zahlen, Fragen ---------- */
-.leistungen,.weitere,.warum,.banner,.b-wahl,.b-ablauf,.b-zeichen,.fragen-teil{padding:clamp(72px,7vw,128px) max(var(--pad),calc(50% - 1120px + var(--pad)))}
+.leistungen,.weitere,.warum,.banner,.b-wahl,.b-ablauf,.b-zeichen,.fragen-teil{padding:clamp(72px,7vw,128px) max(var(--pad),calc(50% - 1280px + var(--pad)))}
 .leistungen{background:var(--panel);scroll-margin-top:0}
 .k-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3vw,56px) clamp(12px,1.6vw,32px);margin:clamp(28px,3vw,56px) 0 0;padding:0;list-style:none}
 .k-tiles a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;text-decoration:none}
@@ -242,7 +244,7 @@ h3{font-size:18px;font-weight:600}
 .k-film-kopf .k-cta,.k-film-kopf .b-start .k-btn{background:var(--g);color:var(--ink)}
 .k-film-kopf .k-btn::after{border-color:var(--ink)}
 .k-film-kopf :focus-visible{outline-color:#fff}
-.b-auf{width:100%;margin-top:auto;padding:clamp(20px,5vh,64px) max(var(--pad),calc(50% - 1120px + var(--pad))) clamp(80px,9vh,108px)}
+.b-auf{width:100%;margin-top:auto;padding:clamp(20px,5vh,64px) max(var(--pad),calc(50% - 1280px + var(--pad))) clamp(80px,9vh,108px)}
 .b-auf h1{max-width:11em;font-size:clamp(44px,6.6vw,120px);text-wrap:balance}
 .b-text{max-width:30em;margin-top:20px;font-size:clamp(18px,1.5vw,26px)}
 .weg{margin-bottom:12px}.weg a{display:inline-flex;align-items:center;min-height:44px}
@@ -276,7 +278,7 @@ h3{font-size:18px;font-weight:600}
 .weitere .k-tile-name{font-size:clamp(20px,1.6vw,28px)}
 .weitere .k-tile-price{grid-column:1;grid-row:auto;font-size:18px}
 .weitere .k-row{margin-top:32px}
-.k-foot-big{align-items:start;padding:clamp(48px,5vw,88px) max(var(--pad),calc(50% - 1120px + var(--pad)));max-width:none;background:var(--panel)}
+.k-foot-big{align-items:start;padding:clamp(48px,5vw,88px) max(var(--pad),calc(50% - 1280px + var(--pad)));max-width:none;background:var(--panel)}
 @media (min-width:1800px){.k-tile-text,.b-dabei li,.b-preis li,.banner p,.k-faq summary{font-size:22px}}
 @media (max-width:899px){
   .k-tiles,.weitere .k-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
@@ -313,10 +315,10 @@ h3{font-size:18px;font-weight:600}
 .k-p-index .leistungen .k-tile-text{grid-column:2;align-self:start}
 .k-p-index .leistungen .k-tile-price{grid-column:3;grid-row:1/3}
 .k-p-index .leistungen a:hover .k-tile-name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-.light{padding:clamp(56px,6vw,112px) max(var(--pad),calc(50% - 1120px + var(--pad)));background:var(--g)}
+.light{padding:clamp(56px,6vw,112px) max(var(--pad),calc(50% - 1280px + var(--pad)));background:var(--g)}
 .light .next{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,4vw,80px);margin-top:36px}
 .light .k-chips{grid-template-columns:repeat(2,1fr)}.light .k-chips>a{background:var(--panel)}.light .k-chips>a:hover{background:var(--ink);color:var(--g)}
-.k-leute{padding-inline:max(var(--pad),calc(50% - 1120px + var(--pad)));background:var(--panel)}
+.k-leute{padding-inline:max(var(--pad),calc(50% - 1280px + var(--pad)));background:var(--panel)}
 .k-leute h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .k-leute ul{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
 .k-leute h3{font:400 clamp(64px,10vw,200px)/.9 var(--display);letter-spacing:-.02em;margin-bottom:12px}
@@ -324,7 +326,20 @@ h3{font-size:18px;font-weight:600}
 .k-p-index .warum{padding-top:0}
 .k-p-index .warum ul{grid-template-columns:repeat(3,minmax(0,1fr))}
 .scene .k-link{margin-top:12px;pointer-events:auto}
-@media (min-width:900px){.k-p-index .stage>.k-head{max-width:none;padding-inline:max(var(--pad),calc(50% - 1120px + var(--pad)));background:var(--g)}}
+@media (min-width:900px){.k-p-index .stage>.k-head{max-width:none;padding-inline:var(--pad);background:var(--g)}}
+@media (min-width:900px){.intro h1{max-width:7em}}
+/* Ohne Festhalten (niedriges Fenster, weniger Bewegung): Haar nur im ersten Bildschirm, die drei Texte stehen darunter auf ruhigem Grund */
+html:not(.pin) #hair,html:not(.pin) .stage>.k-sofort{height:100svh;bottom:auto}
+html:not(.pin) .stage>.scenes{background:var(--g)}
+@media (prefers-reduced-motion:reduce) and (min-height:560px){.stage>.intro{min-height:calc(100svh - 80px);display:flex;flex-direction:column;justify-content:center}}
+@media (prefers-reduced-motion:reduce) and (min-height:560px) and (max-width:899px){.stage>.intro{justify-content:flex-end}}
+@media (max-width:950px) and (max-height:559px){.intro .sw{min-height:60px}}
+/* Schmaler Rechner: Strähnen über dem Knopf statt daneben */
+@media (min-width:900px) and (max-width:1240px){.intro .pick{display:block;margin-top:32px}.intro .tname{margin-top:36px}}
+@media (min-width:900px) and (max-width:1240px) and (max-height:679px){.intro h1{font-size:min(9.2vw,13vh)}.intro .sw,.intro .sw button{height:76px;min-height:0}.intro .pick{margin-top:20px}.intro .tname{margin-top:24px;font-size:24px}}
+@media (max-width:899px){.intro h1{font-size:clamp(40px,min(12.8vw,9vh),92px)}.pin .scene{bottom:96px}}
+@media (max-width:899px) and (max-height:600px) and (min-height:560px){.intro h1{font-size:34px}.intro .sw{min-height:64px}.intro .sw button{height:48px}.intro .tname{margin:16px 0 8px}.pin .scene h2{font-size:28px!important}.pin .scene p{font-size:16px}}
+@media (max-width:899px) and (max-height:760px){.pin .scene h2{font-size:clamp(32px,10.4vw,64px)}}
 @media (max-width:899px){
   .k-p-index .leistungen .k-tiles,.light .next,.k-leute ul,.k-p-index .warum ul{grid-template-columns:minmax(0,1fr)}
   .k-p-index .leistungen .k-tiles a{grid-template-columns:76px minmax(0,1fr) auto;gap:0 14px;padding:10px 0}
@@ -335,13 +350,13 @@ h3{font-size:18px;font-weight:600}
 @media (max-width:899px){.k-p-index :is(.leistungen,.light,.warum,.banner,.fragen-teil,.k-besuch){padding-block:48px}.k-p-index .k-besuch{gap:32px}}
 
 /* Ausführlicher Text einer Leistung */
-.b-mehr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px clamp(40px,7vw,144px);padding:0 max(var(--pad),calc(50% - 1120px + var(--pad))) clamp(56px,6vw,112px)}
+.b-mehr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px clamp(40px,7vw,144px);padding:0 max(var(--pad),calc(50% - 1280px + var(--pad))) clamp(56px,6vw,112px)}
 .b-mehr h2{font-size:clamp(34px,3.6vw,64px)}
 .b-mehr p{max-width:38em;font-size:clamp(18px,1.35vw,24px);line-height:1.6}.b-mehr p+p{margin-top:1em}
 @media (max-width:899px){.b-mehr{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- Eigene Seiten ---------- */
-.toene{padding:clamp(56px,7vw,128px) max(var(--pad),calc(50% - 1120px + var(--pad)));background:var(--g);transition:background-color .3s}
+.toene{padding:clamp(56px,7vw,128px) max(var(--pad),calc(50% - 1280px + var(--pad)));background:var(--g);transition:background-color .3s}
 .t-reihe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.4vw,28px);margin-top:clamp(28px,3vw,56px)}.t-reihe button{display:grid;gap:12px;padding:0;border:0;background:none;color:inherit;text-align:left}.t-reihe i{display:block;aspect-ratio:2/3;border-radius:10px;background:var(--panel) center/cover no-repeat}.t-reihe span{font:400 clamp(18px,1.6vw,28px)/1.1 var(--display)}
 .t-reihe button:hover i{box-shadow:0 0 0 2px var(--ink)}.t-reihe [aria-pressed=true] i{box-shadow:0 0 0 4px var(--ink)}.t-reihe [aria-pressed=true] span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .t-text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px clamp(32px,6vw,120px);margin-top:clamp(32px,3.4vw,64px)}.t-text h3{font:400 clamp(36px,4vw,72px)/1 var(--display);margin-bottom:12px}.t-text p{font-size:clamp(18px,1.4vw,24px);max-width:24em}.t-text dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px;margin:0}.t-text dd{margin:4px 0 0;font-weight:600;font-size:18px}
