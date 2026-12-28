@@ -15,6 +15,7 @@
       el("span", { class: "k-go" }, book ? `${S.worte.termin} buchen` : "Anfragen")));
     const groups = [...new Set(S.services.map(s => s.group || ""))];
     root.replaceChildren(...groups.flatMap(g => [groups.length > 1 ? el("h2", null, g || "Weitere") : "", el("ul", { class: "k-prices" }, S.services.filter(s => (s.group || "") === g).map(row))]).filter(Boolean));
+    document.dispatchEvent(new CustomEvent("kern:preise", { detail: S }));
   }
   start();
 })();

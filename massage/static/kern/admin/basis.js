@@ -1,5 +1,5 @@
 /* Verwaltung: Stand, Server und Bausteine, die alle Bereiche benutzen. */
-import { badge, render, warn } from "./rahmen.js?e125699853";
+import { badge, render, warn } from "./rahmen.js?117bbd75d7";
 
 const { el, hm, long, dur, euro } = K;
 const $ = id => document.getElementById(id);

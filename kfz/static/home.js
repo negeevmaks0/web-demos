@@ -57,6 +57,10 @@ function bar() { const r = $("go").getBoundingClientRect(); document.body.classL
 /* Ohne WebGL2 zeigt die Seite fertige Bilder statt der Bühne */
 function photo() { R = null; root.classList.add("foto"); setPin(); }
 function begin() {
+  R = { draw() {}, letter() {} }; setPin(); size(); P = want(); if (pin) texts(); bar(); /* Texte laufen schon, das Rad kommt gleich */
+  rad.vorab(cv, zeigen);
+}
+function zeigen() {
   R = rad(cv);
   if (!R || R.broken) return photo();
   cv.addEventListener("webglcontextlost", photo);

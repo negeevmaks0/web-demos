@@ -1,6 +1,6 @@
 /* Übersicht: der Tag auf einen Blick. Nur mit Modus "termin". Dialoge öffnet admin_termin (window.AdminTermin). */
-import { $, D, btn, call, el, empty, euro, head, hm, itemNames, list, long, telLink } from "./basis.js?e125699853";
-import { newBookings, termin } from "./rahmen.js?e125699853";
+import { $, D, btn, call, el, empty, euro, head, hm, itemNames, list, long, telLink } from "./basis.js?117bbd75d7";
+import { newBookings, termin } from "./rahmen.js?117bbd75d7";
 
 const plus = (d, n) => { const x = K.date(d); x.setDate(x.getDate() + n); return K.key(x); };
 const LATE = 28, MANY = 6;

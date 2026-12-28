@@ -1,0 +1,1 @@
+window.KBEISPIELE={"namen":["Sabine Krämer","Tobias Lenz","Aylin Demir","Jörg Hartmann","Melanie Vogt","Peter Schuster","Nadine Beck","Mehmet Yildiz","Claudia Roth-Weber","Stefan Pohl","Lea Brandner","Uwe Dietz","Katja Sommer","Daniel Fuchs","Ines Marquardt","Rolf Jansen","Svenja Kuhn","Oleg Martens"],"dichte":88};

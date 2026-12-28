@@ -1,0 +1,20 @@
+/* Bereich Website: Aktion und Fotos */
+.ws-aktion,.ws-fotos{margin-bottom:16px}
+.ws-zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px clamp(24px,4vw,64px);align-items:start}
+.ws-h3{margin:0;font-size:17px;font-weight:600;line-height:1.3}
+.ws-vorschau{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 24px;margin-top:12px;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow-wrap:anywhere}
+.ws-vorschau>div{flex:1 1 220px;min-width:0}
+.ws-vorschau.ws-aus{opacity:.55}
+.ws-titel{font-size:21px;font-weight:600;line-height:1.25}
+.ws-titel+p{margin-top:6px}
+.ws-bis{margin-top:6px;color:var(--mut)}
+.ws-knopf{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:10px;background:var(--ink);color:var(--card);font-weight:600}
+.ws-stand{margin-top:8px;color:var(--mut);font-size:15px}
+.ws-hinweis{margin:0 0 16px;color:var(--mut)}
+.ws-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:24px 16px;margin:0;padding:0;list-style:none}
+.ws-kachel{display:flex;flex-direction:column;min-width:0}
+.ws-kachel .acts{margin-top:auto;padding-top:12px}
+.ws-kachel .ws-stand:empty{display:none}
+.ws-bild{display:grid;place-items:center;aspect-ratio:3/2;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mut);overflow:hidden}
+.ws-bild img{display:block;width:100%;height:100%;object-fit:cover}
+@media (max-width:860px){.ws-liste{grid-template-columns:repeat(2,minmax(0,1fr))}.ws-kachel .sec{width:100%;padding:0 6px}.ws-zwei{grid-template-columns:minmax(0,1fr)}.ws-vorschau{padding:20px 16px}}

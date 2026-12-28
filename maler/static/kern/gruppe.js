@@ -4,7 +4,7 @@
   const { el, hm, long } = K, root = K.root();
   if (!root) return;
   const q = new URLSearchParams(location.search), keys = K.keyer();
-  let S, ui, offer = null, slot = null;
+  let S, ui, offer = null, slot = null, alle = false;
 
   async function start() {
     root.replaceChildren(K.skeleton(4));
@@ -19,7 +19,7 @@
   function build() {
     const u = ui = {};
     u.offers = el("fieldset", { class: "k-set" }, el("legend", null, "1. Angebot"), S.offers.map(o => el("label", { class: "k-svc" },
-      el("input", { type: "radio", name: "k-offer", checked: o === offer, onchange: () => { offer = o; slot = null; render(); } }),
+      el("input", { type: "radio", name: "k-offer", checked: o === offer, onchange: () => { offer = o; slot = null; alle = false; render(); } }),
       el("span", { class: "k-svc-name" }, o.name), el("span", { class: "k-svc-price" }, K.euro(o.price) + " pro Person"),
       el("span", { class: "k-note" }, [o.text, K.dur(o.minutes), `${o.min} bis ${o.max} Personen`].filter(Boolean).join(", ")))));
     u.dates = el("div", { class: "k-chips k-dates", role: "group", "aria-label": "Termin wählen" });
@@ -47,8 +47,11 @@
     if (slot && !free.some(d => d.date === slot.date && d.start === slot.start)) slot = null;
     if (!slot && q.get("d")) slot = free.find(d => d.date === q.get("d") && (!q.has("t") || d.start === +q.get("t"))) || null;
     const a = document.activeElement, keep = a && a.dataset && a.dataset.f;
-    ui.dates.replaceChildren(...list.map(d => el("button", { type: "button", "data-f": d.date + "-" + d.start, disabled: d.left < offer.min, "aria-pressed": String(d === slot), onclick: () => { slot = d; render(); } },
+    // Lange Listen kürzen, sonst steht das Formular am Telefon weit unten
+    const kurz = !alle && list.length > 10 && list.indexOf(slot) < 8;
+    ui.dates.replaceChildren(...(kurz ? list.slice(0, 8) : list).map(d => el("button", { type: "button", "data-f": d.date + "-" + d.start, disabled: d.left < offer.min, "aria-pressed": String(d === slot), onclick: () => { slot = d; render(); } },
       el("b", null, long(d)), el("span", null, `${hm(d.start)} Uhr, ${d.left < offer.min ? "ausgebucht" : "noch " + d.left + " Plätze"}`))));
+    if (kurz) ui.dates.append(el("button", { type: "button", class: "k-mehr", onclick: () => { alle = true; render(); const b = ui.dates.children[8]; if (b) b.focus({ preventScroll: true }); } }, `${list.length - 8} weitere Termine zeigen`));
     ui.hint.textContent = free.length ? "" : "Für dieses Angebot ist gerade kein Termin frei. Bitte wählen Sie ein anderes oder ";
     ui.help.replaceChildren(...(free.length ? [] : [K.mailUs("schreiben Sie uns"), "."]));
     const max = slot ? Math.min(offer.max, slot.left) : offer.max, p = ui.people.input;

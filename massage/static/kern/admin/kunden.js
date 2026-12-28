@@ -1,6 +1,6 @@
 /* Kunden: Liste aus den Terminen, darunter Auskunft und Löschung */
-import { $, D, action, ask, btn, call, el, empty, errorLine, euro, has, head, input, label, list, long, need, pull } from "./basis.js?e125699853";
-import { act, byStart, live, past } from "./uebersicht.js?e125699853";
+import { $, D, action, ask, btn, call, el, empty, errorLine, euro, has, head, input, label, list, long, need, pull } from "./basis.js?117bbd75d7";
+import { act, byStart, live, past } from "./uebersicht.js?117bbd75d7";
 
 const MONTHS = 24, MANY = 60;
 let found = null, query = "", people = null, wish = "", all = false;

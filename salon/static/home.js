@@ -4,7 +4,7 @@ const look=[...TONES[from][3],...TONES[from][4]]; /* gerade sichtbare Seitenfarb
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let cv=$("hair"),HAIR=hairGL(cv);
 if(HAIR&&HAIR.broken){const c=cv.cloneNode();cv.replaceWith(c);cv=c;HAIR=null}
-const cx=HAIR?null:cv.getContext("2d"),N=26,small=()=>innerWidth<=860;
+const cx=HAIR?null:cv.getContext("2d"),N=26,small=()=>innerWidth<900;
 const S=Array.from({length:small()?380:600},()=>({t:rnd(),j:rnd()-.5,k:rnd()-.5,l:rnd(),w:.6+rnd()*1.9,e:rnd()})).sort((a,b)=>a.l*.4+a.e*.6-b.l*.4-b.e*.6);
 const cl=v=>v<0?0:v>1?1:v,ramp=(a,b)=>{const v=cl((P-a)/(b-a));return v*v*(3-2*v)};
 /* zwei weich verbundene Bézierkurven als Punktliste */
@@ -81,51 +81,49 @@ function step(ts){
   if(dirty||more){if(paint(ease))more=true;if(story.getBoundingClientRect().bottom>0)draw();if(pin)texts();dirty=more;bar()}
   raf=more?requestAnimationFrame(step):0;if(!more)last=0}
 function kick(){if(!raf)raf=requestAnimationFrame(step)}
-/* Preise kommen vom Server. Ohne Antwort bleiben die Sätze ohne Preis. */
-const dye=()=>SERVICES.find(s=>s.tone),from3=()=>svc(3)?`Ab ${svc(3).price} €.`:"";
+/* Preise kommen aus dem Stand des Servers. Die Szenen suchen Leistungen über den Schlüssel aus firma.toml.
+   Fehlt eine Leistung, bleibt der Satz ohne Preis. */
+let ST=null;
+const svc=k=>ST&&ST.services.find(s=>s.key===k),cost=s=>K.price(s).replace(/^a/,"A"),
+  cheap=(...k)=>{const l=k.map(svc).filter(s=>s&&s.price_type!=="anfrage").sort((a,b)=>a.price-b.price)[0];return l?` Ab\u00a0${K.euro(l.price)}.`:""};
 const shown=()=>pin?to:from;
 function sync(){
   const i=shown(),T=TONES[i];$("tname").textContent=TONES[from][0];
-  $("ftext").textContent=`Von ${TONES[from][0]} zu ${TONES[to][0]}: Wir beraten Sie und färben vom Ansatz bis in die Spitzen. ${from3()}`;
-  $("cname").textContent=T[0];$("ctext").textContent=T[5]+(dye()?` ${dye().name} ${dye().price} €, dauert ${dur(dye().min)}`:"");$("cgo").textContent=`${T[0]} buchen`;$("cgo").href=dye()?`termin.html?l=${dye().id}&ton=${i}`:"termin.html";accent(P>.42?to:from);
+  $("ftext").textContent=`Von ${TONES[from][0]} zu ${TONES[to][0]}: Wir beraten Sie und färben vom Ansatz bis in die Spitzen.${cheap("ansatz","farbe")}`;
+  const d=svc("farbe");$("cgo").textContent=`${T[0]} buchen`;$("cgo").href=d?`termin.html?l=${d.id}&f.ton=${T[0]}`:"termin.html";accent(P>.42?to:from);
   [...$("sw").children].forEach((b,j)=>b.setAttribute("aria-pressed",from===j));
-  [...$("locks").children].forEach((b,j)=>b.setAttribute("aria-pressed",i===j));dirty=true;kick()}
-function tone(i){if(i===from)return;sweep={o:from,t:0};from=i;to=TONES[i][2];sync()}
-function card(i){if(pin){to=i;if(from===i)from=TONES[i][2];$("locks").classList.add("set");sync()}else{$("locks").classList.add("set");tone(i)}}
+  dirty=true;kick()}
+function tone(i){LOOK.tone=i;if(i===from)return;sweep={o:from,t:0};from=i;to=TONES[i][2];sync()}
 TONES.forEach(([n,c],i)=>{
-  const make=(box,w,h,k,fn)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",n);b.style.setProperty("--lock",strand(i,w,h,k));b.onclick=()=>fn(i);$(box).append(b);return b};
-  make("sw",64,110,260,tone);
-  const b=make("locks",small()?64:200,small()?400:500,small()?300:700,card);b.style.setProperty("--o",[5,0,9,3,11,6][i]+"%");b.style.setProperty("--d",i*.07+"s")});
+  const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",n);b.style.setProperty("--lock",strand(i,64,110,260));b.onclick=()=>tone(i);$("sw").append(b)});
 setPin();shape();sync();
 addEventListener("scroll",kick,{passive:true});addEventListener("resize",()=>{setPin();sync();bar()});
-new ResizeObserver(()=>{shape();P=want();draw();if(pin)texts()}).observe(cv);
+new ResizeObserver(()=>{shape();P=want();draw();cv.classList.add("da");if(pin)texts()}).observe(cv);
 
-/* Beim Verlassen den sichtbaren Ton für die anderen Seiten merken */
-let acc=-1;
-addEventListener("pagehide",()=>{LOOK.tone=P>.42?to:from});
+/* Der Knopf unten gehört ans Ende der Seite: in der klebenden Bühne läge er unter den nächsten Abschnitten */
+const float=document.querySelector(".k-float");let acc=-1;if(float)document.body.append(float);
 
 /* Am Handy ist immer ein Weg zum Termin sichtbar */
 function bar(){
   const now=P>.42?to:from;if(now!==acc){acc=now;accent(now)}
-  const m=$("go").getBoundingClientRect(),gone=m.bottom<0||getComputedStyle(intro).visibility==="hidden"||pin&&+intro.style.opacity<.3,c=$("cgo").getBoundingClientRect();
-  $("bar").classList.toggle("on",gone&&!(c.top<innerHeight&&c.bottom>0))}
+  const m=$("go").getBoundingClientRect(),gone=m.bottom<0||getComputedStyle(intro).visibility==="hidden"||pin&&+intro.style.opacity<.3;
+  document.body.classList.toggle("s-bar",gone)}
 addEventListener("scroll",bar,{passive:true});
 
-/* Nächste freie Zeiten und Preise */
+/* Nächste freie Zeiten */
+const say=()=>{const k=svc("pflege");
+  $("stext").textContent="Kurz oder lang, immer mit Waschen und Styling."+cheap("schnitt-lang","schnitt-kurz");
+  $("ptext").textContent="Eine Kur für glattes, glänzendes Haar."+(k?` ${cost(k)}, dauert ${K.dur(k.min)}`:"")};
 async function prices(){
-  const wait=(id,n,h)=>$(id).replaceChildren(...Array.from({length:n},()=>el($(id).tagName==="UL"?"li":"div",{class:"skel",style:`height:${h}px`})));wait("next",3,88);wait("plist",4,56);
-  const say=()=>{const c=[1,2].map(svc).filter(Boolean).map(x=>x.price),k=svc(6);
-    $("stext").textContent="Kurz oder lang, immer mit Waschen und Styling."+(c.length?` Ab ${Math.min(...c)} €.`:"");
-    $("ptext").textContent="Eine Kur für glattes, glänzendes Haar."+(k?` ${k.price} €, dauert ${dur(k.min)}`:"")};say();
-  try{await load()}catch(e){$("plist").replaceChildren();$("next").replaceChildren(el("p",{},e.message),el("button",{type:"button",class:"text",onclick:prices},"Noch einmal laden"));return}
-  say();sync();const first=SERVICES[0];$("next").replaceChildren();
-  DAYS.slice(0,6).map(d=>[d,slots(d,first.min)]).filter(x=>x[1].length).slice(0,3).forEach(([d,sl])=>{
-    const k=key(d),t=day(TODAY);t.setDate(t.getDate()+1);
+  const el=K.el;$("next").replaceChildren(K.skeleton(3));say();
+  try{ST=await K.load()}catch(e){return K.loadError($("next"),e,prices)}
+  say();sync();const first=ST.services[0];
+  if(!first){return $("next").replaceChildren(el("p",{},"Zurzeit kann online nichts gebucht werden."))}
+  const t=K.date(ST.today);t.setDate(t.getDate()+1);const next=K.key(t);
+  const free=ST.days.map(d=>[d.date,K.slots(d,[first.id])]).filter(x=>x[1].length).slice(0,3);
+  $("next").replaceChildren(...free.map(([k,sl])=>{
     const step=Math.max(1,Math.floor(sl.length/4)),some=sl.filter((_,i)=>i%step===0).slice(0,4);
-    $("next").append(el("div",{},el("h3",{},(k===TODAY?"Heute, ":k===key(t)?"Morgen, ":"")+long(d)),el("div",{class:"chips"},...some.map(m=>el("a",{href:`termin.html?l=${first.id}&d=${k}&t=${m}`},hm(m))))))});
-  $("plist").replaceChildren(...SERVICES.slice(0,4).map(x=>el("li",{},el("span",{},x.name),el("span",{},x.price+" €"))))}
+    return el("div",{},el("h3",{},(k===ST.today?"Heute, ":k===next?"Morgen, ":"")+K.long(k)),el("div",{class:"k-chips"},some.map(m=>el("a",{href:`termin.html?l=${first.id}&d=${k}&t=${m}`},K.hm(m)))))}));
+  if(!free.length)$("next").replaceChildren(el("p",{},"In den nächsten Wochen ist online nichts frei. ",K.mailUs("Schreiben Sie uns"),"."));}
 prices();
 
-/* Die Strähnen fallen herab, wenn die Farbkarte ins Bild kommt */
-if(calm||!("IntersectionObserver"in window))$("locks").classList.add("in","set");
-else{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();$("locks").classList.add("in");setTimeout(()=>$("locks").classList.add("set"),1500)}},{threshold:.25});io.observe($("locks"))}

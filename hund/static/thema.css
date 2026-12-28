@@ -137,6 +137,7 @@ h3{font-size:18px;font-weight:600}
   .k-step h2{font-size:36px}.k-svc .k-svc-name,.k-svc .k-svc-price{font-size:28px}.k-days button{font-size:17px;padding:16px 0}.k-days b{font-size:36px}
   .k-sum,.k-ticket{padding:40px}.k-total{font-size:88px}
 }
+@media (min-width:900px) and (max-width:1399px){.k-logo{margin-right:auto}}
 @media (min-width:900px) and (max-width:1240px){.intro .safe{display:none}.k-head{gap:20px 28px}.k-nav{gap:4px 16px}.pick{gap:32px}}
 @media (min-width:900px) and (max-width:1199px){.k-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.k-cols>:first-child{grid-row:span 2}.k-cols>:nth-child(3){grid-column:2}.k-sum{position:static}}
 @media (max-width:899px){
@@ -155,7 +156,7 @@ h3{font-size:18px;font-weight:600}
   .k-prices{margin-top:24px}
   .k-prices a{grid-template-columns:minmax(0,1fr) auto 40px;gap:4px 16px;padding:16px 0}
   .k-prices .k-note{grid-column:1;grid-row:2;color:var(--soft);font-size:16px}
-  .k-prices .k-svc-price,.k-prices .k-go{grid-row:1/3}.k-prices .k-svc-price{grid-column:2}.k-prices .k-go{grid-column:3;width:40px;height:40px}
+  .k-prices .k-svc-name{grid-column:1/3}.k-prices .k-svc-price{grid-area:2/2;align-self:end;max-width:5em}.k-prices .k-go{grid-area:1/3/3/4;width:40px;height:40px}
   .k-page{padding-bottom:72px}
   .k-sum{position:static;padding:24px 20px;border-radius:8px}
   .k-ticket{padding:12px 20px}
@@ -391,3 +392,4 @@ h3{font-size:18px;font-weight:600}
 @media (min-width:1321px){.alle .k-tiles li:first-child{grid-column:span 2}.alle .k-tiles li:first-child img{aspect-ratio:3.06/1}}
 @media (min-width:900px) and (max-width:1320px){.alle .k-tiles li:first-child{grid-column:1/-1}.alle .k-tiles li:first-child img{aspect-ratio:3/1}}
 @media (min-width:900px){.k-foot-big{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,1.3fr);gap:40px clamp(32px,5vw,96px)}.k-foot-big nav ul{display:block;columns:2;column-gap:32px}.k-foot-big .k-legal{grid-column:1/-1}}
+@media (max-width:899px){.k-svc .k-svc-price{white-space:normal;max-width:5.5em}}

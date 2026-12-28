@@ -162,6 +162,7 @@ h3{font-size:18px;font-weight:600}
   .k-step h2{font-size:36px}.k-svc .k-svc-name,.k-svc .k-svc-price{font-size:28px}.k-days button{font-size:17px;padding:16px 0}.k-days b{font-size:36px}
   .k-sum,.k-ticket{padding:40px}.k-total{font-size:88px}
 }
+@media (min-width:900px) and (max-width:1399px){.k-logo{margin-right:auto}}
 @media (min-width:900px) and (max-width:1240px){.intro .safe{display:none}.k-head{gap:20px 28px}.k-nav{gap:4px 16px}.pick{gap:32px}}
 @media (min-width:900px) and (max-width:1199px){.k-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.k-cols>:first-child{grid-row:span 2}.k-cols>:nth-child(3){grid-column:2}.k-sum{position:static}}
 @media (max-width:899px){

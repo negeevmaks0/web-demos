@@ -68,8 +68,9 @@ function bar() {
 }
 
 function photo() { R = null; root.classList.add("foto"); setPin(); }
-function begin() {
-  R = tuch(cv); if (!R) return photo();
+async function begin() {
+  R = { draw() {}, streich() {} }; setPin(); size(); P = want(); if (pin) texts(); bar(); /* Texte laufen schon, das Tuch kommt gleich */
+  R = await tuch(cv); if (!R) return photo();
   cv.addEventListener("webglcontextlost", photo);
   setPin(); size(); P = want(); draw(); if (pin) texts(); dirty = false; cv.classList.add("da"); bar();
   new ResizeObserver(() => { if (!R) return; setPin(); size(); P = want(); draw(); if (pin) texts(); }).observe(cv);

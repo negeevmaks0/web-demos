@@ -56,10 +56,15 @@ void main(){
   /* Lampenschirm hängt von oben */
   if(nacht>0.){ vec2 q=lp; float yy=-q.y; float sr=yy<0.?.22:2.2+yy*1.05; float ms=(yy<0.?1.:st(9.2,9.,yy))*(1.-st(-weich,weich,abs(q.x)-sr)); vec3 sc=yy<0.?vec3(.08,.05,.05):vec3(.36,.07,.09)*(.55+.8*sqrt(max(1.-pow(q.x/max(sr,.1),2.),0.)))*(.6+.6*st(9.,2.,yy)); sc+=yy>8.2?vec3(1.,.72,.40)*.9:vec3(0.); c=mix(c,sc,ms*nacht*st(-kabel,-kabel*.35,yy)); }
   c=c/(1.+max(max(c.r,max(c.g,c.b))-.92,0.)*.7); o=vec4(c+(h1(gl_FragCoord.xy)-.5)/150.,1.); }`;
-  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); return x; };
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, "#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}")); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
-  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
-  gl.useProgram(pr); const U = {}; ["gr", "bl", "uhr", "nacht", "zeit", "da", "kabel"].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+  /* Die Grafikkarte übersetzt im Hintergrund, bis dahin steht das Startbild und die Seite bleibt bedienbar */
+  const neben = gl.getExtension("KHR_parallel_shader_compile"), U = {}; let steht = false, kaputt = false;
+  function bereit() {
+    if (steht || kaputt) return steht; if (neben && !gl.getProgramParameter(pr, neben.COMPLETION_STATUS_KHR)) return false;
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { kaputt = true; if (!gl.isContextLost()) console.warn(gl.getProgramInfoLog(pr)); return false; }
+    gl.useProgram(pr); ["gr", "bl", "uhr", "nacht", "zeit", "da", "kabel"].forEach(n => U[n] = gl.getUniformLocation(pr, n)); return steht = true;
+  }
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
   let uhr = 0, soll = 10.5, nacht = 0, was = 0, da = [1, 0, 0, 0], raf = 0, sicht = true, letzt = 0, pause = 0, lahm = 0, dichte = Math.min(devicePixelRatio || 1, 1.6);
   function draw(t) {
@@ -71,7 +76,7 @@ void main(){
     gl.viewport(0, 0, X, Y); gl.uniform2f(U.gr, X, Y); gl.uniform3f(U.bl, cm * dichte, (schmal ? w * .60 : w * .80) * dichte, theke * dichte); gl.uniform1f(U.uhr, uhr); gl.uniform1f(U.nacht, nacht); gl.uniform1f(U.zeit, calm ? 0 : t / 1000); gl.uniform4f(U.da, ...da); gl.uniform1f(U.kabel, schmal ? 9 : 400);
     gl.drawArrays(gl.TRIANGLES, 0, 3); return mehr;
   }
-  function lauf(t) { raf = 0; if (!sicht) return; if (t - letzt < pause) return kick(); const dt = t - letzt; letzt = t; const mehr = draw(t); if (mehr && dt > 45 && dt < 400 && ++lahm > 8 && dichte > .8) { dichte *= .75; lahm = 0; } pause = mehr ? 0 : 50; if (mehr || !calm) kick(); }
+  function lauf(t) { raf = 0; if (!bereit()) { if (!kaputt) setTimeout(kick, 80); return; } if (!sicht) return; if (t - letzt < pause) return kick(); const dt = t - letzt; letzt = t; const mehr = draw(t); if (mehr && dt > 45 && dt < 400 && ++lahm > 8 && dichte > .8) { dichte *= .75; lahm = 0; } pause = mehr ? 0 : 50; if (mehr || !calm) kick(); }
   const kick = () => { if (!raf) raf = requestAnimationFrame(lauf); };
   new IntersectionObserver(l => { sicht = l[0].isIntersecting; if (sicht) kick(); }).observe(cv); new ResizeObserver(() => { pause = 0; kick(); }).observe(cv);
   return { zeige(stunde, ding) { soll = stunde; was = ding; pause = 0; kick(); } };

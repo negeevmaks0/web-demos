@@ -1,5 +1,5 @@
 /* Ein Leinentuch mit drei festen Stellen. Je Stelle ein Wert von 1 (fest gezogen) bis 0 (glatt). Der Finger glättet, wo er streicht. */
-function tuch(cv) {
+async function tuch(cv) {
   const gl = cv.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
   if (!gl) return null;
   const VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
@@ -43,10 +43,13 @@ void main(){
   vec3 hv=normalize(L+vec3(0,0,1));col+=vec3(.2,.24,.18)*pow(max(0.,dot(n,hv)),22.)*.2*sh;
   col=col/(1.+col*.55);
   gl_FragColor=vec4(pow(col,vec3(1./2.2))+(hs(gl_FragCoord.xy)-.5)/200.,1.);}`;
-  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
   const pr = gl.createProgram();
-  try { gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); } catch (e) { console.warn(e); return null; }
-  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+  /* Die Grafikkarte übersetzt im Hintergrund, die Seite bleibt solange bedienbar */
+  const neben = gl.getExtension("KHR_parallel_shader_compile");
+  while (neben && !gl.isContextLost() && !gl.getProgramParameter(pr, neben.COMPLETION_STATUS_KHR)) await new Promise(r => setTimeout(r, 60));
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { if (!gl.isContextLost()) console.warn(gl.getProgramInfoLog(pr)); return null; }
   gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "a"); gl.vertexAttribPointer(gl.getAttribLocation(pr, "a"), 2, gl.FLOAT, false, 0, 0);

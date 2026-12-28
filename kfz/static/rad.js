@@ -264,17 +264,18 @@ void main(){
   const norm = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
   function look(e, t) { const z = norm(e.map((x, i) => x - t[i])), x = norm([z[2], 0, -z[0]]), y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]], d = a => -(a[0] * e[0] + a[1] * e[1] + a[2] * e[2]); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, d(x), d(y), d(z), 1]; }
 
-  return function (cv) {
-    const gl = cv.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
+  const kontext = cv => cv.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" }), LEER = "#version 300 es\nprecision mediump float;void main(){}", vorab = new Map();
+  const starten = (gl, vs, fs) => { const p = gl.createProgram(); for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); } gl.linkProgram(p); return p; };
+  function rad(cv) {
+    const gl = kontext(cv);
     if (!gl) return null;
     const prog = (vs, fs) => {
-      const p = gl.createProgram();
-      for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) console.warn(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
-      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+      const p = vorab.get(vs) || starten(gl, vs, fs); vorab.delete(vs);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { if (!gl.isContextLost()) console.warn(gl.getProgramInfoLog(p)); return null; }
       const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
       return { p, u };
     };
-    const main = prog(VS, FS), dark = prog(SVS, "#version 300 es\nprecision mediump float;void main(){}");
+    const main = prog(VS, FS), dark = prog(SVS, LEER);
     if (!main || !dark) return { broken: true };
     const load = m => { const a = gl.createVertexArray(); gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.v), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.i), gl.STATIC_DRAW); [[3, 0], [3, 12], [2, 24]].forEach(([n, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, o); }); return { a, n: m.i.length }; };
     const WALL = -2.3;
@@ -317,5 +318,12 @@ void main(){
       for (const p of parts) put(p, at(p.g));
     }
     return { draw, letter, lost: () => gl.isContextLost() };
+  }
+  /* Vorab auf der Grafikkarte übersetzen, ohne zu warten. Danach ruft es weiter() auf. Bis dahin bleibt die Seite bedienbar. */
+  rad.vorab = (cv, weiter) => {
+    const gl = kontext(cv), ext = gl && gl.getExtension("KHR_parallel_shader_compile"); if (!ext) return weiter();
+    const alle = [[VS, FS], [SVS, LEER]].map(([v, f]) => { const p = starten(gl, v, f); vorab.set(v, p); return p; });
+    (function schau() { if (gl.isContextLost() || alle.every(p => gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR))) weiter(); else setTimeout(schau, 60); })();
   };
+  return rad;
 })();

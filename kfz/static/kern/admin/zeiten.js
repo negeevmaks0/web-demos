@@ -1,6 +1,6 @@
 /* Öffnungszeiten und Schließtage */
-import { part } from "./rahmen.js?e125699853";
-import { D, WD, action, btn, el, erase, errorLine, head, hm, input, label, list, long, need, send } from "./basis.js?e125699853";
+import { part } from "./rahmen.js?117bbd75d7";
+import { D, WD, action, btn, el, erase, errorLine, head, hm, input, label, list, long, need, send } from "./basis.js?117bbd75d7";
 
 /* ---------- Öffnungszeiten, Pausen, Urlaub, Team ---------- */
 const spanText = spans => (spans || []).map(([a, b]) => hm(a) + "-" + hm(b)).join(", ");

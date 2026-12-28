@@ -1,5 +1,5 @@
 /* Website: Aktion auf der Startseite und Fotos der Leistungen */
-import { D, action, btn, call, el, errorLine, head, input, label, need, pull, send } from "./basis.js?a19d5f34a5";
+import { D, action, btn, call, el, errorLine, head, input, label, need, pull, send } from "./basis.js?25b7b19aed";
 
 const KB = 1024, SEITE = 1280, ZIEL = 250 * KB;
 const site = () => window.KWEBSITE || { knopf: "Termin buchen", kacheln: [] };

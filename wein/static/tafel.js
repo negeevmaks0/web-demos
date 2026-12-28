@@ -68,10 +68,15 @@ void main(){
   }
   float la=laub(p); vec3 so=mix(vec3(.70,.735,.75),vec3(1.07,1.035,.955),la); c*=so;
   vec2 v=gl_FragCoord.xy/gr-.5; c*=1.-.22*dot(v,v); c=pow(clamp(c,0.,1.),vec3(.96)); o=vec4(c+(h1(gl_FragCoord.xy)-.5)/160.,1.); }`;
-  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); return x; };
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, "#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}")); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
-  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
-  gl.useProgram(pr); const U = {}; ["gr", "bl", "hoch", "plaetze", "glas", "zeit", "wein"].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+  /* Die Grafikkarte übersetzt im Hintergrund, bis dahin steht das Startbild und die Seite bleibt bedienbar */
+  const neben = gl.getExtension("KHR_parallel_shader_compile"), U = {}; let steht = false, kaputt = false;
+  function bereit() {
+    if (steht || kaputt) return steht; if (neben && !gl.getProgramParameter(pr, neben.COMPLETION_STATUS_KHR)) return false;
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { kaputt = true; if (!gl.isContextLost()) console.warn(gl.getProgramInfoLog(pr)); return false; }
+    gl.useProgram(pr); ["gr", "bl", "hoch", "plaetze", "glas", "zeit", "wein"].forEach(n => U[n] = gl.getUniformLocation(pr, n)); return steht = true;
+  }
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, S = 52;
   let n = 0, soll = 0, zoom = 0, halb = 0, G = 4, F = new Float32Array(18), W = F.slice(), raf = 0, sicht = true, letzt = 0, dichte = Math.min(devicePixelRatio || 1, 1.6), lahm = 0;
   function draw(t) {
@@ -86,7 +91,7 @@ void main(){
   }
   let ruhig = 0;
   function lauf(t) {
-    raf = 0; if (!sicht) return; if (t - letzt < ruhig) return kick(); const dt = t - letzt; letzt = t; const mehr = draw(t);
+    raf = 0; if (!bereit()) { if (!kaputt) setTimeout(kick, 80); return; } if (!sicht) return; if (t - letzt < ruhig) return kick(); const dt = t - letzt; letzt = t; const mehr = draw(t);
     if (mehr && dt > 45 && dt < 400 && ++lahm > 8 && dichte > .8) { dichte *= .75; lahm = 0; }
     ruhig = mehr ? 0 : 60; if (mehr || !calm) kick();
   }

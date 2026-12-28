@@ -8,6 +8,10 @@
     document.querySelectorAll("[data-k-price]").forEach(e => {
       /* Preis der ersten, namensgebenden Arbeit. „ab“ auch dann, wenn sie die günstigste von mehreren ist. */
       const all = of(S, e.dataset.kPrice), main = S.services.find(s => s.key === e.dataset.kPrice.split(" ")[0]) || all[0];
+      if (main && "kAb" in e.dataset && all.length > 1) {
+        const fest = all.filter(s => s.price_type !== "anfrage" && s.price), min = Math.min(...fest.map(s => s.price));
+        if (fest.length) return void (e.textContent = (fest.every(s => s.price === min) ? "" : "ab\u00a0") + K.euro(min));
+      }
       e.textContent = !main ? "" : all.length > 1 && main.price_type === "fix" && all.every(s => s.price_type === "anfrage" || s.price >= main.price) ? "ab\u00a0" + K.euro(main.price) : K.price(main);
     });
   }

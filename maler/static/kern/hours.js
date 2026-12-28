@@ -5,7 +5,7 @@
   if (!table && !line) return;
   K.load().then(S => {
     const today = K.date(S.today), wd = today.getDay(), now = S.now;
-    const shut = (S.closed || []).some(c => c.from <= S.today && S.today <= c.to) || !!(S.days && !S.days.some(d => d.date === S.today));
+    const shut = (S.closed || []).some(c => c.from <= S.today && S.today <= c.to);
     const spans = shut ? [] : S.hours[wd] || [];
     if (table) table.replaceChildren(el("caption", { class: "k-sr" }, "Öffnungszeiten"), el("tbody", null, [1, 2, 3, 4, 5, 6, 0].map(i =>
       el("tr", { class: i === wd ? "k-now" : null }, el("th", { scope: "row" }, K.DN[i]),
