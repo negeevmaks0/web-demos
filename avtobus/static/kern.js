@@ -57,8 +57,8 @@
   /* ---------- Квиток ---------- */
   function karta(b, nr) {
     const [a, z] = enden(b), n = b.e + b.k + b.p, ort = (x, leer) => el("div", null, el("b", { class: x ? "" : "offen" }, x ? x.n : leer), el("small", null, x ? x.sub : ""));
-    return el("div", { class: "karta" }, el("div", { class: "karta-o" }, ort(a, "Звідки?"), el("span", { class: "strich", "aria-hidden": "true" }), ort(z, "Куди?")),
-      el("dl", null, [["Дата", b.datum ? datum(b.datum) + (b.flex ? ", ± день" : "") : "оберіть"], ["Час", b.zeit || "у відповіді"], ["Їдуть", n ? wer(b) : "вкажіть"], ["Ціна", b.preis || "у відповіді"]].map(([k, v]) => el("div", null, el("dt", null, k), el("dd", null, v)))),
+    return el("div", { class: "karta" }, nr && b.datum ? el("div", { class: "karta-j" }, el("div", null, el("small", null, `Виїзд, ${tag(b.datum)}`), el("b", null, datum(b.datum))), el("div", { class: b.zeit ? "" : "offen" }, b.zeit ? [el("small", null, "Час"), el("b", null, b.zeit)] : el("small", null, "Час надішлемо"))) : null, nr && b.platz ? el("p", { class: "karta-p" }, el("small", null, "Посадка"), el("b", null, b.platz)) : null, el("div", { class: "karta-o" }, ort(a, "Звідки?"), el("span", { class: "strich", "aria-hidden": "true" }), ort(z, "Куди?")),
+      el("dl", null, [["Дата", b.datum ? datum(b.datum) + (b.flex ? ", ± день" : "") : "оберіть"], ["Час", b.zeit || "у відповіді"], ["Їдуть", n ? wer(b) : "вкажіть"], ["Ціна", b.preis || "у відповіді"]].slice(nr && b.datum ? 2 : 0).map(([k, v]) => el("div", null, el("dt", null, k), el("dd", null, v)))),
       el("p", { class: "karta-u" }, nr ? `Заявка № ${nr}` : "Бронювання 0 €", el("span", null, "Оплата водієві")));
   }
 
