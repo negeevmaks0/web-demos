@@ -79,6 +79,10 @@ header nav a{display:inline-flex;align-items:center;min-height:48px;text-decorat
 .schau b,.werke h2{display:block;margin-top:16px;font:650 clamp(1.25rem,1.1rem + .6vw,1.75rem)/1.15 Bricolage,sans-serif;letter-spacing:-.01em}.schau span{display:block;margin-top:4px}.schau a:hover b,.werke a:hover h2{text-decoration:underline;text-underline-offset:.2em}
 .preis div{padding:20px 0;border-top:2px solid var(--tinte)}.preis dd,.summe{font-size:clamp(3rem,2rem + 4.4vw,7rem);font-weight:750;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.preis dd{margin-top:6px}
 .summe{margin-top:14px}.summe small{font-size:.3em;font-weight:500;letter-spacing:0}
+.neujahr,.aktion .normal{display:none}.aktion .neujahr{display:inline}.aktion p.neujahr{display:block}
+:is(.summe,.preis dd) s{display:block;margin-bottom:.15em;font-size:.4em;font-weight:500;letter-spacing:-.01em;text-decoration-thickness:.07em}.summe s{color:var(--leise)}
+.frist{margin-top:12px;font-weight:600;font-size:1.0625rem}.preis dd.zusatz{margin:0;font:inherit;letter-spacing:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .weg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px clamp(20px,3vw,56px);margin:clamp(36px,4vw,72px) 0 20px;counter-reset:n}
 .weg li,.stufen li{counter-increment:n}.weg li::before{content:counter(n);display:block;margin-bottom:12px;font:750 3.25rem/1 Bricolage,sans-serif;color:#2c6a5d}.weg p{margin-top:8px}
 
