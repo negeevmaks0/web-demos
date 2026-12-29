@@ -120,6 +120,8 @@ footer{background:var(--nacht2);color:#e4ece9}footer .innen{display:grid;grid-te
 @media(max-width:640px){thead{display:none}tbody tr{display:block;padding:14px 0;border-bottom:1px solid var(--linie)}tbody :is(th,td){display:block;padding:2px 0;border:0}td:before{content:attr(data-n) ": ";color:var(--leise)}.ruf .knopf{width:100%}.fenster-hof{--z:94vw}.zelle{padding-inline:2vw}.rahmen{border-radius:32px;padding:8px}.glas{border-radius:25px}.sitze svg{top:50%;height:84%}.klebt{min-height:460px}.buehne{height:520vh}
 .wand{min-height:270px;align-items:start}.tafel>p{margin-top:8px}.unten{margin-top:14px;gap:4px 18px}.unten .knopf{width:100%;margin-top:8px}.filter{width:100%}.filter button{flex:1;padding:0 6px}.punkte{display:none}.nah-plan,.karte{padding-inline:12px}.b4{--s:52px}.b4 .gang{width:30px}.b4 .reihe{grid-auto-columns:auto}.bus{padding-inline:14px}.andere div{grid-template-columns:1fr}.andere a{display:grid;grid-template-columns:120px 1fr;gap:0 16px;align-content:center}.andere img{grid-row:1/3;margin:0}.andere b{align-self:end}dl div{grid-template-columns:1fr;gap:0}footer .innen{grid-template-columns:1fr;padding-top:52px}.held .knopf,.reihe-k .knopf{width:100%}.knopf{padding-inline:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* Am Rechner nur die wichtigsten Punkte, im aufgeklappten Menü am Handy alle */
+.kopf:not(:has([aria-expanded=true])) .nur-m{display:none!important}
 
 /* ---------- Автобус з Віталієм ---------- */
 :root{--gruen:#1d6b4a}[hidden]{display:none!important}

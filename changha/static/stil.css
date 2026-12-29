@@ -59,3 +59,5 @@ main>.innen+.innen{padding-top:0}main>.seitenkopf+.innen{padding-top:48px}
 
 .sprachen{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}.sprachen>*{display:grid;place-items:center;min-width:38px;min-height:44px;padding:0!important}.sprachen b{font-weight:700}
 .kopf nav .sprachen>*{border:0!important;font-size:17px;line-height:1.2}.kopf nav .sprachen b{font-family:inherit}
+/* Am Rechner nur die wichtigsten Punkte, im aufgeklappten Menü am Handy alle */
+.kopf:not(:has([aria-expanded=true])) .nur-m{display:none!important}

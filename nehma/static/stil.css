@@ -137,3 +137,5 @@ footer{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:32px clamp(32px,6v
 @media (max-width:820px) and (max-height:700px){.satz p.klein{display:none}.satz h1,.satz h2{font-size:2.1rem}.satz{padding-top:72px}.tischplatz{max-width:300px;bottom:80px}}
 @media (orientation:landscape) and (max-height:560px){.buehne{min-height:0}.satz{padding-top:40px}.satz h1,.satz h2{font-size:1.9rem}.satz p{font-size:1rem;margin-top:8px}.satz .tun{margin-top:10px}.satz p.klein,.name{display:none}.worte{width:44vw}.tischplatz{width:min(44vw,110vh)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Am Rechner nur die wichtigsten Punkte, im aufgeklappten Menü am Handy alle */
+header:not(:has([aria-expanded=true])) .nur-m{display:none!important}
