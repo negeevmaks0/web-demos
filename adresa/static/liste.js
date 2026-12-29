@@ -1,0 +1,40 @@
+/* Wohnungslisten: Angebot mit Filtern, kurze Listen, Schnellfrage auf der Startseite, Grenze beim Jobcenter. */
+(() => {
+  "use strict";
+  const { el } = B, A = SEITE, t = A.t, q = new URLSearchParams(location.search);
+  const wieviel = n => B.D.lang === "de" ? `${n} ${n === 1 ? "Wohnung" : "Wohnungen"}` : `${n} ${B.wort(n, t("квартира", "квартира"), t("квартиры", "квартири"), t("квартир", "квартир"))}`;
+  document.querySelectorAll("[data-liste]").forEach(ul => {
+    const d = ul.dataset, zeig = () => { let l = A.offen(); if (d.liste === "aehnlich") { const w = A.finde(q.get("id")); l = l.filter(x => !w || x.id !== w.id).sort((a, b) => w ? Math.abs(A.warm(a) - A.warm(w)) - Math.abs(A.warm(b) - A.warm(w)) : 0); } else if (d.liste === "antrag") { const b = B.lesen().books.find(x => x.token === location.hash.slice(1)); l = b ? A.passend(A.frage(b)) : []; ul.closest("section").hidden = !l.length; } else if (d.liste === "neu") l.sort((a, b) => b.made - a.made); ul.replaceChildren(...l.slice(0, +d.max || 99).map(A.karte)); }; zeig(); addEventListener("storage", zeig); addEventListener("hashchange", zeig);
+  });
+  const filter = document.querySelector("#filter");
+  if (filter) {
+    const w = { z: +q.get("z") || 0, r: q.get("r") || "", max: +q.get("max") || 0, m: new Set((q.get("m") || "").split(",").filter(x => A.MERK[x])), merk: q.get("merk") === "1" }, ul = document.querySelector("#alle"), zahl = document.querySelector("#zahl");
+    const max = B.feld(t("Не дороже, € в месяц со всем", "Не дорожче, € на місяць з усім", "Höchstens, € warm im Monat"), { inputmode: "numeric", maxlength: 5, value: w.max || "", placeholder: "900" }); max.input.addEventListener("input", () => { max.input.value = max.input.value.replace(/\D/g, ""); w.max = +max.wert(); mal(); });
+    const passt = x => (!w.z || (w.z === 4 ? x.z >= 4 : x.z === w.z)) && (!w.r || A.region(x) === w.r) && (!w.max || A.warm(x) <= w.max) && [...w.m].every(m => x[m]) && (!w.merk || A.merkliste().includes(x.id));
+    const knopf = (text, an, fn) => el("button", { type: "button", "aria-pressed": String(an), onclick: e => { const g = e.currentTarget.parentNode, i = [...g.children].indexOf(e.currentTarget), n = [...filter.querySelectorAll(".wahl")].indexOf(g); fn(); mal(); filter.querySelectorAll(".wahl")[n]?.children[i]?.focus(); } }, text), gruppe = (n, l) => el("div", { class: "feld", role: "group", "aria-label": n }, el("p", { class: "titel-f" }, n), el("div", { class: "wahl" }, l)), teile = el("div", { class: "fi" }); const auf = el("button", { type: "button", class: "knopf leer fi-auf", "aria-expanded": "false", onclick: () => { auf.setAttribute("aria-expanded", String(filter.classList.toggle("offen"))); } }); filter.append(auf, teile); const platz = el("div", { class: "fi-p" }, max.wrap);
+    const leeren = () => { w.z = 0; w.r = ""; w.max = 0; w.m.clear(); w.merk = false; max.input.value = ""; mal(); };
+    function mal() {
+      const l = A.offen().filter(passt), n = A.merkliste().length;
+      teile.replaceChildren(gruppe(t("Комнат", "Кімнат", "Zimmer"), [1, 2, 3, 4].map(z => knopf(z === 4 ? t("4 и больше", "4 і більше", "4 und mehr") : z, w.z === z, () => { w.z = w.z === z ? 0 : z; }))), gruppe(t("Где", "Де", "Ort"), Object.entries(B.D.region).map(([k, v]) => knopf(A.T(v), w.r === k, () => { w.r = w.r === k ? "" : k; }))), gruppe(t("Что важно", "Що важливо", "Was zählt"), ["jc", "ebk", "tier", "balkon"].map(m => knopf(A.T(A.MERK[m]), w.m.has(m), () => { w.m.has(m) ? w.m.delete(m) : w.m.add(m); })).concat(n ? knopf(t(`Отложенные: ${n}`, `Відкладені: ${n}`, `Gemerkt: ${n}`), w.merk, () => { w.merk = !w.merk; }) : [])), platz);
+      const an = !!w.z + !!w.r + !!w.max + w.m.size + w.merk; auf.textContent = t("Выбрать условия", "Обрати умови", "Auswahl eingrenzen") + (an ? `: ${an}` : "");
+      zahl.textContent = l.length ? wieviel(l.length) : ""; ul.replaceChildren(...l.sort((a, b) => A.warm(a) - A.warm(b)).map(A.karte));
+      if (!l.length) ul.append(el("li", { class: "nichts" }, el("h2", null, t("Такой сейчас нет", "Такої зараз немає", "So eine ist gerade nicht da")), el("p", null, t("Уберите одно условие или оставьте анкету. Напишем, когда появится.", "Приберіть одну умову або залиште анкету. Напишемо, коли з’явиться.", "Lassen Sie eine Bedingung weg oder füllen Sie den Bogen aus. Wir schreiben, sobald etwas kommt.")), el("div", { class: "reihe-k" }, el("a", { class: "knopf", href: `anketa.html?${new URLSearchParams({ ...(w.z && { z: w.z }), ...(w.max && { max: w.max }), ...(w.r && { r: w.r }), ...(w.m.has("jc") && { jc: 1 }) })}` }, t("Оставить анкету", "Залишити анкету", "Bogen ausfüllen")), el("button", { type: "button", class: "knopf leer", onclick: leeren }, t("Показать всё", "Показати все", "Alle zeigen")))));
+      const u = new URLSearchParams({ ...(w.z && { z: w.z }), ...(w.r && { r: w.r }), ...(w.max && { max: w.max }), ...(w.m.size && { m: [...w.m].join() }), ...(w.merk && { merk: 1 }) }).toString(); history.replaceState(null, "", u ? "?" + u : location.pathname);
+    }
+    mal(); addEventListener("merk", () => { const f = document.activeElement?.getAttribute?.("aria-label"); mal(); if (f) [...document.querySelectorAll(".merk")].find(k => k.getAttribute("aria-label").split(": ")[1] === f.split(": ")[1])?.focus(); }); addEventListener("pageshow", e => e.persisted && mal());
+  }
+  const schnell = document.querySelector("#schnell");
+  if (schnell) {
+    let p = 2, jc = false; const max = B.feld(t("Сколько можно платить в месяц со всем, €", "Скільки можна платити на місяць з усім, €", "Was darf es warm im Monat kosten, €?"), { inputmode: "numeric", maxlength: 5, value: "900" }), aus = el("div", { class: "rat", "aria-live": "polite" });
+    const pers = B.wahl(t("Сколько вас?", "Скільки вас?", "Wie viele sind Sie?"), [[1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, t("5 и больше", "5 і більше", "5 und mehr")]], 2, v => { p = v; mal(); }), zahlt = B.wahl(t("Платит Jobcenter?", "Платить Jobcenter?", "Zahlt das Jobcenter?"), [[false, t("Нет", "Ні", "Nein")], [true, t("Да", "Так", "Ja")]], false, v => { jc = v; mal(); });
+    max.input.addEventListener("input", () => { max.input.value = max.input.value.replace(/\D/g, ""); mal(); });
+    function mal() { const l = A.passend({ p, max: +max.wert(), jc }); aus.replaceChildren(...[el("b", null, l.length ? wieviel(l.length) : t("Пока ничего", "Поки нічого", "Noch nichts")), el("p", null, l.length ? t("подходит вам прямо сейчас", "підходить вам просто зараз", "gerade passend für Sie") : t("но анкета останется у нас", "але анкета лишиться в нас", "aber Ihr Bogen bleibt bei uns")), l.length ? el("ul", { class: "mini" }, l.slice(0, 3).map(w => el("li", null, el("a", { href: "kvartira.html?id=" + w.id }, el("img", { src: A.foto(w.foto[0], 1), alt: "", width: 880, height: 660 }), el("span", null, el("b", null, A.eur(A.warm(w))), `${A.titel(w)}, ${A.ort(w)}`))))) : null, el("a", { class: "knopf", href: `anketa.html?p=${p}&max=${max.wert()}${jc ? "&jc=1" : ""}` }, t("Продолжить анкету", "Продовжити анкету", "Weiter im Bogen"))].filter(Boolean)); }
+    schnell.append(el("div", { class: "schnell-f" }, pers.wrap, max.wrap, zahlt.wrap), aus); mal();
+  }
+  const grenze = document.querySelector("#grenze");
+  if (grenze) {
+    const f = B.feld(t("Ваш предел Bruttokaltmiete, €", "Ваша межа Bruttokaltmiete, €", "Ihre Grenze für die Bruttokaltmiete, €"), { inputmode: "numeric", maxlength: 5, placeholder: "800" }), ul = el("ul", { class: "grenze", "aria-live": "polite" });
+    const mal = () => { const g = +f.wert(); ul.replaceChildren(...A.offen().filter(w => w.jc).sort((a, b) => a.kalt + a.nk - b.kalt - b.nk).map(w => { const s = w.kalt + w.nk; return el("li", { class: g ? s <= g ? "ja" : "nein" : "" }, el("a", { href: "kvartira.html?id=" + w.id }, `${A.titel(w)}, ${A.ort(w)}`), el("b", null, A.eur(s)), el("span", null, !g ? "" : s <= g ? t("проходит", "проходить", "passt") : t(`на ${s - g} € больше`, `на ${s - g} € більше`, `${s - g} € zu viel`))); })); };
+    f.input.addEventListener("input", () => { f.input.value = f.input.value.replace(/\D/g, ""); mal(); }); grenze.append(f.wrap, ul); mal();
+  }
+})();
