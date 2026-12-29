@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const D = window.DATEN, uk = D.lang === "uk", KEY = D.key;
-  const X = uk ? { frei: " необов’язково", mehr: "більше", weniger: "менше", vor: "Попередній місяць", nach: "Наступний місяць", MON: "січня лютого березня квітня травня червня липня серпня вересня жовтня листопада грудня", NOM: "Січень Лютий Березень Квітень Травень Червень Липень Серпень Вересень Жовтень Листопад Грудень", TAG: "неділя понеділок вівторок середа четвер п’ятниця субота", KURZ: "Пн Вт Ср Чт Пт Сб Нд" }
+  const X = D.lang === "de" ? { frei: " freiwillig", mehr: "mehr", weniger: "weniger", vor: "Voriger Monat", nach: "Nächster Monat", MON: "Januar Februar März April Mai Juni Juli August September Oktober November Dezember", NOM: "Januar Februar März April Mai Juni Juli August September Oktober November Dezember", TAG: "Sonntag Montag Dienstag Mittwoch Donnerstag Freitag Samstag", KURZ: "Mo Di Mi Do Fr Sa So" } : uk ? { frei: " необов’язково", mehr: "більше", weniger: "менше", vor: "Попередній місяць", nach: "Наступний місяць", MON: "січня лютого березня квітня травня червня липня серпня вересня жовтня листопада грудня", NOM: "Січень Лютий Березень Квітень Травень Червень Липень Серпень Вересень Жовтень Листопад Грудень", TAG: "неділя понеділок вівторок середа четвер п’ятниця субота", KURZ: "Пн Вт Ср Чт Пт Сб Нд" }
     : { frei: " необязательно", mehr: "больше", weniger: "меньше", vor: "Предыдущий месяц", nach: "Следующий месяц", MON: "января февраля марта апреля мая июня июля августа сентября октября ноября декабря", NOM: "Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь", TAG: "воскресенье понедельник вторник среда четверг пятница суббота", KURZ: "Пн Вт Ср Чт Пт Сб Вс" };
   for (const k of ["MON", "NOM", "TAG", "KURZ"]) X[k] = X[k].split(" ");
   const el = (tag, attr, ...kids) => {
@@ -19,7 +19,7 @@
   const day = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
   const plus = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return iso(d); };
   const today = () => iso(new Date());
-  const datum = s => `${day(s).getDate()} ${X.MON[day(s).getMonth()]}`, tag = s => X.TAG[day(s).getDay()];
+  const datum = s => `${day(s).getDate()}${D.lang === "de" ? "." : ""} ${X.MON[day(s).getMonth()]}`, tag = s => X.TAG[day(s).getDay()];
   const wort = (n, a, b, c) => { const z = n % 100, e = n % 10; return z > 10 && z < 20 || e === 0 || e > 4 ? c : e === 1 ? a : b; };
 
   /* ---------- Speicher im Browser ---------- */
