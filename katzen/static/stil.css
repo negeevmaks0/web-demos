@@ -123,3 +123,6 @@ fieldset{border:0;margin:0;padding:0;min-width:0}.berater fieldset{display:flex;
  footer .innen{grid-template-columns:minmax(0,1fr);gap:24px;padding-top:56px}}
 @media(max-width:560px){.eltern ul{grid-template-columns:minmax(0,1fr);gap:24px}.eltern li{display:grid;grid-template-columns:104px 1fr;gap:0 20px;align-content:center}.eltern img{grid-row:1/4;width:104px;margin:0}.eltern li p+p{margin-top:4px}.zwei{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.sprachen{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}.sprachen>*{display:grid;place-items:center;min-width:38px;min-height:44px;padding:0!important}.sprachen b{font-weight:700}
+.kopf nav .sprachen>*{border:0!important;font-size:17px;line-height:1.2}.kopf nav .sprachen b{font-family:inherit}

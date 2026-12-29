@@ -107,3 +107,6 @@ body{font-size:16px}.klebt{display:flex;flex-direction:column;background:var(--g
 .spalten p .weiter{display:inline}
 @media(max-width:480px){.zaehler.bilder li{grid-template-columns:52px minmax(0,1fr) 44px 28px 44px;gap:0 10px}.zaehler.bilder img{width:52px;height:60px}.zaehler.bilder button{width:44px}.zaehler.bilder span{font-size:15.5px;line-height:1.3;hyphens:auto;overflow-wrap:anywhere}.zwei{grid-template-columns:minmax(0,1fr)}.zwei .feld .leise:empty{display:none}.kopf .innen{gap:12px}.wort{font-size:18px}.logo svg{width:36px;height:32px}.liste-link{font-size:15px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+.sprachen{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}.sprachen>*{display:grid;place-items:center;min-width:38px;min-height:44px;padding:0!important}.sprachen b{font-weight:700}
+.kopf nav .sprachen>*{border:0!important;font-size:17px;line-height:1.2}.kopf nav .sprachen b{font-family:inherit}
