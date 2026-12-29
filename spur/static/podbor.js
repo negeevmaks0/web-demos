@@ -1,0 +1,9 @@
+/* Zwei Fragen, ein Vorschlag */
+(() => {
+  "use strict";
+  const { el, wahl } = B, { t, NAME, ORT } = SEITE, links = document.querySelector("[data-fragen]"), rat = document.querySelector(".rat");
+  const T = { odin: t("Говорите только вы, в своём темпе. С этого начинают чаще всего, даже если дело в отношениях.", "Es geht nur um Sie, in Ihrem Tempo. So beginnen die meisten, auch wenn es um eine Beziehung geht."), para: t("Приходите вместе. Каждый успевает договорить, и никто не ищет виноватого.", "Sie kommen gemeinsam. Beide können ausreden, und niemand sucht einen Schuldigen."), podrostok: t("Сначала коротко говорим со взрослым, потом подросток остаётся один. О чём рассказать дома, решаем вместе с ним.", "Zuerst sprechen wir kurz mit den Eltern, dann bleibt der oder die Jugendliche allein. Was zu Hause erzählt wird, klären wir gemeinsam."), gruppa: t("Перед группой встречаемся лично. Так понятно, подходит ли она вам сейчас.", "Vor der Gruppe treffen wir uns einzeln. So merken Sie, ob sie jetzt zu Ihnen passt.") };
+  const wer = wahl(t("Кто придёт?", "Wer kommt?"), [["odin", t("Я", "Ich")], ["para", t("Мы вдвоём", "Wir zu zweit")], ["podrostok", t("Мой ребёнок, от 13 лет", "Mein Kind, ab 13")], ["gruppa", t("Я, но хочу в группу", "Ich, aber in eine Gruppe")]], "odin", () => zeig()), wo = wahl(t("Где удобнее?", "Wo passt es besser?"), Object.entries(ORT), "kabinet", () => zeig());
+  function zeig() { const f = wer.wert(), o = wo.wert(); rat.replaceChildren(el("h3", null, `${NAME[f]}, ${ORT[o].toLowerCase()}`), el("p", null, T[f] + (o === "online" ? t(" Для видеозвонка нужны только тихая комната и наушники.", " Für das Videogespräch genügen ein ruhiger Raum und Kopfhörer.") : "")), el("a", { class: "knopf", href: `zapis.html?f=${f}&o=${o}` }, t("Выбрать день", "Tag wählen"))); }
+  links.append(wer.wrap, wo.wrap); rat.setAttribute("aria-live", "polite"); zeig();
+})();
