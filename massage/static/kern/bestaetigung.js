@@ -40,7 +40,7 @@
   function texts(b) {
     const off = b.status === "abgesagt", w = S.worte, hello = b.name ? b.name + ", " : "";
     if (kind === "termin") return off ? [`${w.termin} abgesagt`, `Der Eintrag am ${long(b.date)} um ${hm(b.start)} Uhr ist abgesagt.`]
-      : b.status === "gebucht" ? [`Gebucht: ${long(b.date)}, ${hm(b.start)} Uhr`, hello ? `${hello}wir freuen uns auf Sie.` : "Wir freuen uns auf Sie."]
+      : b.status === "gebucht" ? ["Gebucht", hello ? `${hello}wir freuen uns auf Sie.` : "Wir freuen uns auf Sie."]
         : [`${long(b.date)}, ${hm(b.start)} Uhr`, "Dieser Eintrag ist abgeschlossen."];
     if (kind === "anfrage") return off ? ["Anfrage zurückgezogen", "Wir melden uns nicht mehr dazu."]
       : b.status === "abgelehnt" ? ["Anfrage abgelehnt", "Diesen Auftrag können wir leider nicht annehmen."]
@@ -53,8 +53,18 @@
     if (kind === "hotel" && off) return ["Aufenthalt abgesagt", "Der Platz ist wieder frei."];
     if (off) return ["Anfrage abgesagt", "Die Plätze sind wieder frei."];
     if (b.status === "abgelehnt") return ["Leider nicht möglich", "Diesen Termin können wir nicht bestätigen. Bitte wählen Sie einen anderen."];
-    return b.status === "bestaetigt" ? [`Bestätigt: ${long(b.date)}`, hello + "Ihr Termin steht fest."]
+    return b.status === "bestaetigt" ? ["Bestätigt", hello + "Ihr Termin steht fest."]
       : ["Anfrage angekommen", hello + "wir prüfen den Termin und melden uns. Er ist noch nicht bestätigt."];
+  }
+
+  /* Was man unterwegs braucht, steht zuerst und groß: Tag, Uhrzeit, Ort */
+  const hasTime = b => kind !== "hotel" && !!b.date && b.start != null && !["abgesagt", "abgelehnt"].includes(b.status);
+  function first(b) {
+    const stay = kind === "hotel" && b.date && b.nights && !["abgesagt", "abgelehnt"].includes(b.status);
+    if (!hasTime(b) && !stay) return null;
+    const firm = b.site || S.firma, [tag, datum] = long(b.date).split(", ");
+    return el("div", { class: "k-jetzt" }, el("div", { class: "k-jetzt-o" }, el("div", null, el("small", null, stay ? "Bringen, " + tag : tag), el("b", null, datum)), el("div", { class: "k-jetzt-z" }, el("small", null, stay ? "Nächte" : S.dropoff && kind === "termin" ? "Abgabe" : "Uhrzeit"), el("b", null, stay ? b.nights : hm(b.start)))),
+      el("p", null, el("small", null, "Adresse"), el("strong", null, `${firm.strasse}, ${firm.plz} ${firm.ort}`)));
   }
 
   function rows(b) {
@@ -66,12 +76,12 @@
     else if (b.price != null && (kind === "gruppe" || kind === "hotel")) price = K.euro(b.price);
     return [
       ["Angebot", offer], [S.worte.leistung, (b.items || []).map(itemName).join(", ")], ["Beschreibung", kind === "anfrage" ? b.text : null],
-      ["Zimmer", b.room], ["Tier", b.animal], ["Bringen", kind === "hotel" ? long(b.date) : null], ["Abholen", b.to ? long(b.to) : null], ["Nächte", b.nights], ["Tiere", b.pets > 1 ? b.pets : null],
-      ["Datum", b.date && kind !== "hotel" ? long(b.date) : null], ["Uhrzeit", b.start != null ? `${hm(b.start)}${b.len && !(S.dropoff && kind === "termin") ? " bis " + hm(b.start + b.len) : ""} Uhr` : null],
+      ["Zimmer", b.room], ["Tier", b.animal], ["Bringen", kind === "hotel" && !first(b) ? long(b.date) : null], ["Abholen", b.to ? long(b.to) : null], ["Nächte", b.nights], ["Tiere", b.pets > 1 ? b.pets : null],
+      ["Datum", b.date && kind !== "hotel" && !hasTime(b) ? long(b.date) : null], ["Uhrzeit", b.start != null && !hasTime(b) ? `${hm(b.start)}${b.len && !(S.dropoff && kind === "termin") ? " bis " + hm(b.start + b.len) : ""} Uhr` : null],
       ["Dauer", b.len ? K.dur(b.len) : null], [S.worte.person || "Bei", S.worte.person ? teamName(b.team) : null], ["Personen", b.people],
       ["Wunschtag", b.wish_date ? long(b.wish_date) : null], ["Postleitzahl", b.plz], ["Fotos", b.photos || null], ...extra,
       ["Nachricht", kind === "gruppe" || kind === "hotel" ? b.text : null], ["Name", b.name], ["Telefon", b.tel], ["E-Mail", b.email],
-      ["Adresse", kind === "anfrage" ? null : address], ["Preis", price]
+      ["Adresse", kind === "anfrage" || first(b) ? null : address], ["Preis", price]
     ].filter(r => r[1] !== null && r[1] !== undefined && r[1] !== "");
   }
 
@@ -103,14 +113,18 @@
     const tooLate = !canCancel && !off && ["gebucht", "bestaetigt"].includes(b.status);
     const calendar = (kind === "termin" && b.status === "gebucht") || ((kind === "gruppe" || kind === "hotel") && b.status === "bestaetigt");
     const mail = b.email && b.mail === "gesendet" ? `Wir haben eine E-Mail an ${b.email} geschickt.` : b.email && ["fehler", "entfallen"].includes(b.mail) ? "Die E-Mail konnte nicht geschickt werden. Bitte speichern Sie diese Seite als Lesezeichen." : "";
+    /* Eine Hauptsache, darunter zwei gleich große Nebenwege */
+    const link = el("button", { type: "button", class: "k-btn", "aria-live": "polite", onclick: async () => {
+      let ok = true; try { await navigator.clipboard.writeText(location.href); } catch { ok = false; }
+      link.textContent = ok ? "Link kopiert" : "Bitte die Adresse oben im Browser kopieren"; setTimeout(() => { link.textContent = "Link kopieren"; }, 2500);
+    } }, "Link kopieren");
+    const write = K.mailUs("Nachricht schreiben"); write.className = "k-btn k-ghost";
+    const main = off ? el("a", { class: "k-btn", href: again[0] }, again[1]) : calendar ? el("button", { type: "button", class: "k-btn", onclick: () => ics(b) }, "In den Kalender") : canCancel && !accept ? link : null;
+    const taten = el("div", { class: "k-taten" }, main, canCancel ? el("div", null, write, cancel) : null);
     root.replaceChildren(...[
       el("div", { class: "k-ok" },
         el("div", null, el("h1", { tabindex: -1 }, h), el("p", { class: "k-lead", role: "status" }, sub), el("p", { role: "status" }, mail), offer),
-        el("div", { class: "k-ticket" }, el("dl", null, rows(b).map(([a, v]) => [el("dt", null, a), el("dd", null, String(v))])))),
-      el("div", { class: "k-row" },
-        calendar ? el("button", { type: "button", class: "k-btn", onclick: () => ics(b) }, "In den Kalender") : null,
-        canCancel ? cancel : null,
-        off ? el("a", { class: "k-btn", href: again[0] }, again[1]) : null),
+        el("div", null, first(b), taten, el("div", { class: "k-ticket" }, el("dl", null, rows(b).map(([a, v]) => [el("dt", null, a), el("dd", null, String(v))]))))),
       until ? el("p", { class: "k-help" }, `Online absagen geht bis ${until}.`) : null,
       tooLate ? el("p", { class: "k-help" }, "Online absagen geht nicht mehr. Bitte ", K.mailUs("schreiben Sie uns"), ".") : null,
       ask].filter(Boolean));
