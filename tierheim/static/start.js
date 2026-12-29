@@ -5,7 +5,7 @@
   let raf = 0, p = 0, letzte = 0, punkte = [];
   /* Die Leine wird für die echte Breite gezeichnet, damit sie nirgends verzerrt */
   function zeichnen() {
-    const B = innerWidth, H = gang.querySelector(".klebt").clientHeight, G = spur.scrollWidth, schmal = B < 900, y = schmal ? [.5, .55, .47, .54, .49] : [.9, .74, .93, .7, .88];
+    const B = innerWidth, H = gang.querySelector(".klebt").clientHeight, G = spur.scrollWidth, schmal = B < 900, y = schmal ? [.95, .91, .96, .9, .95] : [.93, .86, .95, .85, .93];
     leine.setAttribute("viewBox", `0 0 ${G} ${H}`); leine.style.width = G + "px";
     let d = `M${-20} ${H * y[0]}`; const n = 4, s = G / n;
     for (let i = 0; i < n; i++) d += ` C${s * (i + .4)} ${H * y[i]} ${s * (i + .55)} ${H * y[i + 1]} ${s * (i + 1)} ${H * y[i + 1]}`;

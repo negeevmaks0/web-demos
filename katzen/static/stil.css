@@ -28,16 +28,16 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 /* Das Bild wächst mit dem Kätzchen */
 .buehne{height:520vh;background:var(--grund);margin-top:-72px}
 .klebt{position:sticky;top:0;height:100svh;min-height:520px;overflow:hidden}
-.rahmen{position:absolute;z-index:1;left:0;top:0;width:34svh;height:34svh;overflow:hidden;border-radius:24px;background:#c9ced6;transform:translate(calc(72vw - 17svh),52svh);will-change:transform,width,height}
-.rahmen img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}.rahmen img+img{opacity:0}.rahmen img:last-child{object-position:76% 50%}
-.waage{position:absolute;z-index:2;left:0;top:0;width:min(420px,72vw);transform:translate(72vw,86svh) translateX(-50%);pointer-events:none}
-.waage i{display:block;height:12px;border-radius:6px 6px 3px 3px;background:linear-gradient(#fff,#b4bcc8)}
-.waage div{display:flex;justify-content:space-between;align-items:center;width:min(300px,56vw);margin:0 auto;padding:12px 20px;background:var(--tinte);border-radius:0 0 16px 16px;color:#fff}
-.waage b{font:600 26px/1 Onest,sans-serif;font-variant-numeric:tabular-nums;color:#ffb36b}.waage span{font-size:16px}
-.tafeln{position:absolute;z-index:3;left:max(var(--rand),calc(50% - 880px + var(--rand)));top:0;bottom:0;width:min(38vw,820px);display:grid;align-items:center}
-.tafel{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(20px);transition:opacity .3s,transform .3s,visibility .3s}.tafel.an{opacity:1;visibility:visible;transform:none}
-.tafel :is(h1,h2){font-size:clamp(38px,min(5.2vw,10.5svh),100px);line-height:1.03}.tafel p{margin-top:24px;font-size:clamp(19px,1.5vw,27px);line-height:1.45;max-width:27em}.tafel .knopf{margin-top:32px}
-@media(min-width:900px){.tafel:last-child p{max-width:17em}}
+.rahmen{position:absolute;inset:72px 0 0;z-index:1;overflow:hidden;background:#17101a}
+.rahmen img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:62% 50%;will-change:opacity,transform}.rahmen img:nth-child(3){object-position:62% 12%}.rahmen img+img{opacity:0}.rahmen i{position:absolute;inset:0;background:linear-gradient(90deg,#17101ae0,#17101a99 34%,#17101a00 62%)}
+.waage{position:absolute;z-index:2;right:max(var(--rand),calc(50% - 880px + var(--rand)));bottom:clamp(24px,5svh,56px);pointer-events:none}
+.waage div{display:flex;align-items:baseline;gap:18px;padding:12px 20px;background:#1d2633c7;border-radius:12px;color:#fff}
+
+.waage b{font:600 26px/1 Onest,sans-serif;font-variant-numeric:tabular-nums;color:#ffb36b}.waage .woche{padding:0;font-size:16px}
+.tafeln{position:absolute;z-index:3;left:max(var(--rand),calc(50% - 880px + var(--rand)));top:0;bottom:0;width:min(38vw,640px);display:grid;align-items:center}
+.tafel{grid-area:1/1;color:#fff;opacity:0;visibility:hidden;transform:translateY(20px);transition:opacity .3s,transform .3s,visibility .3s}.tafel.an{opacity:1;visibility:visible;transform:none}
+.tafel :is(h1,h2){font-size:clamp(38px,min(5.2vw,10.5svh),100px);line-height:1.03}.tafel p{margin-top:24px;font-size:clamp(19px,1.5vw,27px);line-height:1.45;max-width:21em}.tafel .knopf{margin-top:32px}
+@media(min-width:1181px){.kopf nav a.nur-m{display:none}}
 .fest{height:auto}.fest .klebt{position:relative}
 
 /* Kätzchen */
@@ -114,8 +114,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}.berater fieldset{display:flex;
 @media(min-width:1800px){body{font-size:20px}.kopf{height:84px}.knopf{min-height:62px}.leise{font-size:18px}}
 @media(max-width:1180px){.kopf nav{display:none;position:absolute;top:72px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px var(--rand) 28px;background:var(--hell);box-shadow:0 20px 30px #1d263326}.kopf nav.auf{display:flex}.kopf nav a:not(.knopf){padding:14px 0;border-bottom:1px solid var(--linie);font-size:19px}.kopf nav .knopf{margin-top:20px;min-height:54px}.menue{display:block}.eltern ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:899px){
- .buehne{height:460vh}.tafeln{left:var(--rand);right:var(--rand);width:auto;top:clamp(88px,12svh,112px);align-items:start}.tafel :is(h1,h2){font-size:min(10vw,5.6svh)}.tafel p{margin-top:12px;font-size:17px}.tafel .knopf{margin-top:16px;min-height:50px}
- .rahmen{width:30svh;height:30svh;transform:translate(calc(50vw - 15svh),57svh)}.waage{transform:translate(50vw,87svh) translateX(-50%)}.waage div{padding:9px 16px}.waage b{font-size:22px}
+ .buehne{height:460vh}.tafeln{left:var(--rand);right:var(--rand);width:auto;top:clamp(92px,12svh,116px);align-items:start}.tafel :is(h1,h2){font-size:min(10vw,5.4svh)}.tafel p{margin-top:12px;font-size:17px}.tafel .knopf{margin-top:16px;min-height:50px}
+ .rahmen img{top:18svh;height:calc(82svh - 72px);object-position:var(--m,64%) 50%;mask-image:linear-gradient(#0000,#000 20svh)}.rahmen img:nth-child(1){--m:73%}.rahmen img:nth-child(2){--m:76%}.rahmen img:nth-child(4){--m:66%}.rahmen i{background:linear-gradient(#17101a,#17101acc 30%,#17101a00 46%)}.waage b{font-size:22px}
  .katzen{grid-template-columns:minmax(0,1fr)}.katzen li,.katzen li:nth-child(-n+2){grid-column:auto}.filter{width:100%}
  .mitgift .innen,.fragen,.warte .innen,.besuch .innen,.portrait,.mehr{grid-template-columns:minmax(0,1fr)}.mitgift .innen{gap:0}.mitgift .innen>div:first-child{min-height:0;aspect-ratio:4/3}.mitgift .innen>div+div{padding:48px var(--rand) 56px}.mitgift dl div{grid-template-columns:1fr;gap:2px}
  .ablauf ol{grid-template-columns:minmax(0,1fr)}.ablauf li{display:grid;grid-template-columns:56px 1fr;padding-top:16px}.ablauf li:before{grid-row:1/3}.ablauf h3{margin:8px 0 6px}
