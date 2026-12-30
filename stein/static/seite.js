@@ -31,18 +31,18 @@
   /* ---------- Schaufenster ---------- */
   const schau = $("#schau");
   if (schau) {
-    const f = { stein: "", art: "", preis: "", herren: "" }, karten = $$(".karte", schau), voll = schau.classList.contains("voll"); let zeig = voll ? 99 : 12;
+    const f = { stein: "", art: "", preis: "", herren: "", silber: "", farbe: "" }, start = +schau.dataset.start || 12, karten = $$(".karte", schau), voll = schau.classList.contains("voll"); let zeig = voll ? 99 : start;
     for (const e of location.hash.slice(1).split("&")) { const [a, b] = e.split("="); if (a in f && b && /^[\w-]+$/.test(b)) f[a] = b; }
-    const passt = k => (!f.stein || k.dataset.stein === f.stein) && (!f.art || k.dataset.art === f.art) && (!f.herren || "herren" in k.dataset) && (!f.preis || (([a, b]) => k.dataset.preis > a && k.dataset.preis <= b)(f.preis.split("-").map(Number)));
+    const passt = k => (!f.stein || k.dataset.stein === f.stein) && (!f.art || k.dataset.art === f.art) && (!f.herren || "herren" in k.dataset) && (!f.silber || "silber" in k.dataset) && (!f.farbe || k.dataset.farbe === f.farbe) && (!f.preis || (([a, b]) => k.dataset.preis > a && k.dataset.preis <= b)(f.preis.split("-").map(Number)));
     const malen = () => {
       const l = karten.filter(passt); karten.forEach(k => { k.hidden = true; }); l.slice(0, zeig).forEach(k => { k.hidden = false; });
       $("#zahl").textContent = l.length === 1 ? t("eins") : t("stuecke", { n: l.length }); $("#leer").hidden = l.length > 0; $("#leeren").hidden = !Object.values(f).some(Boolean); const m = $("#mehr"); if (m) m.hidden = l.length <= zeig;
       $$("[data-perle]", schau).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.perle === f.stein))); $$("[data-f]", schau).forEach(b => b.setAttribute("aria-pressed", String(f[b.dataset.f] === b.dataset.w)));
-      schau.style.setProperty("--ton", f.stein ? D.stein[f.stein][1] : "transparent"); schau.classList.toggle("getoent", !!f.stein);
+      schau.style.setProperty("--ton", f.stein ? D.stein[f.stein][1] : f.farbe ? D.farben[f.farbe] : "transparent"); schau.classList.toggle("getoent", !!(f.stein || f.farbe));
     };
-    const um = (a, w) => { f[a] = f[a] === w ? "" : w; if (!voll) zeig = 12; malen(); if (voll) history.replaceState(null, "", "#" + Object.entries(f).filter(x => x[1]).map(x => x.join("=")).join("&")); };
-    schau.addEventListener("click", e => { const p = e.target.closest("[data-perle]"), k = e.target.closest("[data-f]"); if (p) um("stein", p.dataset.perle); else if (k) um(k.dataset.f, k.dataset.w); else if (e.target.id === "mehr") { zeig += 12; malen(); } else if (e.target.id === "leeren") { for (const a in f) f[a] = ""; malen(); if (voll) history.replaceState(null, "", location.pathname); } });
-    malen();
+    const um = (a, w) => { f[a] = f[a] === w ? "" : w; if (!voll) zeig = start; malen(); if (voll) history.replaceState(null, "", "#" + Object.entries(f).filter(x => x[1]).map(x => x.join("=")).join("&")); };
+    schau.addEventListener("click", e => { const p = e.target.closest("[data-perle]"), k = e.target.closest("[data-f]"); if (p) um("stein", p.dataset.perle); else if (k) { um(k.dataset.f, k.dataset.w); if (k.closest(".farben") && f.farbe) $("#treffer").scrollIntoView({ block: "start" }); } else if (e.target.id === "mehr") { zeig += start; malen(); } else if (e.target.id === "leeren") { for (const a in f) f[a] = ""; malen(); if (voll) history.replaceState(null, "", location.pathname); } });
+    malen(); if (voll) addEventListener("hashchange", () => location.reload());
   }
 
   /* ---------- Kleine Ringe ---------- */
@@ -88,11 +88,11 @@
 
   /* ---------- Schmuck finden ---------- */
   if ($("#finder")) {
-    const F = { blau: ["lapis"], gruen: ["malachit", "amazonit"], violett: ["amethyst"], rot: ["granat", "rosenquarz"], gelb: ["citrin", "bernstein", "karneol"], braun: ["tigerauge"], hell: ["mondstein"], dunkel: ["onyx", "labradorit"] }, A = { 44: "blau", 45: "dunkel", 46: "gelb" } /* Achate haben je Stück eine eigene Farbe */, w = { art: "", farbe: "", preis: "" }, karten = $$(".finder .karte");
+    const F = { blau: ["lapis"], gruen: ["malachit", "amazonit"], violett: ["amethyst"], rot: ["granat", "rosenquarz"], gelb: ["citrin", "bernstein", "karneol"], braun: ["tigerauge"], hell: ["mondstein"], dunkel: ["onyx", "labradorit"] }, w = { art: "", farbe: "", preis: "" }, karten = $$(".finder .karte");
     const l = { art: Object.entries(D.art), farbe: Object.keys(F).map(k => [k, t(k)]), preis: [["20", t("p1")], ["50", t("p2")], ["100", t("p3")]] };
     const malen = () => {
       $("#finder").replaceChildren(...[["art", "f1"], ["farbe", "f2"], ["preis", "f3"]].map(([k, h]) => el("fieldset", null, el("legend", null, t(h)), el("div", { class: "wahl" }, l[k].map(([v, x], i) => el("button", { type: "button", "aria-pressed": String(w[k] === v), onclick: () => { w[k] = w[k] === v ? "" : v; malen(); $$(`#finder fieldset`)[["art", "farbe", "preis"].indexOf(k)].querySelectorAll("button")[i].focus({ preventScroll: true }); } }, k === "farbe" ? el("img", { src: D.perlen.find(p => p[0] === F[v][0])[3], alt: "", width: 320, height: 320 }) : null, x))))));
-      const punkte = k => (!w.art || k.dataset.art === w.art) * 3 + (!w.farbe || (A[k.dataset.id] ? A[k.dataset.id] === w.farbe : F[w.farbe].includes(k.dataset.stein))) * 4 + (!w.preis || +k.dataset.preis <= +w.preis) * 2, frei = karten.filter(k => !k.classList.contains("aus")), s = frei.map(k => [punkte(k), k]).sort((a, b) => b[0] - a[0]), n = s.filter(x => x[0] === 9).length, z = n ? s.slice(0, Math.min(6, n)) : s.slice(0, 6);
+      const punkte = k => (!w.art || k.dataset.art === w.art) * 3 + (!w.farbe || k.dataset.farbe === w.farbe) * 4 + (!w.preis || +k.dataset.preis <= +w.preis) * 2, frei = karten.filter(k => !k.classList.contains("aus")), s = frei.map(k => [punkte(k), k]).sort((a, b) => b[0] - a[0]), n = s.filter(x => x[0] === 9).length, z = n ? s.slice(0, Math.min(6, n)) : s.slice(0, 6);
       karten.forEach(k => { k.hidden = true; }); z.forEach(([, k]) => { k.hidden = false; }); $("#fstand").textContent = n > 6 ? t("fst", { n }) : n ? t("fst2", { n }) : t("fst0");
     };
     malen();
