@@ -61,3 +61,5 @@ main>.innen+.innen{padding-top:0}main>.seitenkopf+.innen{padding-top:48px}
 .kopf nav .sprachen>*{border:0!important;font-size:17px;line-height:1.2}.kopf nav .sprachen b{font-family:inherit}
 /* Am Rechner nur die wichtigsten Punkte, im aufgeklappten Menü am Handy alle */
 .kopf:not(:has([aria-expanded=true])) .nur-m{display:none!important}
+/* Наведение: всё, что нажимается, отвечает на мышь */
+@media(hover:hover){.logo:hover,.k-logo:hover{opacity:.78}a[href]:not([class*=knopf],[class*=btn],[class*=logo],:has(img,svg,h3,div)):hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}:where(button:enabled:not([class*=knopf],[class*=btn],[aria-pressed=true])):hover{outline:2px solid currentColor;outline-offset:-2px}}

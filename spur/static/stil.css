@@ -92,3 +92,5 @@ h1,h2,h3{font-weight:560;letter-spacing:-.022em}h1{line-height:1.06}h3{font-size
 @media(max-width:1000px){.saetze li,.dt,.wahl-b,.methoden{grid-template-columns:minmax(0,1fr)}.fakten ul{grid-template-columns:1fr 1fr}.quittung{position:static}}
 @media(max-width:640px){.andere.vier div{grid-template-columns:1fr}.fakten ul{gap:22px 18px}.logo{font-size:19px;gap:9px}}
 @media(max-width:1180px){.kopf nav{background:#f8fafd;box-shadow:0 20px 30px #1c2b4533}.kopf nav a:not(.knopf){border-color:var(--linie)}}
+/* Наведение: всё, что нажимается, отвечает на мышь */
+@media(hover:hover){.logo:hover,.k-logo:hover{opacity:.78}a[href]:not([class*=knopf],[class*=btn],[class*=logo],:has(img,svg,h3,div)):hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}:where(button:enabled:not([class*=knopf],[class*=btn],[aria-pressed=true])):hover{outline:2px solid currentColor;outline-offset:-2px}}

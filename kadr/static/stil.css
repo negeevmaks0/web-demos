@@ -122,3 +122,5 @@ h1,h2,h3{font-weight:600;letter-spacing:-.01em}h3{font-size:21px}.logo{font-fami
 .fragen+.fragen{padding-top:0}.seite+.fragen{padding-top:0}
 @media(max-width:1000px){.quittung{position:static}}
 @media(min-width:1000px){.tafel:not(.schluss,.links){left:62%;max-width:min(36%,640px)}.verlauf{background:linear-gradient(#0c161100 50%,#0c1611c0 96%),linear-gradient(278deg,#0c1611d9 12%,#0c161100 52%)}.verlauf.links{background:linear-gradient(#0c161100 50%,#0c1611c0 96%),linear-gradient(62deg,#0c1611e6 8%,#0c161100 50%)}.tafel.links{max-width:min(40%,640px)}}
+/* Наведение: всё, что нажимается, отвечает на мышь */
+@media(hover:hover){.logo:hover,.k-logo:hover{opacity:.78}a[href]:not([class*=knopf],[class*=btn],[class*=logo],:has(img,svg,h3,div)):hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}:where(button:enabled:not([class*=knopf],[class*=btn],[aria-pressed=true])):hover{outline:2px solid currentColor;outline-offset:-2px}}

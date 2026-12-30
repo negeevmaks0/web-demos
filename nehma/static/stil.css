@@ -139,3 +139,5 @@ footer{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:32px clamp(32px,6v
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Am Rechner nur die wichtigsten Punkte, im aufgeklappten Menü am Handy alle */
 header:not(:has([aria-expanded=true])) .nur-m{display:none!important}
+/* Наведение: всё, что нажимается, отвечает на мышь */
+@media(hover:hover){.logo:hover,.k-logo:hover{opacity:.78}a[href]:not([class*=knopf],[class*=btn],[class*=logo],:has(img,svg,h3,div)):hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}:where(button:enabled:not([class*=knopf],[class*=btn],[aria-pressed=true])):hover{outline:2px solid currentColor;outline-offset:-2px}}

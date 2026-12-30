@@ -103,3 +103,5 @@ input[type=range]{accent-color:var(--akz);width:100%;min-height:44px;padding:0!i
 @media(max-width:1000px){.pr,.dt,.pg,.spis{grid-template-columns:minmax(0,1fr)}.pr-l{height:min(96vw,56svh)}.quittung{position:static}}
 @media(max-width:640px){.spysok{grid-template-columns:1fr}.streif .knopf{margin-left:0;width:100%}.tage-l span{font-size:15px}}
 #buch>.klein{margin-bottom:18px}
+/* Наведение: всё, что нажимается, отвечает на мышь */
+@media(hover:hover){.logo:hover,.k-logo:hover{opacity:.78}a[href]:not([class*=knopf],[class*=btn],[class*=logo],:has(img,svg,h3,div)):hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}:where(button:enabled:not([class*=knopf],[class*=btn],[aria-pressed=true])):hover{outline:2px solid currentColor;outline-offset:-2px}}

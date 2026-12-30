@@ -8,7 +8,7 @@
   const stadt = B.wahl("Где вы садитесь", staedte.map(s => [s, s, `${r.von[s][0] || "вечером"}, ${T.eur(r.von[s][1])}`]), eins ? staedte[0] : staedte.includes(gemerkt) ? gemerkt : "", s => { B.merk("stadt", s); malen(); });
   const zahl = (t, min, wert) => feld(t, { type: "number", inputmode: "numeric", min, max: 20, value: wert });
   const n = zahl("Сколько человек едет", 1, 1), k = r.kind ? zahl(`Из них дети до ${r.bis || 12} лет`, 0, 0) : null, opt = r.opt.map(o => zahl(o[0] + (o[1] ? `, ${T.eur(o[1])}` : ""), 0, 0));
-  const name = feld("Ваше имя", { maxlength: 60, autocomplete: "name" }), tel = feld("Телефон или ник в Telegram", { maxlength: 34, autocomplete: "tel", placeholder: "+49, @nik" }), text = feld("Что нам важно знать", { rows: 3, maxlength: 500 }, { art: "textarea", frei: true });
+  const name = feld("Ваше имя", { maxlength: 60, autocomplete: "name", value: (B.merk("ich") || [])[0] || "" }), tel = feld("Телефон или ник в Telegram", { maxlength: 34, autocomplete: "tel", placeholder: "+49, @nik", value: (B.merk("ich") || [])[1] || "" }), text = feld("Что нам важно знать", { rows: 3, maxlength: 500 }, { art: "textarea", frei: true });
   const kasse = el("div", { class: "kasse", "aria-live": "polite" }), int = (x, min, max) => Math.min(max, Math.max(min, Math.round(+x.input.value) || min));
   const stand = () => { const s = stadt.wert(), m = int(n, 1, 20); return { reise: r.id, abf: datum.wert(), stadt: s, n: m, k: k ? int(k, 0, m) : 0, opt: opt.map(o => int(o, 0, m)) }; };
   function malen() {
@@ -26,7 +26,8 @@
     const w = [datum, stadt].find(x => x.falsch); if (w) { w.fokus(); return; }
     const x = [name, tel].find(y => y.input.hasAttribute("aria-invalid")); if (x) { x.input.focus(); return; }
     const v = r.von[b.stadt];
-    location.href = "zayavka.html#" + B.buchen({ ...b, datum: T.einstieg(b.abf, v), zeit: v[0], summe: T.summe(b), name: name.wert(), tel: tel.wert(), text: text.wert() });
+    const token = B.buchen({ ...b, datum: T.einstieg(b.abf, v), zeit: v[0], summe: T.summe(b), name: name.wert(), tel: tel.wert(), text: text.wert() });
+    B.merk("ich", [name.wert(), tel.wert()]); B.merk("meine", [...(B.merk("meine") || []), token]); location.href = "zayavka.html#" + token;
   });
   malen();
 })();

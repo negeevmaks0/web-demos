@@ -282,3 +282,5 @@ html:not(.foto) :has(>canvas.da)>.k-sofort{visibility:hidden;transition:visibili
 .k-taten{display:grid;gap:10px}.k-taten:empty{display:none}.k-jetzt+.k-taten{margin-top:16px}.k-taten+.k-ticket{margin-top:28px}.k-taten .k-btn{width:100%;min-height:56px}.k-taten>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k-taten>div .k-btn{justify-content:center;min-height:50px;padding-inline:10px;text-align:center;line-height:1.2}.k-ok:has(.k-jetzt){align-items:start}
 @media (max-width:400px){.k-jetzt-o{padding:16px 14px 16px 18px}.k-jetzt-z{min-width:104px;padding-inline:12px}.k-jetzt p{padding-inline:18px}}
 @media print{.k-taten{display:none}}
+/* Наведение: всё, что нажимается, отвечает на мышь */
+@media(hover:hover){.logo:hover,.k-logo:hover{opacity:.78}a[href]:not([class*=knopf],[class*=btn],[class*=logo],:has(img,svg,h3,div)):hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}:where(button:enabled:not([class*=knopf],[class*=btn],[aria-pressed=true])):hover{outline:2px solid currentColor;outline-offset:-2px}}

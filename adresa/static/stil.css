@@ -112,3 +112,5 @@ h1,h2,h3{font-weight:580;letter-spacing:-.022em}h1{line-height:1.05}h3{font-size
 [data-liste]{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:1180px){[data-liste]{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){[data-liste]{grid-template-columns:minmax(0,1fr)}}@media(min-width:641px){[data-liste] .wk-u{flex-direction:column;align-items:start}}
 .fi-auf{display:none}@media(max-width:760px){.fi-auf{display:flex;width:100%;margin-top:24px}#filter:not(.offen) .fi{display:none}.fi{margin-top:12px}}
 .held:after{inset:0;background:linear-gradient(rgb(from var(--dunkel2) r g b/0) 12%,rgb(from var(--dunkel2) r g b/.72) 58%,rgb(from var(--dunkel2) r g b/.94) 92%)}
+/* Наведение: всё, что нажимается, отвечает на мышь */
+@media(hover:hover){.logo:hover,.k-logo:hover{opacity:.78}a[href]:not([class*=knopf],[class*=btn],[class*=logo],:has(img,svg,h3,div)):hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}:where(button:enabled:not([class*=knopf],[class*=btn],[aria-pressed=true])):hover{outline:2px solid currentColor;outline-offset:-2px}}
