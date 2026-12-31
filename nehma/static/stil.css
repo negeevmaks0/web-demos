@@ -148,3 +148,7 @@ section{padding-block:clamp(44px,6vw,112px)}.kurz .reihen{margin-top:clamp(16px,
 .gelb.kurz .preis dd:not(.zusatz){font-size:clamp(2.4rem,1.8rem + 2.6vw,5rem)}
 @media(max-width:820px){.schau{grid-template-columns:1fr 1fr}footer>nav{display:none}.kopf{min-height:0;padding-bottom:36px}.arten{gap:44px}.arten ul{display:none}}
 @media(max-width:620px){.werke{grid-template-columns:1fr 1fr;gap:24px 14px}.werke p{display:none}.werke h2{margin-top:10px;font-size:1.0625rem}.filter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--rand)*-1);padding-inline:var(--rand)}.filter button{flex:none}.gelb.kurz .preis{display:grid;grid-template-columns:1.2fr 1fr;gap:0 16px}.mehr div{padding:14px 0}}
+.preis dd small{font-size:.42em;font-weight:600;letter-spacing:0;white-space:nowrap}.summe small{font-size:.36em;font-weight:600}
+@media(max-width:620px){.gelb.kurz .preis dd small{display:inline}.gelb.kurz .preis dd:not(.zusatz){font-size:2.2rem}.gelb.kurz .preis{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.schau{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.werke{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.preis dd small,.summe small{margin-left:.35em}.preis dd small{font-size:.55em}
