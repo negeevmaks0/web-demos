@@ -87,3 +87,14 @@
   });
   neu();
 })();
+/* Kopf bleibt oben: über der Szene durchsichtig, danach mit Grund. Weiter: zum nächsten Bild, dann zum Inhalt */
+(() => {
+  const h = document.querySelector("header"), pin = document.getElementById("pin"), k = document.getElementById("weiterknopf");
+  const los = () => { h.classList.toggle("fest", scrollY > (pin ? pin.offsetHeight - innerHeight - 8 : 12)); if (k) k.classList.toggle("da", scrollY > innerHeight * .15); };
+  addEventListener("scroll", los, { passive: true }); addEventListener("resize", los); los();
+  if (!k) return;
+  k.addEventListener("click", () => {
+    const weg = pin.offsetHeight - innerHeight, p = scrollY / weg, art = matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth";
+    if (p < .8) scrollTo({ top: weg * .96, behavior: art }); else document.getElementById("weiter").scrollIntoView({ behavior: art });
+  });
+})();

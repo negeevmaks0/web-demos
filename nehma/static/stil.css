@@ -152,3 +152,8 @@ section{padding-block:clamp(44px,6vw,112px)}.kurz .reihen{margin-top:clamp(16px,
 @media(max-width:620px){.gelb.kurz .preis dd small{display:inline}.gelb.kurz .preis dd:not(.zusatz){font-size:2.2rem}.gelb.kurz .preis{grid-template-columns:1fr 1fr}}
 @media(max-width:820px){.schau{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.werke{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .preis dd small,.summe small{margin-left:.35em}.preis dd small{font-size:.55em}
+/* Logo und Menü bleiben beim Scrollen */
+header{position:fixed;transition:background-color .2s,padding .2s}header.fest{padding-block:6px;background:#17352f}header.fest.offen{background:#0f2420}[id]{scroll-margin-top:60px}.brief{top:84px}
+.weiter{position:absolute;z-index:4;left:50%;bottom:clamp(6px,2.2vh,26px);translate:-50% 0;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:8px 18px;border:0;border-radius:8px;background:none;color:#fff;font:600 1.0625rem Golos,sans-serif;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}.weiter.da{opacity:1;visibility:visible}.weiter:hover{background:#ffffff1f}
+@media(max-width:820px),(orientation:portrait){.weiter{left:calc(var(--rand) - 18px);translate:none}}
+@media(max-width:1240px){.offen nav{max-height:calc(100dvh - 60px);overflow-y:auto}}
