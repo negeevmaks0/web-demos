@@ -7,7 +7,7 @@
   const span = (r, d) => { if (!r.naechte) return B.datum(d); const e = ende(r, d); return B.day(d).getMonth() === B.day(e).getMonth() ? `с ${B.day(d).getDate()} по ${B.datum(e)}` : `с ${B.datum(d)} по ${B.datum(e)}`; };
   const tage = r => r.naechte ? `${r.naechte + 1} ${B.wort(r.naechte + 1, "день", "дня", "дней")} с дорогой` : "один день";
   const ab = r => Math.min(...Object.values(r.von).map(v => v[1])), bis = r => Math.max(...Object.values(r.von).map(v => v[1]));
-  const geld = (r, c) => r.op ? "цену пришлём" : eur(c), preis = r => r.op ? "цену пришлём" : (ab(r) < bis(r) ? "от " : "") + eur(ab(r)), zeit = v => v[0] || "время пришлём";
+  const geld = (r, c) => r.op ? "" : eur(c), preis = r => r.op ? "Узнать цену" : (ab(r) < bis(r) ? "от " : "") + eur(ab(r)), zeit = v => v[0] || "время пришлём";
   const einstieg = (d, v) => v[2] ? B.plus(d, 1) : d; /* посадка после полуночи: уже следующий день */
   const leute = n => `${n} ${B.wort(n, "человек", "человека", "человек")}`;
   const summe = b => { const r = reise(b.reise); return b.n * r.von[b.stadt][1] - b.k * r.kind + (b.opt || []).reduce((s, n, i) => s + n * r.opt[i][1], 0); };
@@ -15,7 +15,8 @@
   const naechste = () => R.flatMap(r => daten(r).map(d => ({ r, d }))).sort((a, b) => a.d.localeCompare(b.d));
   const nacht = b => { const v = reise(b.reise).von[b.stadt]; return v[2] ? `Это ночь с ${{ 1: "понедельника на вторник", 2: "вторника на среду", 3: "среды на четверг", 4: "четверга на пятницу", 5: "пятницы на субботу", 6: "субботы на воскресенье", 0: "воскресенья на понедельник" }[B.day(b.abf).getDay()]}.` : ""; };
   const titel = b => `${reise(b.reise).name}, ${span(reise(b.reise), b.abf)}`;
-  window.T = { R, eur, geld, reise, daten, span, tage, preis, zeit, einstieg, leute, summe, extras, naechste, kurztag, nacht, ende };
+  const offen = () => R.filter(r => r.wann && !daten(r).length).map(r => ({ r, d: "" }));
+  window.T = { offen, R, eur, geld, reise, daten, span, tage, preis, zeit, einstieg, leute, summe, extras, naechste, kurztag, nacht, ende };
 
   function listen(H) {
     let wo = null;
@@ -43,10 +44,10 @@
     },
     stand: { neu: ["Место записано за вами", "Мы проверим заявку и напишем, как оплатить и где стоит автобус."], ok: ["Вы едете", "Приходите за 15 минут до выезда. Место посадки ниже."], nein: ["На эту дату не получилось", "Посмотрите, пожалуйста, другие поездки."], ab: ["Заявка отменена", "Если планы снова изменятся, просто запишитесь ещё раз."] },
     jetzt: b => ({ zeit: "", wo: b.platz ? `${b.stadt}, ${b.platz}` : b.stadt }),
-    titel, zeilen: b => { const r = reise(b.reise); return [["Поездка", r.titel], ["Даты", span(r, b.abf)], ["Посадка", nacht(b)], ["Едут", leute(b.n) + (b.k ? `, из них детей ${b.k}` : "")], ...(extras(b).length ? [["Дополнительно", extras(b).join(". ")]] : []), ["Имя", b.name], ["Контакт", b.tel], [r.op ? "Цена" : "Всего", geld(r, b.summe)]]; },
+    titel, zeilen: b => { const r = reise(b.reise); return [["Поездка", r.titel], ["Даты", span(r, b.abf)], ["Посадка", nacht(b)], ["Едут", leute(b.n) + (b.k ? `, из них детей ${b.k}` : "")], ...(extras(b).length ? [["Дополнительно", extras(b).join(". ")]] : []), ["Имя", b.name], ["Контакт", b.tel], r.op ? ["Цена", "напишем вам в ответе"] : ["Всего", eur(b.summe)]]; },
     felder: b => [["zeit", "Время посадки", { type: "time", value: b.zeit }], ["platz", "Место посадки", { maxlength: 120, placeholder: "Например, автовокзал, платформа 3" }]],
-    kurz: b => [`${b.stadt}, ${b.zeit || "время не указано"}. ${leute(b.n)}${b.k ? `, детей ${b.k}` : ""}. ${geld(reise(b.reise), b.summe)}`, ...extras(b)],
-    antwort: b => `Здравствуйте, ${b.name}! Поездка «${reise(b.reise).name}», ${span(reise(b.reise), b.abf)}. Посадка: ${B.tag(b.datum)}, ${B.datum(b.datum)}, ${b.zeit || "время пришлём"}, ${b.stadt}${b.platz ? ", " + b.platz : ""}. ${leute(b.n)}, ${reise(b.reise).op ? "цену пришлём отдельно" : "всего " + eur(b.summe)}.`,
+    kurz: b => [`${b.stadt}, ${b.zeit || "время не указано"}. ${leute(b.n)}${b.k ? `, детей ${b.k}` : ""}. ${geld(reise(b.reise), b.summe) || "ждёт цену"}`, ...extras(b)],
+    antwort: b => `Здравствуйте, ${b.name}! Поездка «${reise(b.reise).name}», ${span(reise(b.reise), b.abf)}. Посадка: ${B.tag(b.datum)}, ${B.datum(b.datum)}, ${b.zeit || "время напишем"}, ${b.stadt}${b.platz ? ", " + b.platz : ""}. ${leute(b.n)}, ${reise(b.reise).op ? "цену напишем отдельно" : "всего " + eur(b.summe)}.`,
     reiter: H => ({ l: ["Списки", listen(H), () => 0] }),
   };
 })();

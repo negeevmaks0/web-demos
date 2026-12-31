@@ -103,7 +103,14 @@ fieldset{border:0;margin:0 0 8px;padding:0}legend{padding:0;font-weight:600;marg
 @media(max-width:640px){#monate{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--rand));padding:2px var(--rand);scrollbar-width:none}#monate button{flex:none}.kat-k{display:block}.kat-k .arten{margin-top:16px}#treffer{margin:14px 0 16px}}
 
 :root{--dunkel:#173a86;--dunkel2:#0c1f4d;--text:#14203c;--leise:#4d5a78;--papier:#f5f7fb;--linie:#cfd7e6;--akz:#ffd13d;--akz2:#ffdd6b;--akzt:#0c1f4d;--gruen:#17624a;--grau:#e4eaf5}
-.kopfbild>img{object-position:50% 72%}#mehr{margin-top:26px}#mehr[hidden]{display:none}.plan-z{padding-block:clamp(40px,5vw,80px)}
+.kopfbild>img{object-position:50% 72%}
 @media(max-width:640px){.kopfbild h1{font-size:31px}.katalog{padding-block:26px 40px}}
-@media(min-width:1200px){#spisok #touren.karten{grid-template-columns:repeat(4,minmax(0,1fr))}#touren.karten .t-preis b{font-size:20px!important}}
-@media(max-width:640px){footer .innen>div:nth-of-type(n+2){display:none}}
+.t-ziel i{display:block;font-style:normal;font-size:15px;color:var(--leise)}.katalog #touren.karten a{position:relative}
+.andere figure{margin:0}.wohin div,.waren div{grid-template-columns:repeat(4,minmax(0,1fr))!important}.wohin{padding-block:0 clamp(48px,6vw,96px)}
+@media(min-width:641px){#touren.karten .t-datum{position:absolute;left:12px;top:12px;padding:5px 12px;border-radius:8px;background:var(--akz);color:var(--akzt)}#touren.karten .t-datum b{font-weight:650}#touren.karten a:hover img{filter:brightness(1.05)}}
+@media(min-width:1100px){#spisok #touren.karten{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.wohin div,.waren div{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:640px){footer .innen>div:nth-of-type(n+2){display:none}.wohin div,.waren div{gap:20px 14px!important}.wohin a{display:block!important}.wohin b,.waren b{font-size:18px!important;line-height:1.25}.wohin img,.waren img{margin-bottom:10px!important}.t-ziel i{font-size:14px}.katalog #touren.karten a{padding:12px 0}.katalog #touren.karten img{width:104px}.yak,.andere,.fragen{padding-block:44px}}
+@media(min-width:641px){#touren.karten .t-datum{position:relative;left:auto;top:auto;grid-row:1!important;grid-column:1/3!important;z-index:1;justify-self:start;align-self:start;margin:12px}}
+.wohin div,.waren div{align-items:start}.wohin a,.waren figure{align-content:start}
+@media(max-width:640px){.yak,.andere,.fragen{padding-block:34px}.wohin{padding-block:0 34px}.katalog{padding-bottom:28px}}
