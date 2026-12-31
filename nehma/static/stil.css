@@ -47,7 +47,7 @@ header nav a{display:inline-flex;align-items:center;min-height:48px;text-decorat
 .lauf{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px clamp(28px,4vw,80px);align-items:center;margin-top:clamp(28px,3.4vw,60px)}.lauf .bild{border-radius:6px;box-shadow:0 18px 40px #14231f2b}
 .reihen{margin-top:clamp(28px,3.4vw,60px)}.reihen a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:4px clamp(20px,4vw,80px);align-items:baseline;padding:clamp(16px,1.6vw,30px) 0;border-top:1px solid var(--linie);text-decoration:none}.reihen b{font:700 clamp(2rem,1.3rem + 2.6vw,4.5rem)/1 Bricolage,sans-serif;font-stretch:85%;letter-spacing:-.025em}.reihen span{font-size:clamp(1.0625rem,1rem + .4vw,1.4rem)}.reihen a:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.14em}
 /* Startszene: die Karte wendet sich beim Scrollen und wird zur Website */
-.pin{height:640vh;background:var(--tisch)}
+.pin{height:230vh;background:var(--tisch)}
 .buehne,.kopf,.dunkel{background:var(--tisch) url(tisch.webp) center/cover;color:#fff}
 .buehne{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden}
 .worte{position:absolute;z-index:3;left:var(--rand);top:0;bottom:0;width:min(37vw,46rem)}
@@ -141,3 +141,10 @@ footer{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:32px clamp(32px,6v
 header:not(:has([aria-expanded=true])) .nur-m{display:none!important}
 /* Наведение: всё, что нажимается, отвечает на мышь */
 @media(hover:hover){.logo:hover,.k-logo:hover{opacity:.78}a[href]:not([class*=knopf],[class*=btn],[class*=logo],:has(img,svg,h3,div)):hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}:where(button:enabled:not([class*=knopf],[class*=btn],[aria-pressed=true])):hover{outline:2px solid currentColor;outline-offset:-2px}}
+
+/* 31.12: weniger scrollen */
+section{padding-block:clamp(44px,6vw,112px)}.kurz .reihen{margin-top:clamp(16px,2vw,36px)}.kurz .reihen a{padding:clamp(12px,1.2vw,22px) 0}.kurz .reihen b{font-size:clamp(1.5rem,1.1rem + 1.7vw,3.2rem)}
+.schau{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px clamp(14px,1.8vw,32px);margin-top:clamp(18px,2.4vw,44px)}.schau b{margin-top:10px;font-size:clamp(1.0625rem,1rem + .4vw,1.4rem)}#mehr{margin-top:32px}#mehr[hidden]{display:none}
+.gelb.kurz .preis dd:not(.zusatz){font-size:clamp(2.4rem,1.8rem + 2.6vw,5rem)}
+@media(max-width:820px){.schau{grid-template-columns:1fr 1fr}footer>nav{display:none}.kopf{min-height:0;padding-bottom:36px}.arten{gap:44px}.arten ul{display:none}}
+@media(max-width:620px){.werke{grid-template-columns:1fr 1fr;gap:24px 14px}.werke p{display:none}.werke h2{margin-top:10px;font-size:1.0625rem}.filter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--rand)*-1);padding-inline:var(--rand)}.filter button{flex:none}.gelb.kurz .preis{display:grid;grid-template-columns:1.2fr 1fr;gap:0 16px}.mehr div{padding:14px 0}}

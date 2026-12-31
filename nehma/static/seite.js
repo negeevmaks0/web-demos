@@ -18,11 +18,11 @@
   const los = () => {
     plan = 0;
     const p = Math.min(1, Math.max(0, -pin.getBoundingClientRect().top / (pin.offsetHeight - innerHeight)));
-    let f = rampe(p, .04, .19), h = Math.max(rampe(p, .4, .47) * (1 - rampe(p, .55, .6)), rampe(p, .88, .94));
+    let f = rampe(p, .05, .36), h = Math.max(rampe(p, .38, .48) * (1 - rampe(p, .58, .65)), rampe(p, .84, .94));
     if (ruhig) { f = Math.round(f); h = Math.round(h); }
     b.style.setProperty("--f", f.toFixed(4)); b.style.setProperty("--h", h.toFixed(4)); b.style.setProperty("--b", Math.sin(f * Math.PI).toFixed(4));
-    const s = p < .11 ? 0 : p < .39 ? 1 : p < .57 ? 2 : p < .7 ? 3 : 4, i = p < .25 ? 0 : p < .32 ? 1 : p < .39 ? 2 : p < .57 ? 0 : p < .7 ? 3 : 4;
-    zeilen.forEach((z, n) => z.classList.toggle("leer", p < .73 + n * .018)); handy.classList.toggle("bot", p > .7);
+    const s = p < .18 ? 0 : p < .65 ? 1 : 2, i = p < .65 ? 0 : 1;
+    zeilen.forEach((z, n) => z.classList.toggle("leer", p < .67 + n * .025)); handy.classList.toggle("bot", p > .66);
     saetze.forEach((e, n) => e.classList.toggle("an", n === s));
     bilder.forEach((e, n) => e.classList.toggle("an", n === i));
     handy.classList.toggle("da", h > .001); feld.classList.toggle("weg", f > .15);
@@ -45,15 +45,19 @@
     }, ruhig ? 0 : 350 + n * 420));
   });
 })();
-/* Beispiele filtern: nichts gewählt heißt alles, zweiter Tipp hebt auf */
+/* Beispiele: zuerst sechs, auf Wunsch alle. Filter: zweiter Tipp hebt auf */
 (() => {
-  const k = [...document.querySelectorAll(".filter button")], w = [...document.querySelectorAll(".werke li")], s = document.getElementById("stand");
-  k.forEach(b => b.addEventListener("click", () => {
-    const an = b.getAttribute("aria-pressed") !== "true";
-    k.forEach(x => x.setAttribute("aria-pressed", String(x === b && an)));
-    w.forEach(l => { l.hidden = an && !l.dataset.a.split(" ").includes(b.dataset.f); });
-    s.textContent = an ? `${w.filter(l => !l.hidden).length} von ${w.length} Arbeiten` : "";
-  }));
+  const k = [...document.querySelectorAll(".filter button")], w = [...document.querySelectorAll(".werke li")], s = document.getElementById("stand"), m = document.getElementById("mehr");
+  if (!m) return;
+  let alle = false;
+  const zeig = () => {
+    const f = k.find(x => x.getAttribute("aria-pressed") === "true");
+    w.forEach((l, n) => { l.hidden = f ? !l.dataset.a.split(" ").includes(f.dataset.f) : !alle && n > 5; });
+    m.hidden = Boolean(f) || alle; s.textContent = f ? `${w.filter(l => !l.hidden).length} von ${w.length} Arbeiten` : "";
+  };
+  k.forEach(b => b.addEventListener("click", () => { const an = b.getAttribute("aria-pressed") !== "true"; k.forEach(x => x.setAttribute("aria-pressed", String(x === b && an))); zeig(); }));
+  m.addEventListener("click", () => { alle = true; zeig(); w[6].querySelector("a").focus({ preventScroll: true }); });
+  zeig();
 })();
 /* Kontakt: aus den Antworten wird eine E-Mail */
 (() => {
