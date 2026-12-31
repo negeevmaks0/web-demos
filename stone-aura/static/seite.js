@@ -60,7 +60,7 @@
 
   /* ---------- Armband gestalten ---------- */
   if ($("#ring")) {
-    const start = () => ({ w: 17, s: 8, metall: "g", muster: 3, st: "bko", x: {} }); let a = B.lies(location.hash.slice(1)) || start(), platz = 0, perle = -1, alt = null;
+    const start = () => ({ w: 17, s: 8, metall: "g", muster: 3, st: "bko", x: {} }); let a = B.lies(location.hash.slice(1)) || start(), platz = 0, perle = -1, alt = null, dran = new Set(B.lies(location.hash.slice(1)) ? [0, 1, 2] : []); const offen = () => { for (let i = 0; i < plaetze().length; i++) if (!dran.has(i)) return i; return -1; };
     const gruppe = (id, l, wert, fn) => $(id).replaceChildren(...l.map(([v, x]) => el("button", { type: "button", "aria-pressed": String(wert === v), onclick: () => { fn(v); malen(); $(id).children[l.findIndex(y => y[0] === v)].focus({ preventScroll: true }); } }, x)));
     const plaetze = () => ({ 1: ["platz1"], 2: ["platz1", "platz2"], 3: ["platz1", "platz2", "platz3"], 4: ["platz1", "platzA"] })[a.muster];
     const name = b => D.perlen[B.ABC.indexOf(b)];
@@ -69,7 +69,7 @@
       B.ring($("#ring"), a, perle, i => { perle = perle === i ? -1 : i; malen(false); const z = $$("#ring .p")[i]; z && z.focus({ preventScroll: true }); });
       $("#plaetze").replaceChildren(...p.map((x, i) => el("button", { type: "button", "aria-pressed": String(perle < 0 && platz === i), onclick: () => { platz = i; perle = -1; malen(false); $("#plaetze").children[i].focus({ preventScroll: true }); } }, el("img", { src: name(a.st[i])[3], alt: "", width: 320, height: 320 }), el("span", null, el("small", null, t(x)), name(a.st[i])[2]))));
       const jetzt = perle >= 0 ? B.perlen(a)[perle] : a.st[platz]; $$("#palette button").forEach((b, i) => b.setAttribute("aria-pressed", String(B.ABC[i] === jetzt)));
-      gruppe("#muster", [[1, t("m1")], [2, t("m2")], [3, t("m3")], [4, t("m4")]], a.muster, v => { a.muster = v; a.x = {}; const n = { 1: 1, 2: 2, 3: 3, 4: 2 }[v]; for (const c of "bikocg") if (a.st.length < n && !a.st.includes(c)) a.st += c; a.st = a.st.slice(0, 3); platz = 0; });
+      gruppe("#muster", [[1, t("m1")], [2, t("m2")], [3, t("m3")], [4, t("m4")]], a.muster, v => { a.muster = v; a.x = {}; const n = { 1: 1, 2: 2, 3: 3, 4: 2 }[v]; for (const c of "bikocg") if (a.st.length < n && !a.st.includes(c)) a.st += c; a.st = a.st.slice(0, 3); platz = Math.max(0, offen()); });
       gruppe("#laenge", [15, 16, 17, 18, 19, 20, 21].map(v => [v, `${v} ${t("cm")}`]), a.w, v => { a.w = v; });
       gruppe("#groesse", [6, 8, 10].map(v => [v, `${v} ${t("mm")}`]), a.s, v => { a.s = v; a.x = {}; perle = -1; });
       gruppe("#metall", [["0", t("ohne")], ["s", t("silber")], ["g", t("gold")]], a.metall, v => { a.metall = v; });
@@ -78,12 +78,12 @@
       const drin = lesen().merk.includes("a" + c); $("#rein").textContent = t(drin ? "drin" : "rein"); $("#rein").dataset.drin = drin ? "1" : "";
       if (merk) history.replaceState(null, "", "#" + c);
     }
-    $$("#palette button").forEach((b, i) => b.addEventListener("click", () => { const c = B.ABC[i]; if (perle >= 0) { a.x[perle] = c; perle = -1; } else { a.st = a.st.slice(0, platz) + c + a.st.slice(platz + 1); platz = (platz + 1) % plaetze().length; } malen(); }));
-    $("#neu").addEventListener("click", () => { a = start(); platz = 0; perle = -1; malen(); });
-    $("#zufall").addEventListener("click", () => { const z = [...B.ABC].sort(() => Math.random() - .5).slice(0, 3).join(""); a = { ...a, muster: 2 + Math.floor(Math.random() * 3), st: z, x: {} }; platz = 0; perle = -1; malen(); });
+    $$("#palette button").forEach((b, i) => b.addEventListener("click", () => { const c = B.ABC[i]; if (perle >= 0) { a.x[perle] = c; perle = -1; } else { a.st = a.st.slice(0, platz) + c + a.st.slice(platz + 1); const neu = !dran.has(platz); dran.add(platz); if (neu && offen() >= 0) platz = offen(); } malen(); }));
+    $("#neu").addEventListener("click", () => { a = start(); dran.clear(); platz = 0; perle = -1; malen(); });
+    $("#zufall").addEventListener("click", () => { const z = [...B.ABC].sort(() => Math.random() - .5).slice(0, 3).join(""); a = { ...a, muster: 2 + Math.floor(Math.random() * 3), st: z, x: {} }; dran = new Set([0, 1, 2]); platz = 0; perle = -1; malen(); });
     $("#teilen").addEventListener("click", async e => { const b = e.currentTarget; b.textContent = t(await B.kopie(location.href) ? "kopiert" : "nichtk"); clearTimeout(alt); alt = setTimeout(() => { b.textContent = t("link"); }, 2400); });
     $("#rein").addEventListener("click", e => { if (e.currentTarget.dataset.drin) { location.href = "auswahl.html"; return; } aendern(s => { s.merk.push("a" + B.code(a)); }); malen(); zaehl(); });
-    addEventListener("hashchange", () => { const n = B.lies(location.hash.slice(1)); if (n) { a = n; platz = 0; perle = -1; malen(); scrollTo({ top: 0, behavior: "smooth" }); } });
+    addEventListener("hashchange", () => { const n = B.lies(location.hash.slice(1)); if (n) { a = n; dran = new Set([0, 1, 2]); platz = 0; perle = -1; malen(); scrollTo({ top: 0, behavior: "smooth" }); } });
     malen();
   }
 
